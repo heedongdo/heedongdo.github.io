@@ -1,0 +1,211 @@
+.beamforming-page {
+  --beam-ink: #202825;
+  --beam-muted: #52615a;
+  --beam-accent: #005f59;
+  --beam-border: #dce1d8;
+  --beam-panel: #fffdfa;
+}
+
+.beamforming-intro {
+  max-width: 46rem;
+  margin-bottom: 2rem;
+}
+
+.beamforming-intro h1 {
+  margin-block: 0.65rem 0.75rem;
+}
+
+.beamforming-citation {
+  color: var(--beam-muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.beamforming-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.beamforming-figure,
+.beamforming-controls {
+  margin: 0;
+  padding: clamp(0.9rem, 3vw, 1.5rem);
+  border: 1px solid var(--beam-border);
+  border-radius: 0.7rem;
+  background: var(--beam-panel);
+}
+
+.beamforming-figure h2,
+.beamforming-controls h2 {
+  margin: 0 0 0.65rem;
+  font-size: 1.4rem;
+}
+
+.beamforming-figure figcaption,
+.beamforming-controls p,
+.beamforming-control small {
+  color: var(--beam-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.beamforming-controls p {
+  margin: 0 0 1.05rem;
+}
+
+.beamforming-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  color: var(--beam-muted);
+  font-size: 0.8rem;
+}
+
+.beamforming-legend span {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.beamforming-key {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+}
+
+.beamforming-key-dot {
+  background: #479087;
+}
+
+.beamforming-key-hull {
+  background: #d8eae2;
+  border: 1px solid var(--beam-accent);
+  border-radius: 2px;
+}
+
+.beamforming-key-optimum {
+  border: 2px solid #9b481c;
+}
+
+#beamforming-plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.12 / 1;
+  margin: 0.3rem 0;
+}
+
+.beamforming-control {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 0.7rem;
+  align-items: center;
+  margin-bottom: 0.9rem;
+}
+
+.beamforming-control label {
+  color: var(--beam-ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.beamforming-control output {
+  color: var(--beam-accent);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.beamforming-control input {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 1.65rem;
+  margin: 0;
+  accent-color: var(--beam-accent);
+  cursor: pointer;
+}
+
+.beamforming-control small {
+  grid-column: 1 / -1;
+  font-size: 0.78rem;
+}
+
+#beamforming-reset {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--beam-border);
+  border-radius: 0.3rem;
+  background: #f7f5ef;
+  color: var(--beam-accent);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#beamforming-reset:hover {
+  background: #e7f0e9;
+}
+
+.beamforming-readouts {
+  margin: 1rem 0 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--beam-border);
+}
+
+.beamforming-readouts div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 0.36rem;
+}
+
+.beamforming-readouts dt {
+  color: var(--beam-muted);
+  font-size: 0.84rem;
+}
+
+.beamforming-readouts dd {
+  margin: 0;
+  color: var(--beam-ink);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.beamforming-readouts .beamforming-best-setting {
+  display: block;
+  margin-top: 0.65rem;
+  margin-bottom: 0;
+}
+
+.beamforming-explanation {
+  max-width: 46rem;
+  margin-block: 2rem 3rem;
+}
+
+.beamforming-equation {
+  margin: 1.1rem 0;
+  padding: 1rem 0.5rem;
+  border: 1px solid var(--beam-border);
+  border-radius: 0.35rem;
+  background: var(--beam-panel);
+  overflow: auto;
+}
+
+.beamforming-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 49rem) {
+  .beamforming-demo {
+    grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 1fr);
+  }
+}

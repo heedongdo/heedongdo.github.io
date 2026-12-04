@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive explanation of how wavefront curvature enables spatial multiplexing in a line-of-sight MIMO link.">
+  <title>Wavefront curvature in line-of-sight MIMO · Heedong Do</title>
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/wavefront.css">
+  <script defer src="../assets/wavefront.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html">Heedong Do</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="../index.html">Home</a>
+        <a href="../cv.html">CV</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap paper-page wavefront-page" id="main">
+    <a class="back-link" href="../cv.html#selected-publications">← Selected publications</a>
+    <h1>How wavefront curvature creates a second spatial mode</h1>
+    <p class="wavefront-lead">A clear line of sight can carry two spatial streams. In a two-by-two link, the key is the phase difference between the straight and crossed paths.</p>
+    <p class="wavefront-reference">
+      Heedong Do, Namyoon Lee, and Angel Lozano, <cite>Parabolic Wavefront Model for Line-of-Sight MIMO Channels</cite>, IEEE Transactions on Wireless Communications, 2023.
+      <a href="https://doi.org/10.1109/TWC.2023.3253852">Paper (DOI)</a>
+    </p>
+
+    <section class="wavefront-demo" aria-labelledby="wavefront-demo-title">
+      <div class="wavefront-demo-intro">
+        <h2 id="wavefront-demo-title">Two antennas on each side</h2>
+        <p>Increase the distance from 5 m and watch the weaker mode fade. Switch phase models to compare them at the same distance. The link operates at 300 GHz with 5 cm antenna spacing on each side.</p>
+      </div>
+
+      <div class="wavefront-controls">
+        <div class="wavefront-distance">
+          <label for="wavefront-range">Link distance <output for="wavefront-range" id="wavefront-range-value" aria-live="off">5.0 m</output></label>
+          <input type="range" id="wavefront-range" min="3" max="30" step="0.1" value="5">
+          <div class="wavefront-scale" aria-hidden="true"><span>3 m</span><span>30 m</span></div>
+        </div>
+        <div class="wavefront-model">
+          <label for="wavefront-model">Phase model</label>
+          <select id="wavefront-model">
+            <option value="spherical">Spherical</option>
+            <option value="parabolic">Parabolic</option>
+            <option value="planar">Planar</option>
+          </select>
+        </div>
+        <button type="button" class="wavefront-reset" id="wavefront-reset">Reset</button>
+      </div>
+
+      <div class="wavefront-figures">
+        <figure class="wavefront-geometry">
+          <canvas width="470" height="248" id="wavefront-geometry" role="img" aria-label="Two parallel two-element arrays connected by two direct paths and two crossed paths. The crossed paths are longer.">
+            Two parallel two-element arrays connected by two direct paths and two longer crossed paths.
+          </canvas>
+          <figcaption class="wavefront-legend">
+            <span><i class="wavefront-direct" aria-hidden="true"></i> Direct paths</span>
+            <span><i class="wavefront-cross" aria-hidden="true"></i> Crossed paths</span>
+            <span class="wavefront-schematic">Schematic, dimensions exaggerated</span>
+          </figcaption>
+        </figure>
+
+        <figure class="wavefront-modes" aria-labelledby="wavefront-modes-title">
+          <figcaption id="wavefront-modes-title">Squared singular values</figcaption>
+          <div class="wavefront-mode-chart" aria-hidden="true">
+            <div class="wavefront-mode-column"><div class="wavefront-bar" id="wavefront-bar-strong"></div></div>
+            <div class="wavefront-mode-column"><div class="wavefront-bar" id="wavefront-bar-weak"></div></div>
+          </div>
+          <dl class="wavefront-mode-values">
+            <div><dt>Stronger mode</dt><dd id="wavefront-strong">2.00</dd></div>
+            <div><dt>Weaker mode</dt><dd id="wavefront-weak">2.00</dd></div>
+          </dl>
+        </figure>
+      </div>
+
+      <dl class="wavefront-metrics">
+        <div><dt>Crossed path excess</dt><dd id="wavefront-path-excess">0.250 mm</dd></div>
+        <div><dt>Crossed path phase lag</dt><dd id="wavefront-phase">90.1°</dd></div>
+        <div><dt>Phase error vs. spherical</dt><dd id="wavefront-error">0°</dd></div>
+      </dl>
+      <p class="wavefront-announcement" id="wavefront-announcement" role="status"></p>
+      <noscript><p>JavaScript enables the controls. At 5 m the spherical model gives nearly equal modes. At greater distances the weaker mode fades, and the planar model gives a single nonzero mode throughout.</p></noscript>
+    </section>
+
+    <section class="wavefront-explanation" aria-labelledby="wavefront-explanation-title">
+      <h2 id="wavefront-explanation-title">Where the second mode comes from</h2>
+      <p>For link distance <var>D</var> and antenna spacing <var>d</var>, a straight path has length <var>D</var> and a crossed path has length <math><msqrt><mrow><msup><mi>D</mi><mn>2</mn></msup><mo>+</mo><msup><mi>d</mi><mn>2</mn></msup></mrow></msqrt></math>. The parabolic model retains the leading correction to the straight path, while the planar model sets that correction to zero in this broadside geometry.</p>
+      <div class="wavefront-equation">
+        <math display="block">
+          <mrow><mi>Δ</mi><mi>ℓ</mi><mo>=</mo><msqrt><mrow><msup><mi>D</mi><mn>2</mn></msup><mo>+</mo><msup><mi>d</mi><mn>2</mn></msup></mrow></msqrt><mo>−</mo><mi>D</mi><mo>≈</mo><mfrac><msup><mi>d</mi><mn>2</mn></msup><mrow><mn>2</mn><mi>D</mi></mrow></mfrac></mrow>
+        </math>
+      </div>
+      <p>The phase lag is <math><mi>φ</mi><mo>=</mo><mn>2</mn><mi>π</mi><mi>Δ</mi><mi>ℓ</mi><mo>/</mo><mi>λ</mi></math>. With unit-magnitude channel coefficients, the column inner product has magnitude <math><mn>2</mn><mo>|</mo><mi>cos</mi><mo>⁡</mo><mi>φ</mi><mo>|</mo></math> and the squared singular values are <math><mn>2</mn><mo>±</mo><mn>2</mn><mo>|</mo><mi>cos</mi><mo>⁡</mo><mi>φ</mi><mo>|</mo></math>.</p>
+      <p>When the crossed paths are a quarter wavelength longer, their phase lags by 90°. The two channel columns become orthogonal and the modes have equal strength. As the range grows, the phase lag approaches zero and the channel approaches rank one.</p>
+      <p>This example isolates phase in a narrowband, equal-amplitude link with aligned arrays. The paper studies when the parabolic approximation is accurate for general array geometries and what it implies for spatial multiplexing.</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Heedong Do</span>
+      <a href="https://github.com/heedongdo">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>
