@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore how a phase-programmed reflecting surface can resolve more spatial streams in a line-of-sight MIMO link.">
+  <title>Line-of-Sight MIMO via Intelligent Reflecting Surface · Heedong Do</title>
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/reflecting-surface.css">
+  <script src="../assets/reflecting-surface.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html">Heedong Do</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="../index.html">Home</a>
+        <a href="../cv.html">CV</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap paper-page irs-page" id="main">
+    <a class="back-link" href="../cv.html#paper-reflecting-surface">← Back to publication</a>
+    <h1>Line-of-Sight MIMO via Intelligent Reflecting Surface</h1>
+    <p class="irs-citation"><strong>Heedong Do</strong>, Namyoon Lee, and Angel Lozano · <cite>IEEE Transactions on Wireless Communications</cite>, 2023</p>
+    <p class="irs-lede">A programmable reflecting surface can act like a lens. A larger surface forms a sharper image of the transmitting array, allowing a receiver of the same size to separate more spatial streams.</p>
+
+    <section class="irs-demo" aria-labelledby="irs-demo-heading">
+      <div class="irs-controls">
+        <h2 id="irs-demo-heading">Change the surface</h2>
+        <form id="irs-form">
+          <div class="irs-control">
+            <label for="irs-side">Side length <output for="irs-side" id="irs-side-value" aria-live="off">40 cm</output></label>
+            <input id="irs-side" type="range" min="6" max="100" value="40" step="1" aria-valuetext="40 centimeters">
+          </div>
+          <div class="irs-control">
+            <label for="irs-frequency">Carrier frequency <output for="irs-frequency" id="irs-frequency-value" aria-live="off">300 GHz</output></label>
+            <input id="irs-frequency" type="range" min="100" max="400" value="300" step="10" aria-valuetext="300 gigahertz">
+          </div>
+          <button type="reset" class="irs-reset">Reset</button>
+        </form>
+        <dl class="irs-readouts" id="irs-readouts">
+          <div><dt>Spot half-width to first zero</dt><dd id="irs-spot">1.50 cm</dd></div>
+          <div><dt>Approximate spatial degrees of freedom</dt><dd id="irs-dof">401</dd></div>
+        </dl>
+        <p class="irs-status" id="irs-status" role="status"></p>
+        <noscript><p>Enable JavaScript to adjust the surface and see the resulting spot width.</p></noscript>
+      </div>
+      <div class="irs-figures">
+        <figure>
+          <figcaption>Unfolded geometry</figcaption>
+          <canvas id="irs-geometry" width="600" height="230" role="img" aria-label="Unfolded schematic. Rays from the top of the transmitter aperture converge near the bottom of the receiver aperture after passing through the reflecting surface."></canvas>
+          <p>20 cm square transmitter · 30 cm square receiver</p>
+        </figure>
+        <figure>
+          <figcaption>Image of a point on the receiver plane</figcaption>
+          <canvas id="irs-profile" width="600" height="255" role="img" aria-describedby="irs-readouts" aria-label="Normalized intensity across a focused spot. The plot marks the first zeros on either side of the peak."></canvas>
+          <p>The dashed lines mark the first zeros when they fall within the receiver aperture.</p>
+        </figure>
+      </div>
+    </section>
+
+    <section class="irs-explanation" aria-labelledby="irs-explanation-heading">
+      <h2 id="irs-explanation-heading">Why the aperture matters</h2>
+      <p>The surface phases compensate for the curvature of the two hops. In the unfolded paraxial model, this gives the thin-lens law with hop lengths <var>D</var><sub>1</sub> and <var>D</var><sub>2</sub>. The receiver is placed at the image plane, where the image is inverted and scaled by <var>D</var><sub>2</sub>/<var>D</var><sub>1</sub>.</p>
+      <p>For a square surface of side <var>L</var> and wavelength <var>λ</var>, the first zero of the focused spot is at <var>λD</var><sub>2</sub>/<var>L</var> from the peak. With square apertures sized so the image fits, the approximate spatial degrees of freedom are</p>
+      <math display="block">
+        <mi>DOF</mi><mo>≈</mo>
+        <mfrac><msup><mi>L</mi><mn>2</mn></msup><msup><mi>λ</mi><mn>2</mn></msup></mfrac>
+        <mi>min</mi><mo>⁡</mo><mo>(</mo>
+        <mfrac><msub><mi>A</mi><mi>t</mi></msub><msubsup><mi>D</mi><mn>1</mn><mn>2</mn></msubsup></mfrac>
+        <mo>,</mo>
+        <mfrac><msub><mi>A</mi><mi>r</mi></msub><msubsup><mi>D</mi><mn>2</mn><mn>2</mn></msubsup></mfrac>
+        <mo>)</mo>
+      </math>
+      <p>This illustration uses continuous apertures and ideal phase control. A physical array also needs enough antennas and sufficient received signal-to-noise ratio to use the available modes.</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Heedong Do</span>
+      <a href="https://github.com/heedongdo">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>

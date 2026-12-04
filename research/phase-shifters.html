@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive explanation of how phase shifter geometry determines worst-case beamforming loss.">
+  <title>Beamforming Gain with Nonideal Phase Shifters · Heedong Do</title>
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/phase-shifters.css">
+  <script defer src="../assets/phase-shifters.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html">Heedong Do</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="../index.html">Home</a>
+        <a href="../cv.html">CV</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap paper-page phase-page" id="main">
+    <a class="back-link" href="../cv.html#paper-phase-shifters">← CV</a>
+    <h1>Beamforming Gain with Nonideal Phase Shifters</h1>
+    <p class="phase-lead">How much signal strength can an array lose when its phase shifters offer only a few settings or attenuate some phases? The answer is encoded in the perimeter of a shape.</p>
+    <p class="phase-citation"><strong>Heedong Do</strong> and Angel Lozano, <cite>IEEE Transactions on Wireless Communications</cite>, 2026.</p>
+
+    <section class="phase-demo" aria-labelledby="phase-demo-title">
+      <h2 id="phase-demo-title">Rotate the projection direction</h2>
+      <p>Pick a phase shifter and move the angle slider. The highlighted setting projects farthest in that direction. Averaging this best projection over a full turn gives the amplitude guarantee.</p>
+
+      <div class="phase-controls">
+        <div>
+          <label for="phase-preset">Phase shifter</label>
+          <select id="phase-preset">
+            <option value="ideal">Ideal</option>
+            <option value="on-off">On/off</option>
+            <option value="two-bit" selected>Uniform 2-bit</option>
+            <option value="three-bit">Uniform 3-bit</option>
+            <option value="lossy">Lossy, uneven 3-bit</option>
+          </select>
+        </div>
+        <div class="phase-angle-control">
+          <label for="phase-angle">Projection angle <output id="phase-angle-value" aria-hidden="true">30°</output></label>
+          <input type="range" id="phase-angle" min="0" max="360" step="1" value="30">
+          <div class="phase-scale" aria-hidden="true"><span>0°</span><span>360°</span></div>
+        </div>
+        <button id="phase-reset" type="button">Reset</button>
+      </div>
+
+      <div class="phase-figures">
+        <figure>
+          <figcaption>Feasible coefficients</figcaption>
+          <canvas id="phase-plane" width="420" height="280" role="img" aria-label="Complex plane showing phase shifter settings, their convex hull and the farthest projection along the selected direction.">
+            The plot shows feasible coefficients, their convex hull and the farthest projection.
+          </canvas>
+          <p class="phase-legend"><span><i class="phase-legend-hull"></i>Convex hull</span><span><i class="phase-legend-best"></i>Best setting</span></p>
+        </figure>
+        <figure>
+          <figcaption>Best projection by angle</figcaption>
+          <canvas id="phase-plot" width="420" height="280" role="img" aria-label="Chart of the best projection over a full turn, showing the current angle and the average projection.">
+            The graph traces the maximum projection and marks its average over all angles.
+          </canvas>
+          <p class="phase-legend"><span><i class="phase-legend-curve"></i>Best projection</span><span><i class="phase-legend-mean"></i>Average</span></p>
+        </figure>
+      </div>
+
+      <dl class="phase-readouts">
+        <div><dt>Best projection at this angle</dt><dd id="phase-projection">0.866</dd></div>
+        <div><dt>Hull perimeter</dt><dd id="phase-perimeter">5.657</dd></div>
+        <div><dt>Guaranteed amplitude</dt><dd id="phase-ratio">90.03%</dd></div>
+        <div><dt>Worst-case power loss</dt><dd id="phase-loss">0.91 dB</dd></div>
+      </dl>
+      <p class="phase-sr-only" role="status" id="phase-announcement"></p>
+      <noscript><p>JavaScript enables the plots. With uniform 2-bit phase shifters, the hull is a square with perimeter 4√2. The guaranteed amplitude is about 90% of ideal.</p></noscript>
+    </section>
+
+    <section class="phase-explanation" aria-labelledby="phase-explanation-title">
+      <h2 id="phase-explanation-title">Why perimeter determines the loss</h2>
+      <p>A phase-shifter setting is a complex coefficient that rotates the signal and may reduce its magnitude. Let <var>W</var> be the set of feasible coefficients. At any proposed output angle, each antenna can choose the setting with the greatest projection of its signal in that direction.</p>
+      <p>Maximizing the total projection over all output angles gives the optimal amplitude <var>g</var><sub>W</sub>. The maximum is at least the angular average. The average contribution of each antenna equals its channel magnitude times the mean projection on the plot. A result from convex geometry equates that mean to the hull’s perimeter divided by the circumference of the unit circle.</p>
+      <div class="phase-equation">
+        <math display="block">
+          <mfrac><msub><mi>g</mi><mi>W</mi></msub><msub><mi>g</mi><mtext>ideal</mtext></msub></mfrac>
+          <mo>≥</mo>
+          <mfrac><mrow><mi>P</mi><mo>(</mo><mi mathvariant="normal">conv</mi><mo>⁡</mo><mi>W</mi><mo>)</mo></mrow><mrow><mn>2</mn><mi>π</mi></mrow></mfrac>
+        </math>
+      </div>
+      <p>The line segment for on/off control has perimeter twice its length, the limit of a thin rectangle. It gives a minimum amplitude ratio of 1/π, or about 9.94 dB of worst-case power loss. For independent, identically distributed circularly symmetric fading with finite mean channel magnitude, the optimal amplitude ratio approaches the perimeter bound as the array grows.</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Heedong Do</span>
+      <a href="https://github.com/heedongdo">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>

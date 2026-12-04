@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore how rotating a receiving array changes the capacity of a line-of-sight MIMO link.">
+  <title>Reconfigurable ULAs · Heedong Do</title>
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/reconfigurable-ulas.css">
+  <script defer src="../assets/reconfigurable-ulas.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html">Heedong Do</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="../index.html">Home</a>
+        <a href="../cv.html">CV</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap paper-page ula-page" id="main">
+    <a class="back-link" href="../cv.html#paper-reconfigurable-ulas">← Back to publication</a>
+    <header class="ula-intro">
+      <h1>What changes when you rotate a line-of-sight array?</h1>
+      <p>Rotate the receiver to trade between one stronger spatial mode and two equally strong modes. The best setting depends on the signal-to-noise ratio (SNR).</p>
+      <p class="ula-citation"><strong>Heedong Do</strong>, Namyoon Lee, and Angel Lozano, <cite>Reconfigurable ULAs for Line-of-Sight MIMO Transmission</cite>, IEEE Transactions on Wireless Communications, 2021.</p>
+    </header>
+
+    <section class="ula-demo" aria-labelledby="ula-demo-title">
+      <figure class="ula-panel ula-figure">
+        <h2 id="ula-demo-title">Capacity versus receiver tilt</h2>
+        <canvas id="ula-plot" role="img" aria-label="Capacity versus receiver tilt, with the current setting and maximum marked" aria-describedby="ula-caption">The capacity for the current angle and the best angle are listed alongside this chart.</canvas>
+        <figcaption id="ula-caption">Teal marks your angle. The rust ring marks the best angle on the 0.5° grid.</figcaption>
+      </figure>
+
+      <div class="ula-panel ula-controls">
+        <h2>Adjust the link</h2>
+        <div class="ula-control">
+          <label for="ula-angle">Receiver tilt</label>
+          <output id="ula-angle-value" for="ula-angle" aria-hidden="true">60°</output>
+          <input id="ula-angle" type="range" min="0" max="90" step="0.5" value="60" aria-describedby="ula-angle-help">
+          <small id="ula-angle-help">0° is parallel. 90° is endfire.</small>
+        </div>
+        <div class="ula-control">
+          <label for="ula-snr">SNR</label>
+          <output id="ula-snr-value" for="ula-snr" aria-hidden="true">−5 dB</output>
+          <input id="ula-snr" type="range" min="-20" max="20" step="0.5" value="-5">
+        </div>
+        <div class="ula-actions">
+          <button type="button" id="ula-best">Go to best angle</button>
+          <button type="button" id="ula-reset">Reset</button>
+        </div>
+
+        <dl class="ula-readouts">
+          <div><dt>Capacity</dt><dd id="ula-capacity">—</dd></div>
+          <div><dt>Capacity at 0°</dt><dd id="ula-parallel">—</dd></div>
+          <div><dt>Best tilt</dt><dd id="ula-optimum">—</dd></div>
+          <div><dt>Squared singular values</dt><dd id="ula-modes">—</dd></div>
+        </dl>
+        <p id="ula-announcement" class="ula-announcement" role="status"></p>
+        <noscript><p>JavaScript enables the controls and capacity plot.</p></noscript>
+      </div>
+    </section>
+
+    <section class="ula-explanation" aria-labelledby="ula-model-title">
+      <h2 id="ula-model-title">Rotation changes the projected spacing</h2>
+      <p>In this two-by-two example, each uniform linear array has fixed Rayleigh spacing. Tilting the receiver by <var>θ</var> reduces its projected spacing by a factor of cos <var>θ</var>. In the reduced channel matrix, that factor controls the phase that distinguishes the two columns.</p>
+      <div class="ula-equation">
+        <math display="block">
+          <mi>H</mi><mo>=</mo><mo>(</mo>
+          <mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><msup><mi>e</mi><mrow><mi>j</mi><mi>π</mi><mi>cos</mi><mo>⁡</mo><mi>θ</mi></mrow></msup></mtd></mtr></mtable>
+          <mo>)</mo>
+        </math>
+      </div>
+      <p>At 0°, the columns are orthogonal and the two squared singular values are equal. Near 90°, the stronger mode gains power while the weaker one fades. At low SNR, concentrating transmit power into the stronger mode can give higher capacity. At high SNR, two strong modes carry more data.</p>
+      <p>The plot uses optimal power allocation by water filling for each angle in the narrowband, equal-path-amplitude model. It assumes ideal elements and ignores how their individual radiation patterns may change with tilt. The paper extends the analysis to larger arrays and studies switching among a few fixed orientations.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Heedong Do</span>
+      <a href="https://github.com/heedongdo">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>

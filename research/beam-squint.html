@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive explanation of how bandwidth, aperture, and steering direction determine the RF-chain requirement for wideband beamforming.">
+  <title>How many RF chains prevent beam squint? · Heedong Do</title>
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/beam-squint.css">
+  <script defer src="../assets/beam-squint.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html">Heedong Do</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="../index.html">Home</a>
+        <a href="../cv.html">CV</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap paper-page squint-page" id="main">
+    <a class="back-link" href="../cv.html#paper-beam-squint">← Back to the publication</a>
+    <h1>How many RF chains prevent beam squint?</h1>
+    <p class="squint-lead">A phase shifter steers the beam correctly at the center frequency. At other frequencies the same setting can steer it away from the receiver. A bank of analog beams lets a hybrid array recover most of that lost gain.</p>
+    <p class="squint-reference"><strong>Heedong Do</strong>, Namyoon Lee, Robert W. Heath Jr., and Angel Lozano, <cite>Hybrid Arrays: How Many RF Chains Are Required to Prevent Beam Squint?</cite> IEEE Transactions on Wireless Communications, 23(9), 11708–11722, 2024.</p>
+
+    <section class="squint-demo" aria-labelledby="squint-demo-title">
+      <figure class="squint-figure">
+        <h2 id="squint-demo-title">Gain toward the receiver</h2>
+        <div class="squint-legend" aria-hidden="true">
+          <span><i class="squint-hybrid-key"></i>Hybrid beamspace</span>
+          <span><i class="squint-analog-key"></i>Center-tuned analog</span>
+          <span><i class="squint-digital-key"></i>Fully digital</span>
+        </div>
+        <canvas id="squint-plot" width="640" height="320" role="img" aria-label="Power gain at the receiver across the band for a hybrid beam bank, one center-tuned analog beam, and fully digital beamforming." aria-describedby="squint-caption">A fully digital array maintains full gain across the band. The one-beam analog array loses gain away from the center when steering away from broadside.</canvas>
+        <figcaption id="squint-caption">Gain is normalized to the fully digital array. Change the RF-chain count to see how added beams cover more of the band.</figcaption>
+      </figure>
+
+      <div class="squint-controls">
+        <h2>Set the array and bandwidth</h2>
+        <p>Half-wavelength element spacing at 28 GHz. Steering angle is measured from broadside.</p>
+        <div class="squint-control">
+          <label for="squint-bandwidth">Bandwidth</label>
+          <output id="squint-bandwidth-value" for="squint-bandwidth" aria-hidden="true">4.0 GHz</output>
+          <input type="range" id="squint-bandwidth" min="0.2" max="12" step="0.2" value="4">
+        </div>
+        <div class="squint-control">
+          <label for="squint-elements">Antenna elements</label>
+          <output id="squint-elements-value" for="squint-elements" aria-hidden="true">96</output>
+          <input type="range" id="squint-elements" min="16" max="256" step="8" value="96">
+        </div>
+        <div class="squint-control">
+          <label for="squint-angle">Steering angle</label>
+          <output id="squint-angle-value" for="squint-angle" aria-hidden="true">50°</output>
+          <input type="range" id="squint-angle" min="0" max="75" step="1" value="50">
+        </div>
+        <div class="squint-control">
+          <label for="squint-chains">Hybrid RF chains</label>
+          <output id="squint-chains-value" for="squint-chains" aria-hidden="true">6</output>
+          <input type="range" id="squint-chains" min="1" max="96" step="1" value="6">
+        </div>
+        <button type="button" class="squint-reset" id="squint-reset">Reset</button>
+        <p id="squint-announcement" class="squint-visually-hidden" role="status"></p>
+      </div>
+
+      <dl class="squint-readouts">
+        <div><dt>Dispersion factor α</dt><dd id="squint-alpha">–</dd></div>
+        <div><dt>Rounded chain estimate</dt><dd id="squint-threshold">–</dd></div>
+        <div><dt>Analog mean gain</dt><dd id="squint-analog-average">–</dd></div>
+        <div><dt>Hybrid mean gain</dt><dd id="squint-hybrid-average">–</dd></div>
+      </dl>
+      <noscript><p>Enable JavaScript to adjust the array and see the resulting gain curves.</p></noscript>
+    </section>
+
+    <section class="squint-explanation" aria-labelledby="squint-threshold-title">
+      <h2 id="squint-threshold-title">Bandwidth times delay</h2>
+      <p>For a linear array with aperture length <i>L</i> and steering angle <i>θ</i>, the projected aperture is <i>L</i> |sin <i>θ</i>|. Dividing by the speed of light <i>c</i> gives the delay span across the aperture. The bandwidth <i>W</i> times that delay gives the dispersion factor.</p>
+      <math display="block">
+        <mi>α</mi><mo>=</mo>
+        <mfrac><mrow><mi>W</mi><mi>L</mi><mo>|</mo><mi mathvariant="normal">sin</mi><mi>θ</mi><mo>|</mo></mrow><mi>c</mi></mfrac>
+      </math>
+      <p>One symbol occupies about <i>c</i>/<i>W</i> meters along its path, so α counts how many symbol lengths fit across the projected aperture. A larger α means more distinct spatial response patterns across the band. The paper shows that the number of RF chains needed to approach fully digital gain scales as α. The rounded estimate uses ⌈α⌉ and at least one chain. For a finite array, compare the gain curves and mean gain as you add chains around that estimate.</p>
+      <p>The demo uses a single far-field path to one receiver and a fully connected uniform linear array. Each hybrid RF chain drives a fixed analog beam. The regular beam bank includes a center-tuned beam, and the digital weights combine the beams independently at each frequency.</p>
+    </section>
+  </main>
+</body>
+</html>

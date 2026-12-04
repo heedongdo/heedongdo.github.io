@@ -1,0 +1,150 @@
+.irs-page h1 {
+  max-width: 23ch;
+  margin-block: .7rem .8rem;
+}
+
+.irs-citation {
+  color: var(--muted);
+  max-width: 46rem;
+  font-size: .9rem;
+}
+
+.irs-lede {
+  max-width: 45rem;
+  margin-block: 1.15rem 2rem;
+  font-size: 1.12rem;
+}
+
+.irs-demo {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.35fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.irs-controls,
+.irs-figures figure {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: var(--panel);
+}
+
+.irs-controls h2 {
+  margin-bottom: 1rem;
+  font-size: 1.65rem;
+}
+
+.irs-control {
+  margin-bottom: 1rem;
+}
+
+.irs-control label,
+.irs-readouts div {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+}
+
+.irs-control label {
+  font-weight: 650;
+}
+
+.irs-control input {
+  display: block;
+  width: 100%;
+  margin: .2rem 0 0;
+  min-height: 1.75rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.irs-control output,
+.irs-readouts dd {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.irs-reset {
+  padding: .4rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: .25rem;
+  color: var(--accent);
+  background: var(--background);
+}
+
+.irs-reset:hover {
+  border-color: var(--accent);
+}
+
+.irs-readouts {
+  margin-block: 1.25rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.irs-readouts div {
+  padding-top: .55rem;
+  font-size: .9rem;
+}
+
+.irs-readouts dd {
+  margin: 0;
+  font-weight: 650;
+}
+
+.irs-figures {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.irs-figures figure {
+  margin: 0;
+}
+
+.irs-figures figcaption {
+  font: 1.45rem/1.2 var(--serif);
+}
+
+.irs-figures canvas {
+  display: block;
+  width: 100%;
+  margin-block: .55rem .3rem;
+  border-radius: .25rem;
+  background: var(--background);
+}
+
+.irs-figures p {
+  font-size: .84rem;
+  color: var(--muted);
+}
+
+.irs-explanation {
+  max-width: 47rem;
+  margin-top: 2rem;
+}
+
+.irs-explanation h2 {
+  margin-bottom: .7rem;
+}
+
+.irs-explanation math {
+  overflow: auto;
+  padding: .7rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.irs-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 740px) {
+  .irs-demo { grid-template-columns: minmax(0, 1fr); }
+}

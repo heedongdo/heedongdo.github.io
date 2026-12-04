@@ -1,0 +1,126 @@
+.phase-page {
+  --phase-highlight: #965221;
+  padding-block: 3rem 4.5rem;
+}
+
+.phase-page h1 {
+  max-width: 22ch;
+  margin: 0.65em 0 0.4em;
+}
+
+.phase-lead { max-width: 65ch; font-size: 1.14rem; }
+.phase-citation { margin-bottom: 2rem; color: var(--muted); font-size: 0.92rem; }
+
+.phase-demo {
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--panel);
+}
+
+.phase-demo > p,
+.phase-explanation > h2 + p { margin-top: 0.6rem; }
+
+.phase-controls {
+  display: grid;
+  grid-template-columns: minmax(9rem, 0.43fr) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1rem;
+  margin-block: 1.4rem 1rem;
+}
+
+.phase-controls label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 0.5rem;
+  margin-bottom: 0.45rem;
+  font-weight: 650;
+}
+
+.phase-controls select,
+.phase-controls button {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid #aeb7ad;
+  border-radius: 0.3rem;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.phase-controls select { width: 100%; }
+.phase-controls button { margin-top: 2.1rem; color: var(--accent); }
+.phase-controls button:hover { background: #edf2eb; }
+
+.phase-angle-control input {
+  display: block;
+  width: 100%;
+  min-height: 1.7rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.phase-angle-control output { color: var(--accent); font-variant-numeric: tabular-nums; }
+.phase-scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.8rem; }
+
+.phase-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.phase-figures figure {
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: #f7f6f0;
+}
+
+.phase-figures figcaption { font-weight: 650; text-align: center; }
+.phase-figures canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; }
+
+.phase-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.9rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.phase-legend i { display: inline-block; margin-right: 0.3rem; vertical-align: middle; }
+.phase-legend-hull { width: 0.85rem; height: 0.65rem; border: 1px solid var(--accent); background: #cfe0d8; }
+.phase-legend-best { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--phase-highlight); }
+.phase-legend-curve { width: 0.85rem; border-top: 2px solid var(--accent); }
+.phase-legend-mean { width: 0.85rem; border-top: 2px dashed var(--phase-highlight); }
+
+.phase-readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.7rem 0.8rem;
+  margin: 1rem 0 0;
+}
+
+.phase-readouts dt { color: var(--muted); font-size: 0.82rem; }
+.phase-readouts dd { margin: 0; font-size: 1.2rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.phase-explanation { max-width: 72ch; margin-top: 2rem; }
+.phase-equation { margin-block: 1.1rem; padding: 0.8rem; border: 1px solid var(--line); background: var(--panel); text-align: center; }
+
+.phase-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+  .phase-controls { grid-template-columns: minmax(0, 1fr) auto; }
+  .phase-angle-control { grid-column: 1 / -1; grid-row: 2; }
+  .phase-figures { grid-template-columns: 1fr; }
+}

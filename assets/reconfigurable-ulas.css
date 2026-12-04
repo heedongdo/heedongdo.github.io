@@ -1,0 +1,28 @@
+.ula-intro { max-width: 46rem; margin-block: .7rem 2rem; }
+.ula-intro h1 { font-size: clamp(2.35rem, 5.2vw, 4.35rem); margin-bottom: .85rem; }
+.ula-citation { color: var(--muted); font-size: .9rem; }
+.ula-demo { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(16rem, 1fr); gap: 1rem; align-items: start; }
+.ula-panel { min-width: 0; margin: 0; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--line); border-radius: .65rem; background: var(--panel); }
+.ula-panel h2 { margin-bottom: 1rem; font-size: 1.45rem; }
+#ula-plot { display: block; width: 100%; aspect-ratio: 1.65; min-height: 15rem; }
+.ula-figure figcaption, .ula-control small { color: var(--muted); font-size: .84rem; }
+.ula-control { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .3rem .6rem; margin-bottom: .85rem; }
+.ula-control label, .ula-control output { font-size: .91rem; font-weight: 650; }
+.ula-control output { color: var(--accent); font-variant-numeric: tabular-nums; }
+.ula-control input, .ula-control small { grid-column: 1 / -1; }
+.ula-control input { width: 100%; min-height: 1.65rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.ula-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.ula-actions button { padding: .35rem .65rem; border: 1px solid var(--line); border-radius: .25rem; color: var(--accent); background: var(--background); font-size: .84rem; font-weight: 650; }
+.ula-actions button:hover { border-color: var(--accent); background: #e7f0eb; }
+.ula-readouts { margin: 1rem 0 0; padding-top: .75rem; border-top: 1px solid var(--line); }
+.ula-readouts div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .15rem 1rem; }
+.ula-readouts dt { color: var(--muted); font-size: .85rem; }
+.ula-readouts dd { margin: 0; font-size: .9rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.ula-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ula-explanation { max-width: 46rem; margin-block: 2rem 1rem; }
+.ula-explanation h2 { margin-bottom: .75rem; }
+.ula-equation { margin-block: 1rem; padding: .5rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--panel); overflow: auto; }
+
+@media (max-width: 760px) {
+  .ula-demo { grid-template-columns: minmax(0, 1fr); }
+}
