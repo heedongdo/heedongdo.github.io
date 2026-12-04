@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="An interactive explanation of how phase shifter geometry determines worst-case beamforming loss.">
   <title>Beamforming Gain with Nonideal Phase Shifters · Heedong Do</title>
-  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/site.css?v=3">
   <link rel="stylesheet" href="../assets/phase-shifters.css">
   <script defer src="../assets/phase-shifters.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="../index.html">Heedong Do</a>
       <nav class="site-nav" aria-label="Main">
         <a href="../index.html">Home</a>
         <a href="../cv.html">CV</a>
@@ -79,16 +79,15 @@
 
     <section class="phase-explanation" aria-labelledby="phase-explanation-title">
       <h2 id="phase-explanation-title">Why perimeter determines the loss</h2>
-      <p>A phase-shifter setting is a complex coefficient that rotates the signal and may reduce its magnitude. Let <var>W</var> be the set of feasible coefficients. At any proposed output angle, each antenna can choose the setting with the greatest projection of its signal in that direction.</p>
-      <p>Maximizing the total projection over all output angles gives the optimal amplitude <var>g</var><sub>W</sub>. The maximum is at least the angular average. The average contribution of each antenna equals its channel magnitude times the mean projection on the plot. A result from convex geometry equates that mean to the hull’s perimeter divided by the circumference of the unit circle.</p>
+      <p>A phase-shifter setting is a complex coefficient that rotates the signal and may reduce its magnitude. Let \(\mathcal{W}\) be the set of feasible coefficients. At any proposed output angle, each antenna can choose the setting with the greatest projection of its signal in that direction.</p>
+      <p>Maximizing the total projection over all output angles gives the optimal amplitude \(g_{\mathcal{W}}\). The maximum is at least the angular average. The average contribution of each antenna equals its channel magnitude times the mean projection on the plot. A result from convex geometry equates that mean to the hull’s perimeter divided by the circumference of the unit circle.</p>
       <div class="phase-equation">
-        <math display="block">
-          <mfrac><msub><mi>g</mi><mi>W</mi></msub><msub><mi>g</mi><mtext>ideal</mtext></msub></mfrac>
-          <mo>≥</mo>
-          <mfrac><mrow><mi>P</mi><mo>(</mo><mi mathvariant="normal">conv</mi><mo>⁡</mo><mi>W</mi><mo>)</mo></mrow><mrow><mn>2</mn><mi>π</mi></mrow></mfrac>
-        </math>
+        \[
+          \frac{g_{\mathcal{W}}}{g_{\mathrm{ideal}}} \ge
+          \frac{P\bigl(\operatorname{conv}\mathcal{W}\bigr)}{2\pi}
+        \]
       </div>
-      <p>The line segment for on/off control has perimeter twice its length, the limit of a thin rectangle. It gives a minimum amplitude ratio of 1/π, or about 9.94 dB of worst-case power loss. For independent, identically distributed circularly symmetric fading with finite mean channel magnitude, the optimal amplitude ratio approaches the perimeter bound as the array grows.</p>
+      <p>The line segment for on/off control has perimeter twice its length, the limit of a thin rectangle. It gives a minimum amplitude ratio of \(1/\pi\), or about 9.94 dB of worst-case power loss. For independent, identically distributed circularly symmetric fading with finite mean channel magnitude, the optimal amplitude ratio approaches the perimeter bound as the array grows.</p>
     </section>
   </main>
   <footer class="site-footer">

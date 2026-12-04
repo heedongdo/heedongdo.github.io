@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="An interactive explanation of how bandwidth, aperture, and steering direction determine the RF-chain requirement for wideband beamforming.">
   <title>How many RF chains prevent beam squint? · Heedong Do</title>
-  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/site.css?v=3">
   <link rel="stylesheet" href="../assets/beam-squint.css">
   <script defer src="../assets/beam-squint.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="../index.html">Heedong Do</a>
       <nav class="site-nav" aria-label="Main">
         <a href="../index.html">Home</a>
         <a href="../cv.html">CV</a>
@@ -67,7 +67,7 @@
       </div>
 
       <dl class="squint-readouts">
-        <div><dt>Dispersion factor α</dt><dd id="squint-alpha">–</dd></div>
+        <div><dt>Dispersion factor \(\alpha\)</dt><dd id="squint-alpha">–</dd></div>
         <div><dt>Rounded chain estimate</dt><dd id="squint-threshold">–</dd></div>
         <div><dt>Analog mean gain</dt><dd id="squint-analog-average">–</dd></div>
         <div><dt>Hybrid mean gain</dt><dd id="squint-hybrid-average">–</dd></div>
@@ -77,12 +77,11 @@
 
     <section class="squint-explanation" aria-labelledby="squint-threshold-title">
       <h2 id="squint-threshold-title">Bandwidth times delay</h2>
-      <p>For a linear array with aperture length <i>L</i> and steering angle <i>θ</i>, the projected aperture is <i>L</i> |sin <i>θ</i>|. Dividing by the speed of light <i>c</i> gives the delay span across the aperture. The bandwidth <i>W</i> times that delay gives the dispersion factor.</p>
-      <math display="block">
-        <mi>α</mi><mo>=</mo>
-        <mfrac><mrow><mi>W</mi><mi>L</mi><mo>|</mo><mi mathvariant="normal">sin</mi><mi>θ</mi><mo>|</mo></mrow><mi>c</mi></mfrac>
-      </math>
-      <p>One symbol occupies about <i>c</i>/<i>W</i> meters along its path, so α counts how many symbol lengths fit across the projected aperture. A larger α means more distinct spatial response patterns across the band. The paper shows that the number of RF chains needed to approach fully digital gain scales as α. The rounded estimate uses ⌈α⌉ and at least one chain. For a finite array, compare the gain curves and mean gain as you add chains around that estimate.</p>
+      <p>For a linear array with aperture length \(L\) and steering angle \(\theta\), the projected aperture is \(L\lvert\sin\theta\rvert\). Dividing by the speed of light \(c\) gives the delay span across the aperture. The bandwidth \(W\) times that delay gives the dispersion factor.</p>
+      \[
+        \alpha = \frac{WL\lvert\sin\theta\rvert}{c}
+      \]
+      <p>One symbol occupies about \(c/W\) meters along its path, so \(\alpha\) counts how many symbol lengths fit across the projected aperture. A larger \(\alpha\) means more distinct spatial response patterns across the band. The paper shows that the number of RF chains needed to approach fully digital gain scales as \(\alpha\). The rounded estimate uses \(\lceil\alpha\rceil\) and at least one chain. For a finite array, compare the gain curves and mean gain as you add chains around that estimate.</p>
       <p>The demo uses a single far-field path to one receiver and a fully connected uniform linear array. Each hybrid RF chain drives a fixed analog beam. The regular beam bank includes a center-tuned beam, and the digital weights combine the beams independently at each frequency.</p>
     </section>
   </main>

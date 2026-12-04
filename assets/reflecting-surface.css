@@ -129,7 +129,7 @@
   margin-bottom: .7rem;
 }
 
-.irs-explanation math {
+.irs-equation {
   overflow: auto;
   padding: .7rem;
   border: 1px solid var(--line);

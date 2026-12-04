@@ -1,6 +1,6 @@
 # Heedong Do’s academic homepage
 
-Open `index.html` in a browser to preview the site. The pages use plain HTML, CSS, JavaScript, and native MathML.
+Open `index.html` in a browser to preview the site. The interactive plots run locally. MathJax loads from jsDelivr to typeset the LaTeX equations on the research pages.
 
 ## GitHub Pages
 

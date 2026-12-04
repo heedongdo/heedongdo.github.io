@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore how rotating a receiving array changes the capacity of a line-of-sight MIMO link.">
   <title>Reconfigurable ULAs · Heedong Do</title>
-  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/site.css?v=3">
   <link rel="stylesheet" href="../assets/reconfigurable-ulas.css">
   <script defer src="../assets/reconfigurable-ulas.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="../index.html">Heedong Do</a>
       <nav class="site-nav" aria-label="Main">
         <a href="../index.html">Home</a>
         <a href="../cv.html">CV</a>
@@ -67,13 +67,15 @@
 
     <section class="ula-explanation" aria-labelledby="ula-model-title">
       <h2 id="ula-model-title">Rotation changes the projected spacing</h2>
-      <p>In this two-by-two example, each uniform linear array has fixed Rayleigh spacing. Tilting the receiver by <var>θ</var> reduces its projected spacing by a factor of cos <var>θ</var>. In the reduced channel matrix, that factor controls the phase that distinguishes the two columns.</p>
+      <p>In this two-by-two example, each uniform linear array has fixed Rayleigh spacing. Tilting the receiver by \(\theta\) reduces its projected spacing by a factor of \(\cos\theta\). In the reduced channel matrix, that factor controls the phase that distinguishes the two columns.</p>
       <div class="ula-equation">
-        <math display="block">
-          <mi>H</mi><mo>=</mo><mo>(</mo>
-          <mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><msup><mi>e</mi><mrow><mi>j</mi><mi>π</mi><mi>cos</mi><mo>⁡</mo><mi>θ</mi></mrow></msup></mtd></mtr></mtable>
-          <mo>)</mo>
-        </math>
+        \[
+          \mathbf{H} =
+          \begin{pmatrix}
+            1 &amp; 1 \\
+            1 &amp; e^{j\pi\cos\theta}
+          \end{pmatrix}
+        \]
       </div>
       <p>At 0°, the columns are orthogonal and the two squared singular values are equal. Near 90°, the stronger mode gains power while the weaker one fades. At low SNR, concentrating transmit power into the stronger mode can give higher capacity. At high SNR, two strong modes carry more data.</p>
       <p>The plot uses optimal power allocation by water filling for each angle in the narrowband, equal-path-amplitude model. It assumes ideal elements and ignores how their individual radiation patterns may change with tilt. The paper extends the analysis to larger arrays and studies switching among a few fixed orientations.</p>
