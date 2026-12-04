@@ -71,12 +71,25 @@ button { cursor: pointer; }
 .cv-section h3 { margin-block: 1.45rem .25rem; }
 .cv-section h2 + h3 { margin-top: 0; }
 .cv-papers, .record-list { margin: 0; padding: 0; list-style: none; }
+.cv-papers { --demo-width: 2.75rem; --demo-gap: .35rem; }
 .cv-papers li, .record-list li { padding: .65rem 0; }
+.cv-papers li { position: relative; }
 .cv-papers li + li, .record-list li + li { border-top: 1px solid var(--line); }
 .cv-papers strong.paper-title { font-weight: 700; }
 .paper-meta, .record-detail { display: block; color: var(--muted); font-size: .92rem; }
-.cv-papers .demo-link { display: inline-block; margin-top: .4rem; padding: .14rem .55rem; border: 1px solid #a6c2b9; border-radius: .25rem; background: #e7f0eb; font-size: .86rem; font-weight: 650; }
-.cv-papers .demo-link:hover { border-color: var(--accent); background: #d6e8df; }
+.cv-papers .demo-link {
+  position: absolute;
+  inset-block-start: .65rem;
+  inset-inline-end: calc(100% + var(--demo-gap));
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--demo-width);
+  min-block-size: 1.65rem;
+  border-radius: .25rem;
+  font-size: .79rem;
+  font-weight: 650;
+}
+.cv-papers .demo-link:hover { background: #e7f0eb; }
 .record-list li { display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: 1rem; }
 .record-date { color: var(--muted); font-size: .87rem; }
 .paper-page { padding-block: 2.4rem 4rem; }
@@ -85,6 +98,7 @@ button { cursor: pointer; }
 @media (max-width: 760px) {
   .cv-layout { grid-template-columns: 1fr; }
   .cv-nav { position: static; display: flex; flex-wrap: wrap; gap: .45rem 1rem; }
+  .cv-papers { padding-inline-start: calc(var(--demo-width) + var(--demo-gap)); }
 }
 
 @media (max-width: 530px) {
@@ -99,6 +113,8 @@ button { cursor: pointer; }
   .wrap { width: auto; }
   .cv-page { padding: 0; }
   .cv-layout { display: block; }
+  .cv-papers { padding-inline-start: 0; }
+  .cv-papers .demo-link { display: none; }
   .cv-section h2, .cv-section h3 { break-after: avoid; }
   .cv-papers li, .record-list li { break-inside: avoid; }
 }
