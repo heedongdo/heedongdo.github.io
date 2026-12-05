@@ -6,8 +6,8 @@
   <meta name="description" content="Why the best line-of-sight MIMO geometry depends on SNR, and how rotating a uniform linear array approaches the capacity bound.">
   <title>Reconfigurable ULAs · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=9">
-  <link rel="stylesheet" href="../assets/reconfigurable-ulas.css?v=11">
-  <script defer src="../assets/reconfigurable-ulas.js?v=13"></script>
+  <link rel="stylesheet" href="../assets/reconfigurable-ulas.css?v=12">
+  <script defer src="../assets/reconfigurable-ulas.js?v=14"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
@@ -91,17 +91,15 @@
         \]
         <p>The middle equality holds for any matrix. The last one is line of sight at work: every transmit–receive pair is linked by a path of the same strength, \(|h_{ij}| = 1\), and moving the antennas changes only the phases of the entries.</p>
         <p>In the example above, \(\mathbf H^{\mathsf H}\mathbf H = 2\mathbf I\) at the Rayleigh spacing, so the total of 4 is split evenly, \(2+2\). Place the receive array along the line of sight instead (endfire), and the two columns become equal up to a phase: all 4 goes into a single stream, \(4+0\).</p>
-        <p>Spacing alone moves the total around, too. In the example, \(\mathbf H^{\mathsf H}\mathbf H\) has eigenvalues \(2\pm2|\cos\phi|\). Slide the spacing of the parallel arrays and watch the 4 shift between the two streams.</p>
+        <p>The same holds for any arrangement. Below, three transmit and three receive antennas are placed at random. Each channel entry is a clock: moving an antenna turns its hands, but never changes their length. So however the gains \(\lambda_1,\lambda_2,\lambda_3\) are split, they add up to \(3\times3=9\), and the triplet always lands on the triangle \(\lambda_1+\lambda_2+\lambda_3=9\).</p>
       </div>
       <figure class="ula-figure">
-        <canvas id="ula-split-plot" role="img" aria-label="The two stream gains of the two-by-two link versus the antenna spacing, which always add up to 4" aria-describedby="ula-split-caption">At zero spacing one stream holds all of the gain; at the Rayleigh spacing the two streams share it evenly.</canvas>
-        <div class="ula-control ula-split-control">
-          <label for="ula-spacing">Spacing \(d\)</label>
-          <output id="ula-spacing-value" for="ula-spacing">0.50 × Rayleigh spacing</output>
-          <input id="ula-spacing" type="range" min="0" max="2" step="0.01" value="0.5">
-          <div class="ula-scale" aria-hidden="true"><span>0</span><span>Rayleigh</span><span>2×</span></div>
+        <canvas id="ula-sum-plot" class="ula-grab" role="img" aria-label="Left: three transmit and three receive antennas at random positions. Middle: the nine channel entries as clock hands of equal length. Right: the eigenvalue triplet of the channel in three dimensions, on the plane where the eigenvalues add up to 9; drag to rotate" aria-describedby="ula-sum-caption">Every random geometry gives an eigenvalue triplet on the triangle where the eigenvalues add up to 9.</canvas>
+        <div class="ula-bound-controls">
+          <button type="button" class="ula-button" id="ula-sum-new">Generate new random geometry</button>
+          <p class="ula-bound-readout" id="ula-sum-readout" aria-live="polite">—</p>
         </div>
-        <figcaption id="ula-split-caption">The two stream gains of the \(2\times2\) example, with \(\phi=\frac{\pi}{2}(d/d_{\mathrm R})^2\) and \(d_{\mathrm R}=\sqrt{\lambda D/2}\) the Rayleigh spacing. Their sum stays at 4. With the antennas together, one stream holds all of it; at the Rayleigh spacing the streams share it evenly; at \(\sqrt2\,d_{\mathrm R}\) it is back to \(4+0\).</figcaption>
+        <figcaption id="ula-sum-caption">Left: the antennas, with transmit antennas \(T_1,T_2,T_3\) on one plane and receive antennas \(R_1,R_2,R_3\) on another, between 1.5 and 8.5 wavelengths across and twelve wavelengths apart. Middle: entry \(h_{ij}\), from \(T_j\) to \(R_i\), as a clock whose hand shows its phase. Right: the gains \(\lambda_1\ge\lambda_2\ge\lambda_3\) of \(\mathbf H^{\mathsf H}\mathbf H\) as a point in 3D, with earlier geometries faint; drag to rotate. Every point sits on the shaded triangle.</figcaption>
       </figure>
     </section>
 

@@ -445,101 +445,170 @@ function drawBound() {
 for (const input of document.querySelectorAll('input[name="ula-bound-size"]')) input.addEventListener('change', resetBound);
 document.querySelector('#ula-bound-redraw').addEventListener('click', resetBound);
 
-/* ---------- the 2x2 gains versus spacing ---------- */
+/* ---------- random 3x3 geometries: the eigenvalues always add up to 9 ---------- */
 
-const splitPlot = document.querySelector('#ula-split-plot');
-const spacingInput = document.querySelector('#ula-spacing');
-const spacingOutput = document.querySelector('#ula-spacing-value');
-// Eigenvalues of H^H H for the 2x2 parallel link at spacing d (in Rayleigh spacings).
-const splitGains = (d) => {
-  const c = Math.abs(Math.cos(Math.PI / 2 * d * d));
-  return [2 + 2 * c, 2 - 2 * c];
-};
+const sumPlot = document.querySelector('#ula-sum-plot');
+const sumReadout = document.querySelector('#ula-sum-readout');
+const SUM_W = 720;
+const SUM_H = 330;
+const sumState = { history: [], geometry: null, yaw: 0.75, pitch: 0.42, count: 0 };
+const antennaColors = ['#005f59', '#994519', '#2f5f86'];
 
-function drawSplit() {
-  const context = splitPlot.getContext('2d');
-  const width = splitPlot.clientWidth;
-  const height = splitPlot.clientHeight;
-  if (!context || !width || !height) return;
+function randomGeometry() {
+  // Units of wavelength: antennas within an S-by-S square on each plane, planes 12 apart. The
+  // aperture S varies from draw to draw (1.5 to 8.5): small apertures give nearly one stream.
+  const S = 1.5 * 2 ** (2.5 * Math.random());
+  const spot = (z) => [S * (Math.random() - 0.5), S * (Math.random() - 0.5), z];
+  const tx = [0, 1, 2].map(() => spot(0));
+  const rx = [0, 1, 2].map(() => spot(12));
+  // h_ij = exp(-j 2 pi r_ij), unit magnitude for every pair.
+  const phase = rx.map((r) => tx.map((t) => -2 * Math.PI * Math.hypot(r[0] - t[0], r[1] - t[1], r[2] - t[2])));
+  // Eigenvalues of the Hermitian H^H H through its real 6x6 embedding (each appears twice).
+  const re = (i, j) => [0, 1, 2].reduce((sum, k) => sum + Math.cos(phase[k][j] - phase[k][i]), 0);
+  const im = (i, j) => [0, 1, 2].reduce((sum, k) => sum + Math.sin(phase[k][j] - phase[k][i]), 0);
+  const big = Array.from({ length: 6 }, (_, r) => Array.from({ length: 6 }, (_, c) => {
+    const i = r % 3; const j = c % 3;
+    if ((r < 3) === (c < 3)) return re(i, j);
+    return r < 3 ? -im(i, j) : im(i, j);
+  }));
+  const eig = symmetricEigenvalues(big).sort((x, y) => y - x);
+  const gains = [eig[0], eig[2], eig[4]].map((g) => Math.max(0, g));
+  return { tx, rx, phase, gains };
+}
+
+function newGeometry() {
+  sumState.geometry = randomGeometry();
+  sumState.history.push(sumState.geometry.gains);
+  if (sumState.history.length > 400) sumState.history.shift();
+  sumState.count += 1;
+  const g = sumState.geometry.gains;
+  sumReadout.textContent = `Geometry ${sumState.count}: λ = (${g.map((x) => x.toFixed(2)).join(', ')}), which add up to ${(g[0] + g[1] + g[2]).toFixed(2)}.`;
+  drawSum();
+}
+
+function drawSum() {
+  const context = sumPlot.getContext('2d');
+  const width = sumPlot.clientWidth;
+  if (!context || !width || !sumState.geometry) return;
   const density = window.devicePixelRatio || 1;
-  splitPlot.width = Math.round(width * density);
-  splitPlot.height = Math.round(height * density);
-  context.setTransform(density, 0, 0, density, 0, 0);
-  context.font = `${width < 400 ? 11 : 12}px system-ui, sans-serif`;
+  const scale = width / SUM_W;
+  sumPlot.width = Math.round(width * density);
+  sumPlot.height = Math.round(width * SUM_H / SUM_W * density);
+  context.setTransform(density * scale, 0, 0, density * scale, 0, 0);
+  context.lineCap = 'round';
+  const { tx, rx, phase, gains } = sumState.geometry;
+  const font = (size, weight = '') => `${weight} ${size}px system-ui, sans-serif`;
+  const label = (value, x, y, color = ink, size = 13, align = 'center') => {
+    context.fillStyle = color;
+    context.font = font(size, '600');
+    context.textAlign = align;
+    context.textBaseline = 'middle';
+    context.fillText(value, x, y);
+  };
+  const seg = (a, b, color, w = 1, dash = []) => {
+    context.strokeStyle = color; context.lineWidth = w; context.setLineDash(dash);
+    context.beginPath(); context.moveTo(a[0], a[1]); context.lineTo(b[0], b[1]); context.stroke(); context.setLineDash([]);
+  };
+  const disc = (c, r, fill, stroke, w = 1) => {
+    context.beginPath(); context.arc(c[0], c[1], r, 0, 2 * Math.PI);
+    if (fill) { context.fillStyle = fill; context.fill(); }
+    if (stroke) { context.strokeStyle = stroke; context.lineWidth = w; context.stroke(); }
+  };
 
-  const d = spacingInput.valueAsNumber;
-  const [g1, g2] = splitGains(d);
-  const left = 52;
-  // Keep room on the right for the bar and its labels.
-  const right = Math.min(width * 0.7, width - 132);
-  const top = 18;
-  const bottom = height - 46;
-  const x = (value) => left + (right - left) * value / 2;
-  const y = (value) => bottom - (bottom - top) * value / 4;
-
-  // Grid, ticks and labels.
-  context.strokeStyle = grid;
-  context.fillStyle = ink;
-  context.lineWidth = 1;
-  context.textAlign = 'right';
-  context.beginPath();
-  for (let level = 0; level <= 4; level += 1) {
-    context.moveTo(left, y(level));
-    context.lineTo(right, y(level));
-    context.fillText(String(level), left - 7, y(level) + 4);
+  // Left: an oblique view of the two planes and the nine links.
+  const P = ([x, y, z]) => [44 + z * 13 + y * 5.5, 165 - x * 13 + y * 4.5];
+  for (const z of [0, 12]) {
+    const corners = [[-4.4, -4.4], [4.4, -4.4], [4.4, 4.4], [-4.4, 4.4]].map(([x, y]) => P([x, y, z]));
+    context.beginPath(); corners.forEach((c, i) => (i ? context.lineTo(c[0], c[1]) : context.moveTo(c[0], c[1]))); context.closePath();
+    context.fillStyle = 'rgba(0, 95, 89, 0.05)'; context.fill(); context.strokeStyle = grid; context.lineWidth = 1; context.stroke();
   }
-  context.stroke();
-  context.textAlign = 'center';
-  for (const tick of [0, 0.5, 1, 1.5, 2]) context.fillText(String(tick), x(tick), bottom + 17);
-  context.fillText('Spacing / Rayleigh spacing', (left + right) / 2, height - 8);
-  context.save();
-  context.translate(14, (top + bottom) / 2);
-  context.rotate(-Math.PI / 2);
-  context.fillText('Stream gain', 0, 0);
-  context.restore();
+  rx.forEach((r) => tx.forEach((t, j) => seg(P(t), P(r), 'rgba(80, 94, 89, 0.28)', 1)));
+  tx.forEach((t, j) => { disc(P(t), 5.5, antennaColors[j], '#fff', 1.2); label(`T${j + 1}`, P(t)[0] - 12, P(t)[1] - 10, antennaColors[j], 12); });
+  rx.forEach((r, i) => { disc(P(r), 5.5, '#fff', ink, 1.8); label(`R${i + 1}`, P(r)[0] + 13, P(r)[1] - 10, ink, 12); });
+  label('Transmit', P([0, 0, 0])[0], 300, ink, 13);
+  label('Receive', P([0, 0, 12])[0], 300, ink, 13);
 
-  // The two gains over the whole range.
-  const samples = Array.from({ length: 201 }, (_, index) => index / 100);
-  const chart = { context, x, y };
-  strokeCurve(chart, samples.map((value) => [value, splitGains(value)[0]]), teal, [], 2.4);
-  strokeCurve(chart, samples.map((value) => [value, splitGains(value)[1]]), ochre, [6, 4], 2.4);
-  strokeCurve(chart, [[d, 0], [d, 4]], ink, [3, 3], 1);
-  drawMarker(chart, d, g1, 4.5, teal);
-  drawMarker(chart, d, g2, 4.5, ochre);
+  // Middle: the nine entries as clocks, row R_i, column T_j.
+  const cx0 = 312; const cy0 = 92; const step = 66; const rad = 25;
+  for (let j = 0; j < 3; j += 1) label(`T${j + 1}`, cx0 + j * step, 36, antennaColors[j], 13);
+  for (let i = 0; i < 3; i += 1) {
+    label(`R${i + 1}`, cx0 - 50, cy0 + i * step, ink, 13);
+    for (let j = 0; j < 3; j += 1) {
+      const c = [cx0 + j * step, cy0 + i * step];
+      disc(c, rad, '#fff', grid, 1.2);
+      for (let k = 0; k < 12; k += 1) {
+        const a = k * Math.PI / 6;
+        seg([c[0] + 0.82 * rad * Math.cos(a), c[1] + 0.82 * rad * Math.sin(a)], [c[0] + 0.95 * rad * Math.cos(a), c[1] + 0.95 * rad * Math.sin(a)], grid, 1);
+      }
+      const a = phase[i][j];
+      seg(c, [c[0] + 0.8 * rad * Math.cos(a), c[1] - 0.8 * rad * Math.sin(a)], antennaColors[j], 2.6);
+      disc(c, 2.4, ink);
+    }
+  }
 
-  // A bar of total height 4, split between the two streams.
-  const barLeft = right + Math.min(52, Math.max(24, (width - right) * 0.25));
-  const barWidth = Math.min(46, Math.max(30, (width - right) * 0.3));
-  context.fillStyle = teal;
-  context.fillRect(barLeft, y(g1), barWidth, y(0) - y(g1));
-  context.fillStyle = ochre;
-  context.globalAlpha = 0.85;
-  context.fillRect(barLeft, y(4), barWidth, y(g1) - y(4));
-  context.globalAlpha = 1;
-  context.textAlign = 'left';
-  context.fillStyle = teal;
-  if (g1 > 0.3) context.fillText(`λ₁ = ${g1.toFixed(2)}`, barLeft + barWidth + 8, (y(0) + y(g1)) / 2 + 4);
-  context.fillStyle = ochre;
-  if (g2 > 0.3) context.fillText(`λ₂ = ${g2.toFixed(2)}`, barLeft + barWidth + 8, (y(g1) + y(4)) / 2 + 4);
-  context.fillStyle = ink;
-  context.textAlign = 'center';
-  context.fillText('total 4', barLeft + barWidth / 2, top - 4 > 8 ? top - 4 : 10);
+  // Right: the eigenvalue triplet in 3D, on the triangle where the gains add up to 9.
+  const { yaw, pitch } = sumState;
+  const s3 = 12.5; const ox = 594; const oy = 214;
+  const Q = ([a, b, c]) => {
+    const x1 = a * Math.cos(yaw) - b * Math.sin(yaw);
+    const y1 = a * Math.sin(yaw) + b * Math.cos(yaw);
+    return [ox + s3 * x1, oy - s3 * (c * Math.cos(pitch) - y1 * Math.sin(pitch))];
+  };
+  const axisEnd = 10;
+  [[axisEnd, 0, 0], [0, axisEnd, 0], [0, 0, axisEnd]].forEach((e, k) => {
+    seg(Q([0, 0, 0]), Q(e), ink, 1.2);
+    const q = Q(e.map((v) => v * 1.1));
+    label(`λ${'₁₂₃'[k]}`, q[0], q[1], ink, 13);
+  });
+  const tri = [[9, 0, 0], [0, 9, 0], [0, 0, 9]].map(Q);
+  context.beginPath(); tri.forEach((c, i) => (i ? context.lineTo(c[0], c[1]) : context.moveTo(c[0], c[1]))); context.closePath();
+  context.fillStyle = 'rgba(0, 95, 89, 0.10)'; context.fill(); context.strokeStyle = 'rgba(0, 95, 89, 0.55)'; context.lineWidth = 1.2; context.stroke();
+  [[9, 0, 0], [0, 9, 0], [0, 0, 9]].forEach((v) => { const q = Q(v); label('9', q[0] + (q[0] < ox ? -8 : 8), q[1] + 9, C_MUTED, 11); });
+  sumState.history.slice(0, -1).forEach((g) => disc(Q(g), 2.6, 'rgba(0, 95, 89, 0.5)'));
+  const q = Q(gains);
+  seg(Q([gains[0], gains[1], 0]), q, 'rgba(153, 69, 25, 0.5)', 1, [3, 3]);
+  seg(Q([gains[0], 0, 0]), Q([gains[0], gains[1], 0]), 'rgba(153, 69, 25, 0.5)', 1, [3, 3]);
+  disc(q, 5.5, ochre, '#fff', 1.4);
 }
 
-function updateSplit() {
-  const d = spacingInput.valueAsNumber;
-  const [g1, g2] = splitGains(d);
-  spacingOutput.value = `${d.toFixed(2)} × Rayleigh spacing`;
-  spacingInput.setAttribute('aria-valuetext', `${d.toFixed(2)} times the Rayleigh spacing: stream gains ${g1.toFixed(2)} and ${g2.toFixed(2)}`);
-  drawSplit();
+const C_MUTED = '#5d6964';
+{
+  let last = null;
+  sumPlot.addEventListener('pointerdown', (event) => { last = [event.clientX, event.clientY]; sumPlot.setPointerCapture(event.pointerId); });
+  sumPlot.addEventListener('pointermove', (event) => {
+    if (!last) return;
+    const k = SUM_W / sumPlot.clientWidth * 0.01;
+    sumState.yaw += (event.clientX - last[0]) * k;
+    sumState.pitch = Math.max(-0.2, Math.min(1.4, sumState.pitch + (event.clientY - last[1]) * k));
+    last = [event.clientX, event.clientY];
+    drawSum();
+  });
+  const up = () => { last = null; };
+  sumPlot.addEventListener('pointerup', up);
+  sumPlot.addEventListener('pointercancel', up);
 }
-spacingInput.addEventListener('input', updateSplit);
+document.querySelector('#ula-sum-new').addEventListener('click', newGeometry);
+// Turn the 3D view slowly while the figure is on screen, until the reader drags it.
+{
+  let visible = false; let dragged = false; let before = 0;
+  sumPlot.addEventListener('pointerdown', () => { dragged = true; });
+  const spin = (now) => {
+    if (visible && !dragged && !reduceMotion) {
+      sumState.yaw += Math.min(0.05, (now - before) / 1000) * 0.25;
+      drawSum();
+    }
+    before = now;
+    requestAnimationFrame(spin);
+  };
+  if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(sumPlot);
+  requestAnimationFrame(spin);
+}
 
 function drawCharts() {
   drawSnrComparison();
   drawRotation();
   drawBound();
-  drawSplit();
+  drawSum();
 }
 
 if ('ResizeObserver' in window) {
@@ -547,13 +616,14 @@ if ('ResizeObserver' in window) {
   observer.observe(snrPlot);
   observer.observe(rotationPlot);
   observer.observe(boundPlot);
-  observer.observe(splitPlot);
+  observer.observe(sumPlot);
 } else {
   window.addEventListener('resize', drawCharts);
 }
 drawSnrComparison();
 update();
-updateSplit();
+// Start with a few geometries, so the plane is visible at once.
+for (let k = 0; k < 12; k += 1) newGeometry();
 // Start drawing random splits when the figure first comes into view.
 if ('IntersectionObserver' in window && !reduceMotion) {
   boundState.bound = linearBoundSamples.map((snr) => upperBound(boundState.size, snr));

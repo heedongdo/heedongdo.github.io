@@ -71,7 +71,7 @@
   font-family: var(--sans);
 }
 
-#ula-snr-plot, #ula-plot, #ula-bound-plot, #ula-split-plot {
+#ula-snr-plot, #ula-plot, #ula-bound-plot {
   display: block;
   width: 100%;
   min-height: 16rem;
@@ -375,7 +375,15 @@ fieldset.ula-size {
   font-size: .86rem;
 }
 
-.ula-split-control {
-  max-width: 28rem;
-  margin-top: 1rem;
+#ula-sum-plot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 720 / 330;
+}
+.ula-grab {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.ula-grab:active {
+  cursor: grabbing;
 }
