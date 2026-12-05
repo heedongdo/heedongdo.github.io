@@ -154,10 +154,6 @@
   white-space: nowrap;
 }
 
-.sq-nobreak {
-  white-space: nowrap;
-}
-
 .sq-table-wrap {
   max-width: 45rem;
   overflow-x: auto;
