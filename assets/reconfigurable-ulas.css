@@ -36,12 +36,6 @@
 .ula-split {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
-.ula-bound-step {
-  align-items: center;
-}
-.ula-bound-step + .ula-bound-step {
-  margin-top: 1.65rem;
-}
 .ula-lab {
   grid-template-columns: minmax(0, 1.9fr) minmax(16rem, 1fr);
   margin-top: 1.25rem;
@@ -133,12 +127,14 @@
   border-top-style: dashed;
   border-color: #994519;
 }
+.ula-key--band::before {
+  height: .8rem;
+  border: 0;
+  background: rgba(0, 95, 89, 0.16);
+}
 .ula-key--best::before {
   border-top-style: dashed;
   border-color: #426d8a;
-}
-.ula-formulas {
-  min-width: 0;
 }
 
 .ula-controls {
@@ -173,13 +169,63 @@
   accent-color: var(--accent);
   cursor: pointer;
 }
-.ula-control select {
-  min-height: 2.45rem;
-  padding: .3rem .45rem;
-  color: var(--ink);
-  background: var(--background);
+.ula-scale {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: .78rem;
+}
+fieldset.ula-size {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+.ula-size legend {
+  margin-bottom: .4rem;
+  padding: 0;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.ula-segments {
+  display: inline-flex;
   border: 1px solid #85908a;
-  border-radius: .25rem;
+  border-radius: .3rem;
+  overflow: hidden;
+}
+.ula-segments label {
+  position: relative;
+  cursor: pointer;
+}
+.ula-segments label + label {
+  border-left: 1px solid #85908a;
+}
+.ula-segments input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.ula-segments span {
+  display: block;
+  min-width: 2.9rem;
+  padding: .38rem .7rem;
+  color: var(--accent);
+  font-size: .88rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.ula-segments label:hover span {
+  background: #e7f0eb;
+}
+.ula-segments input:checked + span {
+  color: var(--background);
+  background: var(--accent);
+}
+.ula-segments input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 4px var(--background);
 }
 .ula-actions {
   display: flex;
@@ -203,7 +249,7 @@
 .ula-readouts {
   display: grid;
   gap: .3rem;
-  margin: .95rem 0 0;
+  margin: .4rem 0 .9rem;
   padding-top: .75rem;
   border-top: 1px solid var(--line);
   font-size: .87rem;
@@ -234,8 +280,5 @@
 @media (max-width: 760px) {
   .ula-split, .ula-lab {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .ula-bound-step {
-    gap: .4rem;
   }
 }
