@@ -37,7 +37,7 @@ button { cursor: pointer; }
 
 .wrap { width: min(1120px, calc(100% - 3rem)); margin-inline: auto; }
 .site-header { border-bottom: 1px solid var(--line); }
-.header-inner, .footer-inner { display: flex; align-items: center; gap: 1rem; }
+.header-inner { display: flex; align-items: center; gap: 1rem; }
 .header-inner { justify-content: flex-end; min-height: 4.35rem; }
 .site-nav { display: flex; gap: 1.55rem; align-items: center; }
 .site-nav a { padding: .2rem .45rem; border-radius: .2rem; color: var(--muted); font-size: .9rem; font-weight: 600; }
@@ -57,8 +57,6 @@ button { cursor: pointer; }
 .button:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: white; }
 .text-link, .back-link { font-size: .9rem; font-weight: 650; }
 .text-link span, .back-link span { display: inline-block; }
-.site-footer { margin-top: auto; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
-.footer-inner { justify-content: space-between; min-height: 4.5rem; }
 
 .cv-page { padding-block: clamp(2.6rem, 6vw, 5.3rem) 4rem; }
 .page-lede { color: var(--muted); margin-top: .75rem; max-width: 47rem; }
@@ -69,7 +67,7 @@ button { cursor: pointer; }
 .cv-section { border-top: 1px solid var(--line); padding-block: 1.6rem 2rem; }
 .cv-section h2 { margin-bottom: 1.05rem; }
 .cv-section h3 { margin-block: 1.45rem .25rem; }
-.cv-section h2 + h3 { margin-top: 0; }
+.cv-pair h3:first-child { margin-top: 0; }
 .cv-papers, .record-list { margin: 0; padding: 0; list-style: none; }
 .cv-papers { --explore-width: 3.35rem; --explore-gap: .35rem; }
 .cv-supplement .cv-papers { padding-inline-start: 0; }
@@ -159,7 +157,7 @@ button { cursor: pointer; }
     inset-inline: 0 var(--cv-supplement-width);
   }
   .cv-panning:not(.cv-show-supplement) .cv-supplement:not(:focus-within),
-  .cv-panning.cv-show-supplement :is(.cv-page > h1, .page-lede, .cv-nav, .cv-section:not(.cv-supplement), .site-footer):not(:focus-within) {
+  .cv-panning.cv-show-supplement :is(.cv-page > h1, .page-lede, .cv-nav, #publications > h2, .cv-publication-main, .cv-section:not(.cv-supplement, #publications)):not(:focus-within) {
     filter: blur(1.7px);
     opacity: .68;
   }
@@ -184,7 +182,7 @@ button { cursor: pointer; }
 
 @media print {
   :root { --background: white; --panel: white; --line: #b7b7b7; }
-  .site-header, .site-footer, .cv-nav, .skip-link { display: none; }
+  .site-header, .cv-nav, .skip-link { display: none; }
   .wrap { width: auto; }
   .cv-page { padding: 0; }
   .cv-layout { display: block; }
