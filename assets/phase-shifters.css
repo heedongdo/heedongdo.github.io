@@ -307,3 +307,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.ps-fading {
+  margin: 0 0 .8rem;
+}
+.ps-fading .ps-toggle {
+  min-width: 0;
+}

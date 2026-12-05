@@ -6,8 +6,8 @@
   <meta name="description" content="How to find the optimum setting of nonideal phase shifters with a Minkowski sum of polygons, and why the perimeter of a polygon bounds the beamforming loss.">
   <title>Beamforming with nonideal phase shifters · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/phase-shifters.css?v=2">
-  <script defer src="../assets/phase-shifters.js?v=2"></script>
+  <link rel="stylesheet" href="../assets/phase-shifters.css?v=3">
+  <script defer src="../assets/phase-shifters.js?v=3"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
@@ -26,7 +26,7 @@
     <a class="back-link" href="../cv.html#paper-phase-shifters">← Back to publications</a>
     <header class="ps-intro">
       <h1>Beamforming with nonideal phase shifters</h1>
-      <p class="ps-citation">Heedong Do and Angel Lozano · “Beamforming gain with nonideal phase shifters,” <cite>IEEE Trans. Wireless Commun.</cite>, 2026 · “Optimum discrete beamforming via Minkowski sum of polygons,” <cite>IEEE Signal Process. Lett.</cite>, 2026</p>
+      <p class="ps-citation">Heedong Do and Angel Lozano · “Beamforming gain with nonideal phase shifters,” <cite>IEEE Trans. Wireless Commun.</cite>, 2026 · “Optimum discrete beamforming via Minkowski sum of polygons,” <cite>IEEE Signal Process. Lett.</cite>, 2026 · “Large-array beamforming with nonideal phase shifters,” <cite>IEEE SPAWC</cite>, 2026</p>
       <p class="ps-lede">Arrays with hundreds of antennas cannot afford ideal phase shifters. Real ones offer a few phases, a limited range, or a loss that depends on the phase. That raises two questions: which setting is best, and how much gain is lost? One picture answers both, the Minkowski sum of polygons.</p>
     </header>
 
@@ -88,7 +88,7 @@
         \[
           w_n=\arg\max_{w\in\mathcal W}\ \operatorname{Re}\bigl\{e^{-j\phi}\,w\,h_n\bigr\}.
         \]
-        <p>This is the ideal beamformer \(e^{j(\phi-\theta_n)}\) rounded to \(\mathcal W\), antenna by antenna. With ideal phase shifters, the common phase \(\phi\) does not matter; with nonideal ones, it does. So the optimum is plain rounding, at the right common phase, and sweeping \(\phi\) over a full turn visits every corner.</p>
+        <p>This is the ideal beamformer \(e^{j(\phi-\theta_n)}\) rounded to \(\mathcal W\), antenna by antenna. With ideal phase shifters, the common phase \(\phi\) does not matter; with nonideal ones, it does. So the optimum is plain rounding, at the right common phase, and sweeping \(\phi\) over a full turn visits every corner. Only \(N|\mathcal W|\) of the \(|\mathcal W|^N\) settings are ever candidates.</p>
       </div>
       <figure class="ps-figure">
         <canvas id="ps-mink" class="ps-plot ps-grab" data-w="560" data-h="420" tabindex="0" role="slider" aria-label="Received signals, their convex hull, and the point reached by rounding at common phase phi; drag to set phi" aria-valuemin="0" aria-valuemax="360" aria-valuenow="30"></canvas>
@@ -139,13 +139,27 @@
         <figcaption>The convex hulls of the sets above and the worst-case loss relative to ideal phase shifters. On/off: a segment of perimeter 2, so 9.9&nbsp;dB. Uniform 3-bit: 0.2&nbsp;dB. The Lorentzian circle is the unit circle halved and shifted; shifting leaves the perimeter alone, and halving costs 6&nbsp;dB.</figcaption>
       </figure>
 
+      <h3 class="ps-subhead">What about plain rounding?</h3>
+      <div class="ps-copy">
+        <p>The bound is for the optimum. Rounding at a fixed common phase, say \(\phi=0\), has no such guarantee for a given channel: with on/off phase shifters and every \(h_n=-1\), it switches every antenna off. On average, though, it meets the same bound.</p>
+        <p>Rounding at \(\phi\) gives each antenna the coefficient that reaches farthest in direction \(\phi-\theta_n\), so the received signal extends at least \(\sum_n|h_n|\,r(\phi-\theta_n)\) along the direction \(\phi\), where \(r\) is how far \(\operatorname{conv}\mathcal W\) reaches in a given direction. Averaged over all directions, the reach of a convex shape is its perimeter divided by \(2\pi\). (The unit circle reaches 1 in every direction and has perimeter \(2\pi\).) Averaging over \(\phi\) therefore gives</p>
+        \[
+          \text{average over }\phi\text{ of }\Bigl(\frac{g_\phi}{g_{\mathrm{ideal}}}\Bigr)^{2}\ \ge\ \Bigl(\frac{\text{perimeter of }\operatorname{conv}\mathcal W}{2\pi}\Bigr)^{2},
+        \]
+        <p>where \(g_\phi\) is the amplitude that rounding at \(\phi\) achieves. The same averaging also proves the bound for the optimum, which is at least as good as the best \(\phi\). When the fading has no preferred phase, every \(\phi\) is alike, so rounding at \(\phi=0\) keeps this guarantee on average over the fading.</p>
+      </div>
+
       <h3 class="ps-subhead">The loss hardens</h3>
       <div class="ps-copy">
-        <p>For a broad class of fading channels, the loss does more than respect the bound: as the array grows, it converges to it, both for the optimum and for plain rounding. The optimum gets there much more slowly, so at practical array sizes it still pays off, especially for coarse phase shifters. With eight on/off antennas, the optimum loses 5.1&nbsp;dB and rounding 7.9&nbsp;dB, against the bound of 9.9&nbsp;dB.</p>
+        <p>Arrays in satellites, and soon in 6G base stations, carry over a thousand antennas. In that regime, the loss does more than respect the bound: for any stationary and ergodic fading, correlated or not, both the optimum and rounding converge to it as the array grows. The optimum gets there much more slowly, so at practical array sizes it still pays off, especially for coarse phase shifters. With eight on/off antennas and uncorrelated fading, the optimum loses 5.1&nbsp;dB and rounding 7.9&nbsp;dB, against the bound of 9.9&nbsp;dB. With strong correlation, convergence is slower still: with on/off phase shifters, rounding switches every antenna off for more than one channel in ten up to 16 antennas, and the optimum still loses only 8.0&nbsp;dB at 1,024. The limit is the same.</p>
       </div>
       <figure class="ps-figure">
+        <div class="ps-toggles ps-fading" role="group" aria-label="Fading">
+          <button type="button" class="ps-toggle is-on" data-rho="0" aria-pressed="true">Uncorrelated</button>
+          <button type="button" class="ps-toggle" data-rho="0.9" aria-pressed="false">Correlated, \(\rho=0.9\)</button>
+        </div>
         <canvas id="ps-harden" class="ps-plot" data-w="720" data-h="320" role="img" aria-label="Average loss versus number of antennas, from 4 to 1024, for the optimum and for rounding, with on/off, 2-bit, and a 3-bit response with uneven amplitudes, approaching the perimeter bound"></canvas>
-        <figcaption>Average loss in i.i.d. Rayleigh fading versus the number of antennas, for the <span class="ps-key-opt">optimum</span> and for <span class="ps-key-round">rounding</span>, with shading from the 10th to the 90th percentile. Dashed: the perimeter bound. Left to right: on/off, 2-bit, and a 3-bit response with uneven amplitudes.</figcaption>
+        <figcaption>Average loss in Rayleigh fading versus the number of antennas, with the correlation between antennas \(m\) and \(n\) equal to \(\rho^{|m-n|}\), for the <span class="ps-key-opt">optimum</span> and for <span class="ps-key-round">rounding</span>, with shading from the 10th to the 90th percentile. Dashed: the perimeter bound, which both average curves respect, rounding included, as the averaging argument guarantees. Left to right: on/off, 2-bit, and a 3-bit response with uneven amplitudes.</figcaption>
       </figure>
     </section>
   </main>
