@@ -6,8 +6,8 @@
   <meta name="description" content="Why orthogonal user channels matter, how eight movable antennas make five users orthogonal, and how the minimum antenna count becomes a graph-covering number.">
   <title>Channel orthogonalization via movable antennas · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/movable-antennas.css?v=4">
-  <script defer src="../assets/movable-antennas.js?v=4"></script>
+  <link rel="stylesheet" href="../assets/movable-antennas.css?v=5">
+  <script defer src="../assets/movable-antennas.js?v=5"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
@@ -34,9 +34,9 @@
       <h2 id="why-title">Why orthogonal channels?</h2>
       <div class="ma-copy">
         <p>An array of \(N\) antennas serves \(K\) single-antenna users. Stack their channels into \(\mathbf H = [\mathbf h_1 \cdots \mathbf h_K]\) and let \(\mathbf G = \mathbf H^{\mathsf H}\mathbf H\). A zero-forcing receiver removes the interference between users, and user \(k\) is left with an SNR of \(\mathsf{SNR}_k/[\mathbf G^{-1}]_{kk}\). Without any interference to remove, it would get \(\mathsf{SNR}_k\,[\mathbf G]_{kk}\), and zero-forcing would then reach the sum-capacity.</p>
-        <p>At high SNR, \(\log_2(1+x)\approx\log_2 x\), so both sum rates grow by \(K\) bits for every 3&nbsp;dB, as parallel lines. Zero-forcing needs \([\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}\) times more power for user \(k\) to keep up. Averaged over users in decibels, this is the horizontal gap between the lines, the <em>power offset</em> of zero-forcing:</p>
+        <p>At high SNR, \(\log_2(1+x)\approx\log_2 x\), so both sum rates grow by \(K\) bits for every 3&nbsp;dB, as parallel lines. Zero-forcing needs \([\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}\) times more power for user \(k\) to keep up. Averaged over users, geometrically, this is the horizontal gap between the lines, the <em>power offset</em> of zero-forcing:</p>
         \[
-          \Delta = \frac{1}{K}\sum_{k=1}^{K} 10\log_{10}\!\bigl([\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}\bigr)\ \text{dB}.
+          \Bigl(\prod_{k=1}^{K} [\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}\Bigr)^{1/K}.
         \]
         <p>Two users make this concrete. Normalize each channel to gain \(N\) and let \(\rho = \mathbf h_1^{\mathsf H}\mathbf h_2/N\) be the correlation between them. Then</p>
         \[
@@ -44,28 +44,16 @@
           \qquad
           \mathbf G^{-1} = \frac{1}{N(1-|\rho|^2)}\begin{bmatrix}1 & -\rho\\ -\rho^* & 1\end{bmatrix},
         \]
-        <p>so \([\mathbf G]_{kk}[\mathbf G^{-1}]_{kk} = 1/(1-|\rho|^2)\) for both users, and</p>
+        <p>so \([\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}\) is the same for both users, and the power offset is</p>
         \[
-          \Delta = 10\log_{10}\frac{1}{1-|\rho|^2}\ \text{dB}.
+          \frac{1}{1-|\rho|^2}.
         \]
-        <p>The offset vanishes only at \(\rho=0\) and grows without bound as the two channels align. A correlation of 0.9 already costs 7.2&nbsp;dB.</p>
+        <p>It equals one only at \(\rho=0\) and grows without bound as the two channels align. A correlation of 0.9 already costs a factor of 5.3 in power, or 7.2&nbsp;dB.</p>
       </div>
       <figure class="ma-figure">
         <canvas id="ma-offset-plot" class="ma-plot" data-w="600" data-h="400" role="img" aria-label="Sum rate versus SNR for two orthogonal users and for zero-forcing with two correlated users, with the power offset marked as the horizontal gap"></canvas>
-        <div class="ma-controls">
-          <div class="ma-gram-wrap">
-            <p class="ma-panel-title">Power offset \(\Delta\) [dB] versus \(|\rho|\)</p>
-            <canvas id="ma-offset-curve" class="ma-gram" data-w="300" data-h="220" role="img" aria-label="The power offset as a function of the correlation, with the current value marked"></canvas>
-          </div>
-          <div class="ma-control-stack">
-            <div class="ma-control">
-              <label for="ma-offset-slider">Correlation \(|\rho|\)</label>
-              <input id="ma-offset-slider" type="range" min="0" max="0.99" step="0.01" value="0.9">
-              <div class="ma-scale" aria-hidden="true"><span>Orthogonal</span><span>Aligned</span></div>
-            </div>
-          </div>
-        </div>
-        <figcaption>Two users at equal SNR, with the array gain included in the SNR. At high SNR the two curves are parallel, and the gap between them is the closed-form offset.</figcaption>
+        <canvas id="ma-offset-curve" class="ma-plot ma-plot-gap ma-drag" data-w="600" data-h="300" tabindex="0" role="slider" aria-label="Correlation between the two users" aria-valuemin="0" aria-valuemax="0.99" aria-valuenow="0.9"></canvas>
+        <figcaption>Top: two users at equal SNR, with the array gain included in the SNR. Bottom: the power offset in decibels; drag the dot along the curve to change the correlation, and the gap at the top follows.</figcaption>
       </figure>
       <div class="ma-copy">
         <p>The same holds for any number of users. Hadamard’s inequality bounds a determinant by the product of the diagonal entries, \(\det\mathbf G\le\prod_k[\mathbf G]_{kk}\), and likewise for \(\mathbf G^{-1}\). Hence</p>
@@ -73,8 +61,14 @@
           \prod_k [\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}
           = \frac{\prod_k[\mathbf G]_{kk}}{\det\mathbf G}\cdot\frac{\prod_k[\mathbf G^{-1}]_{kk}}{\det\mathbf G^{-1}} \ge 1,
         \]
-        <p>with equality if and only if \(\mathbf G\) is diagonal. The offset is never negative, and it vanishes exactly when the channels are orthogonal. Then zero-forcing is optimal, and it needs no matrix inversion, which matters when \(N\) and \(K\) are large.</p>
+        <p>with equality if and only if \(\mathbf G\) is diagonal. The power offset is never below one, and it equals one exactly when the channels are orthogonal. Then zero-forcing is optimal, and it needs no matrix inversion, which matters when \(N\) and \(K\) are large.</p>
         <p>A fixed array can be orthogonal for some user positions, but not for all of them. Movable antennas, positioned by actuators, metasurfaces, or swarms of drones, can instead adapt the array to the users. How many antennas does that take?</p>
+        <h3 class="ma-subhead">The line-of-sight channel</h3>
+        <p>Throughout, the users are in the far field with a line of sight to the array. Place antenna \(n\) at \(\mathbf x_n\), measured in wavelengths, and let the unit vector \(\hat{\mathbf r}_k\) point toward user \(k\). The wave from user \(k\) reaches each antenna with the same strength but a phase set by the antenna’s position along \(\hat{\mathbf r}_k\):</p>
+        \[
+          \mathbf h_k = \begin{bmatrix} e^{\,j2\pi\langle \hat{\mathbf r}_k,\,\mathbf x_1\rangle} & \cdots & e^{\,j2\pi\langle \hat{\mathbf r}_k,\,\mathbf x_N\rangle} \end{bmatrix}^{\mathsf T}.
+        \]
+        <p>Every entry has unit magnitude, so \([\mathbf G]_{kk} = N\) for every user, as in the two-user example. Moving the antennas changes only the phases, and through them the correlations between users.</p>
       </div>
     </section>
 
@@ -108,12 +102,12 @@
     <section class="ma-section" aria-labelledby="graph-title">
       <h2 id="graph-title">From orthogonality to graph covering</h2>
       <div class="ma-copy">
-        <p>Why does the box work, and how few antennas suffice in general? Place antenna \(n\) at \(\mathbf x_n\), in wavelengths, and let \(\hat{\mathbf r}_k\) be the direction of user \(k\). The correlation between users \(k\) and \(\ell\) is then</p>
+        <p>Why does the box work, and how few antennas suffice in general? With the line-of-sight channel above, the correlation between users \(k\) and \(\ell\) is</p>
         \[
           \frac{[\mathbf G]_{k\ell}}{N} = \frac{1}{N}\sum_{n} e^{\,j2\pi\langle \mathbf e_{k\ell},\,\mathbf x_n\rangle} = f_X(\mathbf e_{k\ell}),
           \qquad \mathbf e_{k\ell} = \hat{\mathbf r}_\ell-\hat{\mathbf r}_k .
         \]
-        <p>This is the array’s beam pattern, with equal weights, evaluated at the difference of the two directions. Orthogonality asks for a null of \(f_X\) at every one of these difference vectors: ten of them for five users.</p>
+        <p>The function \(f_X\) depends only on the array \(X\), and the two users enter only through the difference \(\mathbf e_{k\ell}\) of their directions. Orthogonality asks for a zero of \(f_X\) at every one of these difference vectors: ten of them for five users.</p>
         <h3 class="ma-subhead">Arrays built from antenna pairs</h3>
         <p>Start from an antenna pair \(\pm\tfrac12\mathbf t_1\). Shift two copies of it by \(\pm\tfrac12\mathbf t_2\), then two copies of the result by \(\pm\tfrac12\mathbf t_3\). Each step doubles the antennas, so \(M\) steps place \(2^M\) antennas at the points</p>
         \[
@@ -132,11 +126,11 @@
         <figcaption>Each generator doubles the array. Edges are colored by the generator they follow: \(\mathbf t_1\) red, \(\mathbf t_2\) blue, \(\mathbf t_3\) gold. These are the generators of the eight-antenna array above. Drag to rotate.</figcaption>
       </figure>
       <div class="ma-copy">
-        <p>The beam pattern of such an array factorizes into one cosine per pair:</p>
+        <p>For such an array, \(f_X\) factorizes into one cosine per pair:</p>
         \[
           f_X(\mathbf e) = \prod_{m=1}^{M} \cos\bigl(\pi\langle \mathbf e,\mathbf t_m\rangle\bigr).
         \]
-        <p>So users \(k\) and \(\ell\) are orthogonal as soon as <em>one</em> generator puts a null on them: \(\langle\mathbf e_{k\ell},\mathbf t_m\rangle\) is a half-integer for some \(m\). The nulls can be placed one generator at a time.</p>
+        <p>So users \(k\) and \(\ell\) are orthogonal as soon as <em>one</em> of the cosines vanishes: \(\langle\mathbf e_{k\ell},\mathbf t_m\rangle\) is a half-integer for some \(m\). The nulls can be placed one generator at a time.</p>
         <h3 class="ma-subhead">Users as vertices, user pairs as edges</h3>
         <p>Draw each user as a vertex and each user pair as an edge, which gives the complete graph on \(K\) vertices. A generator nulls a set of edges, a subgraph. Which subgraphs can one generator null? In three dimensions it has three coordinates, so it can meet three half-integer conditions. A fourth comes for free around a 4-cycle: its four difference vectors add up to zero, and four half-integers can add up to an integer. So one generator can null the four edges of a 4-cycle.</p>
         <p>The fewest antennas are therefore \(2^M\), where \(M\) is the fewest such subgraphs that together cover every edge: a <em>graph-covering number</em>. For five users, three 4-cycles cover all ten edges, and two cannot (eight edges are not enough), so \(M=3\) and eight antennas suffice.</p>

@@ -234,15 +234,17 @@ function frame(now) {
 function offsetWidget() {
   const plotCanvas = $('#ma-offset-plot');
   const curveCanvas = $('#ma-offset-curve');
-  const slider = $('#ma-offset-slider');
   const gp = prep(plotCanvas); const gc = prep(curveCanvas);
   const delta = (r) => -10 * Math.log10(1 - r * r);
+  const RMAX = 0.99;
+  const B0 = { x0: 74, y0: 236, w: 500, h: 196 };
+  let r = 0.9;
 
   const draw = () => {
-    const r = Number(slider.value);
     const offset = delta(r);
     const keep = 1 - r * r;
-    slider.setAttribute('aria-valuetext', `correlation ${r.toFixed(2)}, power offset ${offset.toFixed(1)} decibels`);
+    curveCanvas.setAttribute('aria-valuenow', r.toFixed(2));
+    curveCanvas.setAttribute('aria-valuetext', `correlation ${r.toFixed(2)}, power offset ${offset.toFixed(1)} decibels`);
 
     // Two users at equal SNR (array gain included): sum rates with and without correlation.
     const orth = (db) => 2 * Math.log2(1 + 10 ** (db / 10));
@@ -253,8 +255,8 @@ function offsetWidget() {
     curve(gp, ax, orth, A, B, 200, C.fg, 2.4);
     curve(gp, ax, zf, A, B, 200, C.acc, 2.4);
     text(gp, 'Orthogonal users', ax.X(6), ax.Y(orth(6)) - 20, { size: 14, al: 'right' });
-    if (offset > 0.05) text(gp, 'Zero-forcing, correlated users', ax.X(24), ax.Y(zf(24)) + 24, { size: 14, col: C.acc, al: 'left' });
     if (offset > 0.05) {
+      text(gp, 'Zero-forcing, correlated users', ax.X(24), ax.Y(zf(24)) + 24, { size: 14, col: C.acc, al: 'left' });
       const d1 = 36; const y = ax.Y(zf(d1));
       const x0 = ax.X(d1 - offset); const x1 = ax.X(d1);
       line(gp, [x0, y], [x1, y], C.acc, 1.5);
@@ -270,14 +272,42 @@ function offsetWidget() {
       text(gp, '0 dB: the users are orthogonal', ax.X(-8), ax.Y(27), { size: 16, col: C.acc, w: '650', al: 'left' });
     }
 
-    // The closed form, with the current correlation marked.
+    // The closed form; the dot is the handle that sets the correlation.
     gc.clearRect(0, 0, gc.W, gc.H);
-    const bx = axes(gc, { x0: 46, y0: 186, w: 236, h: 166, xr: [0, 1], yr: [0, 20], xt: [0, 0.5, 1], yt: [0, 10, 20] });
-    curve(gc, bx, delta, 0, 0.995, 200, C.acc, 2.2);
-    line(gc, [bx.X(r), bx.Y(0)], [bx.X(r), bx.Y(offset)], C.acc, 1, [3, 4]);
-    dot(gc, [bx.X(r), bx.Y(offset)], 6, '#fff', C.acc, 2.4);
+    const bx = axes(gc, { ...B0, xr: [0, 1], yr: [0, 20], xt: [0, 0.25, 0.5, 0.75, 1], yt: [0, 10, 20], xl: 'Correlation', yl: 'Power offset [dB]' });
+    curve(gc, bx, delta, 0, 0.995, 300, C.acc, 2.4);
+    const handle = [bx.X(r), bx.Y(offset)];
+    line(gc, [handle[0], bx.Y(0)], handle, C.acc, 1, [3, 4]);
+    dot(gc, handle, 15, 'rgba(0, 95, 89, 0.12)');
+    dot(gc, handle, 8, '#fff', C.acc, 2.6);
   };
-  slider.addEventListener('input', draw);
+
+  // Drag (or click) anywhere on the lower plot to move the handle along the curve.
+  const setFromPointer = (event) => {
+    const rect = curveCanvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) * gc.W / rect.width;
+    r = Math.round(clamp((x - B0.x0) / B0.w, 0, RMAX) * 100) / 100;
+    draw();
+  };
+  let dragging = false;
+  curveCanvas.addEventListener('pointerdown', (event) => {
+    dragging = true;
+    curveCanvas.setPointerCapture(event.pointerId);
+    setFromPointer(event);
+  });
+  curveCanvas.addEventListener('pointermove', (event) => { if (dragging) setFromPointer(event); });
+  const stop = () => { dragging = false; };
+  curveCanvas.addEventListener('pointerup', stop);
+  curveCanvas.addEventListener('pointercancel', stop);
+  curveCanvas.addEventListener('keydown', (event) => {
+    const steps = { ArrowLeft: -0.01, ArrowDown: -0.01, ArrowRight: 0.01, ArrowUp: 0.01, PageDown: -0.1, PageUp: 0.1 };
+    if (event.key in steps) r = clamp(Math.round((r + steps[event.key]) * 100) / 100, 0, RMAX);
+    else if (event.key === 'Home') r = 0;
+    else if (event.key === 'End') r = RMAX;
+    else return;
+    event.preventDefault();
+    draw();
+  });
   return { draw, canvases: [gp, gc] };
 }
 

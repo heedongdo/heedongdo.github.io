@@ -64,6 +64,14 @@
 .ma-grab:active {
   cursor: grabbing;
 }
+.ma-drag {
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.ma-drag:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
 
 .ma-figure .ma-plot-gap {
   margin-top: 1.2rem;
