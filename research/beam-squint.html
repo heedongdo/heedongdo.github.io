@@ -6,8 +6,8 @@
   <meta name="description" content="Why analog beams squint over a wide band, and why a hybrid array needs only as many RF chains as there are symbols on the array.">
   <title>How many RF chains prevent beam squint? · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/beam-squint.css?v=2">
-  <script defer src="../assets/beam-squint.js?v=2"></script>
+  <link rel="stylesheet" href="../assets/beam-squint.css?v=4">
+  <script defer src="../assets/beam-squint.js?v=4"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
@@ -88,7 +88,21 @@
     <section class="sq-section" aria-labelledby="chains-title">
       <h2 id="chains-title">How many RF chains?</h2>
       <div class="sq-copy">
-        <p>A fully digital array, with one RF chain per antenna, applies a different beamformer at every frequency and never squints. A hybrid array has \(N_{\mathrm{RF}}\) chains: an analog network of phase shifters forms \(N_{\mathrm{RF}}\) beams, and the digital stage combines them, frequency by frequency. How few beams will do?</p>
+        <p>A fully digital array, with one RF chain per antenna, applies a different beamformer at every frequency and never squints. A hybrid array has \(N_{\mathrm{RF}}\) chains: an analog network of phase shifters forms \(N_{\mathrm{RF}}\) beams, and the digital stage combines them, frequency by frequency.</p>
+        <p>The two ends are known. With no RF chain, there is no gain at all; with one per antenna, \(N_{\mathrm{RF}}=N\), the array is fully digital and keeps the full gain. How does the gain grow in between?</p>
+      </div>
+      <figure class="sq-figure">
+        <div class="sq-overlay">
+          <canvas id="sq-question" data-w="720" data-h="300" data-nw="460" data-nh="340" role="img" aria-label="Gain of a hybrid array relative to a fully digital one versus the number of RF chains, from none to one per antenna: zero at one end, one at the other, and a question mark in between"></canvas>
+        </div>
+        <div class="sq-controls sq-controls-one">
+          <button type="button" class="sq-button" id="sq-question-show"><svg class="sq-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Show the gain in between</button>
+          <p class="sq-visually-hidden" id="sq-question-status" aria-live="polite"></p>
+        </div>
+        <figcaption>Gain of the best hybrid array relative to a fully digital one, for a 128-element array with <span class="sq-nobreak">\(\alpha=3.3\)</span>, from no RF chain to one per antenna.</figcaption>
+      </figure>
+      <div class="sq-copy">
+        <p id="sq-question-after">The gain does not creep up chain by chain. It climbs steeply over the first few chains and then stays flat: a handful of chains does what 128 do. Why so few, and how many exactly?</p>
         <p>Collect the channel of the array at every frequency in the band. At broadside, it is the same at every frequency, and one beam captures all of it. Away from broadside, the channels differ from one frequency to the next, yet they stay within about \(\alpha\) directions. The best analog network points its \(N_{\mathrm{RF}}\) beams in the strongest of these directions, and keeps their share of the gain.</p>
       </div>
       <figure class="sq-figure">

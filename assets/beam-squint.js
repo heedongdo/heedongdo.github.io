@@ -375,6 +375,60 @@ function symbolsWidget() {
   }
 }
 
+/* ---------- 3a. from no RF chain to one per antenna ---------- */
+
+function questionWidget() {
+  const canvas = $('#sq-question');
+  const g = prep(canvas);
+  const N = 128;
+  const ALPHA = 3.3;
+  const widget = register(canvas, draw);
+  const button = $('#sq-question-show');
+  const status = $('#sq-question-status');
+  const L = labels(canvas, {
+    xr: [tex`RF chains \(N_{\mathrm{RF}}\)`],
+    full: [tex`fully digital, \(N_{\mathrm{RF}}=N\)`, 'sq-right'],
+    knee: [tex`\(N_{\mathrm{RF}}\approx\alpha\)`, 'sq-left'],
+  });
+  // The answer, and the paragraph that tells it, wait for the reader.
+  const after = $('#sq-question-after');
+  after.hidden = true;
+  let shown = false;
+  button.addEventListener('click', () => {
+    shown = true;
+    button.hidden = true;
+    button.closest('.sq-controls').classList.add('is-done');
+    after.hidden = false;
+    status.textContent = 'The gain rises steeply over the first few RF chains and is flat beyond about 3.3.';
+    widget.dirty = true;
+  });
+  // Gain with n chains: the n largest shares, which add up to 1 well before the 14 stored.
+  const ev = eigOf(ALPHA);
+  const gainAt = (n) => Math.min(1, ev.slice(0, Math.min(n, ev.length)).reduce((x, y) => x + y, 0) + (n > ev.length ? 1 : 0));
+
+  function draw() {
+    g.fit();
+    g.clearRect(0, 0, g.W, g.H);
+    const F = g.narrow ? { x0: 80, x1: 430, y0: 270, y1: 40 } : { x0: 90, x1: 690, y0: 235, y1: 40 };
+    const ax = axes(g, { ...F, xr: [0, N], yr: [0, 1.05], xt: [0, 32, 64, 96, 128], yt: [0, 0.5, 1], yl: 'gain relative to digital' });
+    L.xr.at(g, (F.x0 + F.x1) / 2, F.y0 + 42);
+    if (shown) {
+      const pts = [];
+      for (let n = 0; n <= N; n += 1) pts.push([ax.X(n), ax.Y(gainAt(n))]);
+      stroke(g, pts, C.acc, 2.6);
+      const k = [ax.X(ALPHA), ax.Y(1)];
+      line(g, [k[0] + 4, k[1] + 4], [k[0] + 40, k[1] + 40], C.mut, 1);
+      L.knee.at(g, k[0] + 44, k[1] + 46);
+    } else {
+      L.knee.at(g, 0, 0, false);
+      text(g, '?', ax.X(N / 2), ax.Y(0.5), { size: 72, col: C.acc, w: 600 });
+    }
+    dot(g, [ax.X(0), ax.Y(0)], 6.5, C.acc, '#fff', 1.6);
+    dot(g, [ax.X(N), ax.Y(1)], 6.5, C.acc, '#fff', 1.6);
+    L.full.at(g, ax.X(N) - 4, ax.Y(1) - 20);
+  }
+}
+
 /* ---------- 3. the strongest directions, and the gain of the best hybrid array ---------- */
 
 const eigOf = (alpha) => SQ_EIG[(Math.round(alpha * 10) / 10).toFixed(1)];
@@ -556,6 +610,7 @@ function planarWidget() {
 
 patternWidget();
 symbolsWidget();
+questionWidget();
 eigenWidget();
 bankWidget();
 planarWidget();
