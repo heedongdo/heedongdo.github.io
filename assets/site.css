@@ -55,6 +55,17 @@ button { cursor: pointer; }
 .contact-email { color: var(--muted); font-size: .9rem; }
 .button { display: inline-block; padding: .65rem 1rem; border: 1px solid var(--accent); border-radius: .25rem; background: var(--accent); color: white; font-size: .9rem; font-weight: 650; text-decoration: none; }
 .button:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: white; }
+.home-intro + .home-work { margin-top: calc(-1 * clamp(1rem, 4vw, 3.5rem)); }
+.home-work { padding-block: 0 clamp(3rem, 7vw, 5.5rem); }
+.home-work-lede { color: var(--muted); margin-top: .6rem; max-width: 37rem; }
+.work-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0 2.2rem; margin: 1.6rem 0 0; padding: 0; list-style: none; }
+.work-list li { border-top: 1px solid var(--line); }
+.work-item { display: block; height: 100%; padding-block: 1.15rem 1.4rem; color: var(--ink); }
+.work-item h3 { color: var(--accent); font-size: 1.32rem; }
+.work-item p { color: var(--muted); font-size: .94rem; line-height: 1.55; margin-top: .55rem; }
+.work-meta { display: block; margin-top: .6rem; color: var(--muted); font-size: .8rem; font-weight: 650; }
+.work-item:hover { color: var(--ink); }
+.work-item:hover h3 { color: var(--accent-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .text-link, .back-link { font-size: .9rem; font-weight: 650; }
 .text-link span, .back-link span { display: inline-block; }
 
