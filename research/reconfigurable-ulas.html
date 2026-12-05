@@ -7,7 +7,7 @@
   <title>Reconfigurable ULAs · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=9">
   <link rel="stylesheet" href="../assets/reconfigurable-ulas.css?v=16">
-  <script defer src="../assets/reconfigurable-ulas.js?v=18"></script>
+  <script defer src="../assets/reconfigurable-ulas.js?v=20"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
@@ -173,7 +173,7 @@
           C \le \max_{r}\; r \log_2\!\left(1+\frac{N_{\mathrm t}N_{\mathrm r}P}{r^2}\right).
         \]
         <p>One stream is best at low SNR, two once the SNR passes 3&nbsp;dB in the \(2\times2\) example, and more beyond that. Every real antenna arrangement is one of these splits, so no geometry can beat this ceiling.</p>
-        <p>To see the ceiling emerge, draw random splits: a random number of streams, and random gains and powers on them. Each split gives a rate curve. No curve crosses the ceiling, and their upper envelope climbs up to it.</p>
+        <p>To see the ceiling emerge, draw random splits with the button below the figure: a random number of streams, and random gains and powers on them. Each split gives a rate curve. No curve crosses the ceiling, and their upper envelope climbs up to it.</p>
       </div>
       <figure class="ula-figure">
         <canvas id="ula-bound-plot" role="img" aria-label="Rate versus SNR for random splits of the total gain and power, their upper envelope, and the upper bound" aria-describedby="ula-bound-caption">Random splits stay below the upper bound, and their envelope approaches it.</canvas>
@@ -190,8 +190,8 @@
               <label><input type="radio" name="ula-bound-size" value="4" checked><span>4</span></label>
             </div>
           </fieldset>
-          <button type="button" class="ula-text-button" id="ula-bound-redraw"><svg class="ula-text-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Draw again</button>
-          <p class="ula-bound-readout" id="ula-bound-readout" aria-live="polite">—</p>
+          <button type="button" class="ula-text-button" id="ula-bound-redraw"><svg class="ula-text-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Draw 1000 random splits</button>
+          <p class="ula-bound-readout" id="ula-bound-readout" aria-live="polite"></p>
         </div>
         <figcaption id="ula-bound-caption">Each faint curve is one split with \(\sum_n\lambda_n=N_{\mathrm t}N_{\mathrm r}\): a random number of streams \(r\), with the gains and the powers each drawn from a Dirichlet distribution over those \(r\) streams. The labels mark where the bound switches to more streams.</figcaption>
       </figure>

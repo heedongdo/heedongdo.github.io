@@ -343,7 +343,8 @@ const boundPlot = document.querySelector('#ula-bound-plot');
 const boundReadout = document.querySelector('#ula-bound-readout');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const boundDraws = 1000;
-const boundState = { size: 4, draws: [], envelope: null, bound: null, frame: 0 };
+const boundState = { size: 4, draws: [], envelope: null, bound: null, frame: 0, started: false };
+const boundButton = document.querySelector('#ula-bound-redraw');
 
 // Gamma(a) for a >= 1 (Marsaglia and Tsang), for Dirichlet samples.
 function gammaSample(a) {
@@ -376,12 +377,23 @@ function randomSplit(size) {
   return Float64Array.from(linearBoundSamples, (snr) => gains.reduce((rate, gain, n) => rate + log2OnePlus(gain * powers[n] * snr), 0));
 }
 
-function resetBound() {
+// The bound alone, before the reader asks for random splits.
+function clearBound() {
   const size = Number(document.querySelector('input[name="ula-bound-size"]:checked').value);
   boundState.size = size;
   boundState.draws = [];
   boundState.envelope = new Float64Array(boundSamples.length);
   boundState.bound = linearBoundSamples.map((snr) => upperBound(size, snr));
+}
+
+function showBoundOnly() {
+  clearBound();
+  boundReadout.textContent = '';
+  drawBound();
+}
+
+function resetBound() {
+  clearBound();
   if (reduceMotion) addDraws(boundDraws);
   else if (!boundState.frame) boundState.frame = requestAnimationFrame(stepBound);
   drawBound();
@@ -442,8 +454,16 @@ function drawBound() {
   }
 }
 
-for (const input of document.querySelectorAll('input[name="ula-bound-size"]')) input.addEventListener('change', resetBound);
-document.querySelector('#ula-bound-redraw').addEventListener('click', resetBound);
+for (const input of document.querySelectorAll('input[name="ula-bound-size"]')) {
+  input.addEventListener('change', () => (boundState.started ? resetBound() : showBoundOnly()));
+}
+boundButton.addEventListener('click', () => {
+  if (!boundState.started) {
+    boundState.started = true;
+    boundButton.innerHTML = `${document.querySelector('#ula-sum-new svg').outerHTML}Draw again`;
+  }
+  resetBound();
+});
 
 /* ---------- random 2x2 geometries: the two gains always add up to 4 ---------- */
 
@@ -595,14 +615,5 @@ drawSnrComparison();
 update();
 // Start with a few geometries, so the plane is visible at once.
 newGeometry();
-// Start drawing random splits when the figure first comes into view.
-if ('IntersectionObserver' in window && !reduceMotion) {
-  boundState.bound = linearBoundSamples.map((snr) => upperBound(boundState.size, snr));
-  drawBound();
-  const startObserver = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    startObserver.disconnect();
-    resetBound();
-  }, { threshold: 0.3 });
-  startObserver.observe(boundPlot);
-} else resetBound();
+// The random splits wait for the reader to ask for them.
+showBoundOnly();
