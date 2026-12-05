@@ -18,12 +18,20 @@ const snrPlot = document.querySelector('#ula-snr-plot');
 const rotationPlot = document.querySelector('#ula-plot');
 
 const teal = '#005f59';
+const blue = '#426d8a';
 const ochre = '#994519';
 const ink = '#505e59';
 const grid = '#d7dcd3';
 const snrInLinearUnits = (db) => 10 ** (db / 10);
 const log2OnePlus = (value) => Math.log1p(value) / Math.LN2;
 const rankRate = (size, rank, snr) => rank * log2OnePlus(size ** 2 * snr / rank ** 2);
+const snrMin = -15;
+const snrMax = 20;
+const snrSamplesPerDb = 4;
+const snrSamples = Array.from({ length: 141 }, (_, index) => snrMin + index / snrSamplesPerDb);
+const linearSnrSamples = snrSamples.map(snrInLinearUnits);
+const angleSamplesPerDegree = 2;
+const comparisonCache = new Map();
 
 function squaredGains(size, angle) {
   const eta = Math.cos(angle * Math.PI / 180);
@@ -50,8 +58,7 @@ function squaredGains(size, angle) {
   return gains.sort((first, second) => second - first);
 }
 
-function capacityAt(size, angle, snr) {
-  const gains = squaredGains(size, angle);
+function capacity(gains, snr) {
   let activeModes = 0;
   let inverseSum = 0;
 
@@ -72,13 +79,26 @@ function upperBound(size, snr) {
   return Math.max(...candidates);
 }
 
-function rotationCurve(size, snr) {
-  const points = Array.from({ length: 181 }, (_, index) => {
-    const angle = index / 2;
-    return { angle, rate: capacityAt(size, angle, snr) };
+function comparisonFor(size) {
+  if (comparisonCache.has(size)) return comparisonCache.get(size);
+
+  const ratesByAngle = Array.from({ length: 181 }, (_, index) => {
+    const gains = squaredGains(size, index / angleSamplesPerDegree);
+    return Float64Array.from(linearSnrSamples, (snr) => capacity(gains, snr));
   });
-  const best = points.reduce((optimum, sample) => sample.rate > optimum.rate ? sample : optimum);
-  return { points, best };
+  const bestIndices = new Uint8Array(snrSamples.length);
+  const bestRates = linearSnrSamples.map((_, snrIndex) => {
+    let bestIndex = 0;
+    for (let angleIndex = 1; angleIndex < ratesByAngle.length; angleIndex += 1) {
+      if (ratesByAngle[angleIndex][snrIndex] > ratesByAngle[bestIndex][snrIndex]) bestIndex = angleIndex;
+    }
+    bestIndices[snrIndex] = bestIndex;
+    return ratesByAngle[bestIndex][snrIndex];
+  });
+  const bounds = linearSnrSamples.map((snr) => upperBound(size, snr));
+  const comparison = { ratesByAngle, bestIndices, bestRates, bounds };
+  comparisonCache.set(size, comparison);
+  return comparison;
 }
 
 function niceStep(maximum) {
@@ -128,13 +148,13 @@ function drawAxes(canvas, xMin, xMax, xTicks, xLabel, upper, formatTick) {
   context.fillText(xLabel, (left + right) / 2, height - 8);
   context.textAlign = 'left';
   context.fillText('Rate (bit/s/Hz)', left, 15);
-  return { context, x, y };
+  return { context, x, y, ceiling };
 }
 
-function strokeCurve(chart, points, color, dash = []) {
+function strokeCurve(chart, points, color, dash = [], width = 2) {
   const { context, x, y } = chart;
   context.strokeStyle = color;
-  context.lineWidth = 2;
+  context.lineWidth = width;
   context.setLineDash(dash);
   context.beginPath();
   for (const [index, [horizontal, vertical]] of points.entries()) {
@@ -180,13 +200,20 @@ let state;
 
 function drawRotation() {
   if (!state) return;
-  const chart = drawAxes(rotationPlot, 0, 90, [0, 30, 60, 90], 'Receiver tilt', state.bound, (value) => `${value}°`);
+  const { comparison, angleIndex, snrIndex } = state;
+  const ticks = rotationPlot.clientWidth < 400 ? [-15, -5, 5, 15, 20] : [-15, -10, -5, 0, 5, 10, 15, 20];
+  const chart = drawAxes(rotationPlot, snrMin, snrMax, ticks, 'SNR (dB)', comparison.bounds.at(-1), String);
   if (!chart) return;
 
-  strokeCurve(chart, [[0, state.bound], [90, state.bound]], ochre, [6, 4]);
-  strokeCurve(chart, state.points.map(({ angle, rate }) => [angle, rate]), teal);
-  drawMarker(chart, state.best.angle, state.best.rate, 6, teal, true);
-  drawMarker(chart, state.angle, state.rate, 4, teal);
+  const db = snrSamples[snrIndex];
+  const currentRates = comparison.ratesByAngle[angleIndex];
+  const curve = (rates) => snrSamples.map((sample, index) => [sample, rates[index]]);
+  strokeCurve(chart, [[db, 0], [db, chart.ceiling]], grid, [3, 3]);
+  // Stepped stroke widths keep the underlying colors visible where curves coincide.
+  strokeCurve(chart, curve(comparison.bounds), ochre, [8, 4], 5);
+  strokeCurve(chart, curve(comparison.bestRates), blue, [3, 3], 3.25);
+  strokeCurve(chart, curve(currentRates), teal);
+  drawMarker(chart, db, currentRates[snrIndex], 4, teal);
 }
 
 function drawCharts() {
@@ -201,27 +228,30 @@ function update(announce = false) {
   const size = Number(sizeInput.value);
   const angle = angleInput.valueAsNumber;
   const snrDb = snrInput.valueAsNumber;
-  const snr = snrInLinearUnits(snrDb);
-  const { points, best } = rotationCurve(size, snr);
-  const rate = capacityAt(size, angle, snr);
-  const bound = upperBound(size, snr);
-  state = { angle, rate, bound, points, best };
+  const angleIndex = Math.round(angle * angleSamplesPerDegree);
+  const snrIndex = Math.round((snrDb - snrMin) * snrSamplesPerDb);
+  const comparison = comparisonFor(size);
+  const rate = comparison.ratesByAngle[angleIndex][snrIndex];
+  const bound = comparison.bounds[snrIndex];
+  const bestRate = comparison.bestRates[snrIndex];
+  const bestAngle = comparison.bestIndices[snrIndex] / angleSamplesPerDegree;
+  state = { comparison, angleIndex, snrIndex, bestAngle };
 
   angleOutput.value = `${angle}°`;
   snrOutput.value = `${snrDb} dB`;
   angleInput.setAttribute('aria-valuetext', `${angle} degrees`);
   snrInput.setAttribute('aria-valuetext', `${snrDb} decibels`);
   capacityOutput.textContent = formatRate(rate);
-  optimumOutput.textContent = `${best.angle}° · ${formatRate(best.rate)}`;
+  optimumOutput.textContent = `${bestAngle}° · ${formatRate(bestRate)}`;
   upperBoundOutput.textContent = formatRate(bound);
-  gapOutput.textContent = formatRate(Math.max(0, bound - best.rate));
+  gapOutput.textContent = formatRate(Math.max(0, bound - bestRate));
   receiver.setAttribute('transform', `rotate(${angle} 313 65)`);
   for (const antenna of extraElements) {
     antenna.style.display = size === 2 ? 'none' : '';
   }
 
   if (announce) {
-    announcement.textContent = `Rate ${formatRate(rate)} at ${angle} degrees. Best sampled tilt ${best.angle} degrees with rate ${formatRate(best.rate)}. Upper bound ${formatRate(bound)}.`;
+    announcement.textContent = `At ${snrDb} decibels, rate ${formatRate(rate)} at ${angle} degrees. Best sampled tilt ${bestAngle} degrees with rate ${formatRate(bestRate)}. Upper bound ${formatRate(bound)}.`;
   }
   drawRotation();
 }
@@ -232,7 +262,7 @@ for (const input of [angleInput, snrInput]) {
 }
 sizeInput.addEventListener('change', () => update(true));
 bestButton.addEventListener('click', () => {
-  angleInput.value = state.best.angle;
+  angleInput.value = state.bestAngle;
   update(true);
 });
 resetButton.addEventListener('click', () => {

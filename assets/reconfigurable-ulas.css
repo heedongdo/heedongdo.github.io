@@ -36,6 +36,12 @@
 .ula-split {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
+.ula-bound-step {
+  align-items: center;
+}
+.ula-bound-step + .ula-bound-step {
+  margin-top: 1.65rem;
+}
 .ula-lab {
   grid-template-columns: minmax(0, 1.9fr) minmax(16rem, 1fr);
   margin-top: 1.25rem;
@@ -101,6 +107,11 @@
   padding: 0;
   list-style: none;
 }
+.ula-legend li {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
 .ula-legend, .ula-figure figcaption, .ula-control small {
   color: var(--muted);
   font-size: .86rem;
@@ -112,7 +123,6 @@
 .ula-key {
   display: inline-flex;
   align-items: center;
-  gap: .4rem;
 }
 .ula-key::before {
   width: 1.25rem;
@@ -123,13 +133,11 @@
   border-top-style: dashed;
   border-color: #994519;
 }
-.ula-formulas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  align-items: center;
-  max-width: 51rem;
+.ula-key--best::before {
+  border-top-style: dashed;
+  border-color: #426d8a;
 }
-.ula-formulas > * {
+.ula-formulas {
   min-width: 0;
 }
 
@@ -226,5 +234,8 @@
 @media (max-width: 760px) {
   .ula-split, .ula-lab {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .ula-bound-step {
+    gap: .4rem;
   }
 }

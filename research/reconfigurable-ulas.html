@@ -6,8 +6,8 @@
   <meta name="description" content="Why the best line-of-sight MIMO geometry depends on SNR, and how rotating a uniform linear array approaches the capacity bound.">
   <title>Reconfigurable ULAs · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/reconfigurable-ulas.css?v=2">
-  <script defer src="../assets/reconfigurable-ulas.js?v=2"></script>
+  <link rel="stylesheet" href="../assets/reconfigurable-ulas.css?v=3">
+  <script defer src="../assets/reconfigurable-ulas.js?v=3"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
@@ -83,44 +83,49 @@
 
     <section class="ula-section" aria-labelledby="bound-title">
       <h2 id="bound-title">What stays fixed when the geometry changes?</h2>
-      <div class="ula-copy">
-        <p>To find the best channel at each SNR, the paper starts with one quantity the geometry preserves. In the normalized line-of-sight model, each path has unit magnitude. Moving the antennas changes the phases and redistributes gain among the spatial modes, while the total squared gain stays fixed.</p>
+      <div class="ula-split ula-bound-step">
+        <div class="ula-copy">
+          <p>In the normalized LOS model, each path has unit magnitude. Moving the antennas changes their phases and redistributes gain among the spatial modes. The total squared gain, measured by the squared Frobenius norm, stays fixed.</p>
+          <p>The two channels above have squared mode gains \((4,0)\) and \((2,2)\). Both sum to four.</p>
+        </div>
+        <div class="ula-formulas">
+          \[
+            \|\mathbf H\|_F^2
+            = \sum_{m,n} |H_{mn}|^2
+            = \sum_i \sigma_i^2
+            = N_{\mathrm t}N_{\mathrm r}.
+          \]
+        </div>
       </div>
-      <div class="ula-formulas">
-        \[
-          \|\mathbf H\|_F^2
-          = \sum_{m,n} |H_{mn}|^2
-          = \sum_i \sigma_i^2
-          = N_{\mathrm t}N_{\mathrm r}.
-        \]
+      <div class="ula-split ula-bound-step">
+        <div class="ula-copy">
+          <p>Allow <em>any</em> distribution of squared mode gains with that sum and optimize the transmit power allocation. The enlarged set includes every array geometry in the model, so its optimum gives an upper bound on capacity.</p>
+          <p>The optimum gives each of \(r\) active modes the same gain \(N_{\mathrm t}N_{\mathrm r}/r\) and power \(\gamma/r\). For \(2\times2\), maximizing over \(r=1,2\) picks the higher of the two curves above.</p>
+        </div>
+        <div class="ula-formulas">
+          \[
+            C_{\mathrm{ub}}(\gamma)
+            = \max_{1\le r\le\min(N_{\mathrm t},N_{\mathrm r})}
+            r\log_2\!\left(1+\frac{N_{\mathrm t}N_{\mathrm r}\gamma}{r^2}\right).
+          \]
+        </div>
       </div>
-      <div class="ula-copy">
-        <p>For the two channels above, the squared mode gains are \((4,0)\) and \((2,2)\). Both sum to four. Now allow <em>any</em> mode gains with the same sum and optimize the power allocation. This enlarged set includes every physical geometry in the model, so its optimum bounds the capacity of all of them.</p>
-        <p>The optimum uses \(r\) nonzero modes with equal gain \(N_{\mathrm t}N_{\mathrm r}/r\) and equal power \(\gamma/r\). The only choice left is the integer number of modes \(r\).</p>
-      </div>
-      <div class="ula-formulas">
-        \[
-          C_{\mathrm{ub}}(\gamma)
-          = \max_{1\le r\le\min(N_{\mathrm t},N_{\mathrm r})}
-          r\log_2\!\left(1+\frac{N_{\mathrm t}N_{\mathrm r}\gamma}{r^2}\right).
-        \]
-      </div>
-      <p class="ula-copy">For \(2\times2\), the two terms in this maximum are exactly the curves above.</p>
     </section>
 
     <section class="ula-section" aria-labelledby="rotation-title">
       <h2 id="rotation-title">Rotate the receiver to approach the bound</h2>
       <div class="ula-copy">
-        <p>Keep both arrays at their original Rayleigh spacing and tilt the receiver by \(\theta\) from parallel toward endfire. Its projected spacing shrinks by \(\cos\theta\), moving the link from several spatial modes toward one stronger mode. Change the SNR and use <strong>Find best tilt</strong> to see which geometry benefits the link.</p>
+        <p>Keep both arrays at their original Rayleigh spacing and tilt the receiver by \(\theta\) from parallel toward endfire. Its projected spacing shrinks by \(\cos\theta\), moving the link from several spatial modes toward one stronger mode. The plot compares a single fixed tilt across SNRs with the best tilt at each SNR and the capacity bound above.</p>
       </div>
       <div class="ula-lab">
         <figure class="ula-figure">
-          <canvas id="ula-plot" role="img" aria-label="Capacity versus receiver tilt, with the selected tilt and the Frobenius upper bound marked" aria-describedby="ula-rotation-caption">Compare the selected tilt, the best tilt, and the bound in the readouts.</canvas>
+          <canvas id="ula-plot" role="img" aria-label="Rate versus SNR at the selected fixed tilt, with the best tilt at each SNR and the Frobenius upper bound" aria-describedby="ula-rotation-caption">Compare the selected tilt, the best tilt, and the bound at the selected SNR in the readouts.</canvas>
           <ul class="ula-legend" aria-label="Capacity curves">
-            <li><span class="ula-key ula-key--rank-two" aria-hidden="true"></span>Rotating ULA</li>
+            <li><span class="ula-key ula-key--rank-two" aria-hidden="true"></span>Selected tilt</li>
+            <li><span class="ula-key ula-key--best" aria-hidden="true"></span>Best tilt at each SNR</li>
             <li><span class="ula-key ula-key--bound" aria-hidden="true"></span>Frobenius upper bound</li>
           </ul>
-          <figcaption id="ula-rotation-caption">The dot marks the selected tilt and the ring marks the best tilt on a 0.5° grid. The curve uses water filling at each tilt in the paper’s normalized, small-aperture model.</figcaption>
+          <figcaption id="ula-rotation-caption">The dot follows the SNR slider. <strong>Find best tilt</strong> applies the best tilt at that SNR. The best-tilt curve uses a 0.5° grid and coincides with the bound for 2×2. Both ULA curves use water filling in the normalized, small-aperture model.</figcaption>
         </figure>
 
         <div class="ula-controls">
