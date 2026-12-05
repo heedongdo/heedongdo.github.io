@@ -81,7 +81,7 @@
     <section class="ma-section" aria-labelledby="eight-title">
       <h2 id="eight-title">Eight antennas for five users</h2>
       <div class="ma-copy">
-        <p>Five users, all more than 25° apart, see a \(2\times4\) half-wavelength planar array. The power offset is 17.2&nbsp;dB. Move the same eight antennas to the corners of a slanted box, and the five users become exactly orthogonal.</p>
+        <p>Five users, all more than 25° apart, see a \(2\times4\) half-wavelength planar array. The power offset is 17.2&nbsp;dB. Move the same eight antennas to the corners of a slanted box, and the five users become exactly orthogonal. The next section explains where the box comes from.</p>
       </div>
       <figure class="ma-figure">
         <canvas id="ma-move-3d" class="ma-plot ma-grab" data-w="680" data-h="430" role="img" aria-label="Three-dimensional view of five user directions and eight antennas moving from a planar array to the corners of a slanted box; drag to rotate"></canvas>
@@ -108,18 +108,14 @@
     <section class="ma-section" aria-labelledby="graph-title">
       <h2 id="graph-title">From orthogonality to graph covering</h2>
       <div class="ma-copy">
-        <p>Why does the box work, and how few antennas suffice in general? With the line-of-sight channel above, the correlation between users \(k\) and \(\ell\) is</p>
+        <p>Why does the box work, and how few antennas suffice in general? Start from the correlation between two users. With the line-of-sight channel, it is</p>
         \[
           \frac{[\mathbf G]_{k\ell}}{N} = \frac{1}{N}\sum_{n} e^{\,j2\pi\langle \mathbf e_{k\ell},\,\mathbf x_n\rangle} = f_X(\mathbf e_{k\ell}),
           \qquad \mathbf e_{k\ell} = \hat{\mathbf r}_\ell-\hat{\mathbf r}_k .
         \]
-        <p>The function \(f_X\) depends only on the array \(X\), and the two users enter only through the difference \(\mathbf e_{k\ell}\) of their directions. Orthogonality asks for a zero of \(f_X\) at every one of these difference vectors: ten of them for five users.</p>
+        <p>The function \(f_X\) depends only on the antenna positions \(X\), and the two users enter only through the difference \(\mathbf e_{k\ell}\) of their directions. Making all users orthogonal therefore means placing a null of \(f_X\) at every difference vector: ten of them for five users.</p>
         <h3 class="ma-subhead">Arrays built from antenna pairs</h3>
-        <p>Start from an antenna pair \(\pm\tfrac12\mathbf t_1\). Shift two copies of it by \(\pm\tfrac12\mathbf t_2\), then two copies of the result by \(\pm\tfrac12\mathbf t_3\). Each step doubles the antennas, so \(M\) steps place \(2^M\) antennas at the points</p>
-        \[
-          X = \Bigl\{\textstyle\sum_{m=1}^{M} \pm\tfrac12\mathbf t_m\Bigr\},
-        \]
-        <p>the corners of a <em>zonotope</em>. With \(M=3\) in three dimensions, it is a slanted box. The vectors \(\mathbf t_m\), called generators, are what we choose: their directions and their lengths.</p>
+        <p>Placing ten nulls with arbitrary antenna positions is hard. The paper instead builds the array from pairs. Start with two antennas separated by a vector \(\mathbf t_1\). Add a copy of this pair shifted by \(\mathbf t_2\), then a copy of the resulting four antennas shifted by \(\mathbf t_3\). Each copy doubles the array, so \(M\) vectors give \(2^M\) antennas. With three of them the antennas sit at the corners of a slanted box, a <em>zonotope</em>. The vectors \(\mathbf t_m\), called generators, are what we design.</p>
       </div>
       <figure class="ma-figure">
         <canvas id="ma-zono-3d" class="ma-plot ma-grab" data-w="620" data-h="340" role="img" aria-label="Three-dimensional view of a zonotope array built by doubling an antenna pair along one, two, or three generators; drag to rotate"></canvas>
@@ -132,13 +128,13 @@
         <figcaption>Each generator doubles the array. Edges are colored by the generator they follow: \(\mathbf t_1\) red, \(\mathbf t_2\) blue, \(\mathbf t_3\) gold. These are the generators of the eight-antenna array above. Drag to rotate.</figcaption>
       </figure>
       <div class="ma-copy">
-        <p>For such an array, \(f_X\) factorizes into one cosine per pair:</p>
+        <p>The payoff is that \(f_X\) factorizes, one cosine per generator:</p>
         \[
-          f_X(\mathbf e) = \prod_{m=1}^{M} \cos\bigl(\pi\langle \mathbf e,\mathbf t_m\rangle\bigr).
+          |f_X(\mathbf e)| = \prod_{m=1}^{M} \bigl|\cos\bigl(\pi\langle \mathbf e,\mathbf t_m\rangle\bigr)\bigr|.
         \]
-        <p>So users \(k\) and \(\ell\) are orthogonal as soon as <em>one</em> of the cosines vanishes: \(\langle\mathbf e_{k\ell},\mathbf t_m\rangle\) is a half-integer for some \(m\). The nulls can be placed one generator at a time.</p>
+        <p>So users \(k\) and \(\ell\) are orthogonal as soon as <em>one</em> generator puts a null on them, that is, as soon as \(\langle\mathbf e_{k\ell},\mathbf t_m\rangle\) is a half-integer for some \(m\). The nulls can be placed one generator at a time.</p>
         <h3 class="ma-subhead">Users as vertices, user pairs as edges</h3>
-        <p>Draw each user as a vertex and each user pair as an edge, which gives the complete graph \(\mathcal K_K\) on \(K\) vertices. Generator \(\mathbf t_m\) nulls the pairs \(\{k,\ell\}\) with \(\langle\mathbf e_{k\ell},\mathbf t_m\rangle\) a half-integer; call this subgraph \(G_m\). The factorization of \(f_X\) then turns orthogonalization into covering, which is the main result of the paper:</p>
+        <p>This is where graphs come in. Draw each user as a vertex and each user pair as an edge, which gives the complete graph \(\mathcal K_K\) on \(K\) vertices. Generator \(\mathbf t_m\) nulls some of the pairs; call this set of edges \(G_m\). Then</p>
         \[
           \begin{aligned}
             &amp;\underbrace{f_X(\mathbf e_{k\ell})=0 \text{ for every pair } \{k,\ell\}}_{\text{channel orthogonalization}}\\[.3em]
@@ -146,9 +142,8 @@
             \Longleftrightarrow\ &amp;\underbrace{G_1\cup\cdots\cup G_M=\mathcal K_K}_{\text{graph covering}}
           \end{aligned}
         \]
-        <p>The first step is the factorization, and the second is the definition of \(G_m\).</p>
-        <p>Which subgraphs can a single generator null? Call this family \(\mathcal G\): a subgraph belongs to \(\mathcal G\) if some generator nulls exactly its edges. In three dimensions a generator has three coordinates, so it can meet three half-integer conditions. A fourth comes for free around a 4-cycle: its four difference vectors add up to zero, and four half-integers can add up to an integer. So \(\mathcal G\) contains every 4-cycle.</p>
-        <p>The fewest antennas are therefore \(2^{M^\star}\), where \(M^\star\) is the fewest members of \(\mathcal G\) that together cover \(\mathcal K_K\): the <em>\(\mathcal G\)-covering number</em>. For five users, three 4-cycles cover all ten edges, and two cannot (eight edges are not enough), so \(M^\star=3\) and eight antennas suffice.</p>
+        <p>The first step is the factorization, and the second is the definition of \(G_m\). This is the main result of the paper: making the users orthogonal is the same as covering every edge of the graph with the generators’ edge sets. The fewest antennas, \(2^M\), come from the smallest such cover.</p>
+        <p>How many edges can one generator cover? In three dimensions it has three coordinates, so it can meet three half-integer conditions, one per edge. Around a 4-cycle a fourth comes for free: the four difference vectors add up to zero, and four half-integers can add up to an integer. So one generator can null all four edges of a 4-cycle. For five users, three 4-cycles cover all ten edges, and two cannot, since eight edges are not enough. Three generators, eight antennas.</p>
       </div>
       <figure class="ma-figure">
         <canvas id="ma-cover-3d" class="ma-plot ma-grab" data-w="620" data-h="460" role="img" aria-label="Three-dimensional view of the ten difference vectors between five users and the null planes of the selected generators; drag to rotate"></canvas>
@@ -172,7 +167,7 @@
         <figcaption>Each dot is a difference vector \(\mathbf e_{k\ell}\), labeled by its user pair. Each generator nulls the dots on its stack of parallel planes and colors its 4-cycle in the graph. All three together null all ten pairs with eight antennas. Drag to rotate.</figcaption>
       </figure>
       <div class="ma-copy">
-        <p>For directions in general position, which holds with probability one, a generator of a three-dimensional array nulls at most four user pairs, and four only around a 4-cycle. The covering numbers then follow in closed form:</p>
+        <p>For users in general position, which holds with probability one, no generator does better: it nulls at most four pairs, and four only around a 4-cycle. The smallest covers, and hence the fewest antennas, then follow in closed form:</p>
       </div>
       <div class="ma-table-wrap">
         <table class="ma-table">
@@ -181,8 +176,8 @@
             <tr><th scope="col">Users \(K\)</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Covering number \(M^\star\)</th><td>1</td><td>2</td><td>2</td><td>3</td><td>4</td><td>6</td><td>8</td></tr>
-            <tr class="ma-row-strong"><th scope="row">Antennas \(2^{M^\star}\)</th><td>2</td><td>4</td><td>4</td><td>8</td><td>16</td><td>64</td><td>256</td></tr>
+            <tr><th scope="row">Generators \(M\)</th><td>1</td><td>2</td><td>2</td><td>3</td><td>4</td><td>6</td><td>8</td></tr>
+            <tr class="ma-row-strong"><th scope="row">Antennas \(2^M\)</th><td>2</td><td>4</td><td>4</td><td>8</td><td>16</td><td>64</td><td>256</td></tr>
           </tbody>
         </table>
       </div>
