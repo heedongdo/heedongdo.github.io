@@ -176,7 +176,6 @@
 .ps-control-stack .ps-count {
   text-align: left;
 }
-.ps-button,
 .ps-toggle,
 .ps-step {
   min-height: 2.4rem;
@@ -190,8 +189,24 @@
 }
 .ps-button {
   margin-top: .9rem;
+  padding: .2rem 0;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  font-size: .92rem;
+  font-weight: 600;
+  cursor: pointer;
 }
-.ps-button:hover,
+.ps-button:hover {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.ps-button-icon {
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: .4em;
+  vertical-align: -.17em;
+}
 .ps-toggle:hover,
 .ps-step:hover {
   background: #e7f0eb;

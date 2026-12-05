@@ -6,7 +6,7 @@
   <meta name="description" content="How to find the optimum setting of nonideal phase shifters with a Minkowski sum of polygons, and why the perimeter of a polygon bounds the beamforming loss.">
   <title>Beamforming with nonideal phase shifters · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/phase-shifters.css?v=3">
+  <link rel="stylesheet" href="../assets/phase-shifters.css?v=4">
   <script defer src="../assets/phase-shifters.js?v=4"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
@@ -109,7 +109,7 @@
             <label for="ps-mink-n">Antennas <output id="ps-mink-n-value">5</output></label>
             <input type="range" id="ps-mink-n" min="3" max="24" step="1" value="5">
           </div>
-          <button type="button" class="ps-button" id="ps-mink-new">New channel</button>
+          <button type="button" class="ps-button" id="ps-mink-new"><svg class="ps-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>New channel</button>
         </div>
         <p class="ps-count" id="ps-mink-count" aria-live="polite">—</p>
         <figcaption>The shaded polygon is the hull of all received signals (dots, drawn up to 4,096 settings). The red point is rounding at common phase \(\phi\), always a corner; drag on the plot to turn \(\phi\). The blue point is the optimum, the farthest corner. The dotted circle has radius \(g_{\mathrm{ideal}}\).</figcaption>
@@ -125,7 +125,7 @@
       <figure class="ps-figure">
         <canvas id="ps-geo" class="ps-plot" data-w="720" data-h="380" role="img" aria-label="Six channel coefficients, and the 64 received signals of on/off beamforming with their convex hull, whose edges are plus and minus the channel coefficients, inside the circle of radius g_W"></canvas>
         <div class="ps-step-row">
-          <button type="button" class="ps-button" id="ps-geo-new">New channel</button>
+          <button type="button" class="ps-button" id="ps-geo-new"><svg class="ps-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>New channel</button>
           <p class="ps-count" id="ps-geo-count">—</p>
         </div>
         <figcaption>Left: six channel coefficients. Right: the \(2^6\) received signals of on/off beamforming and their hull. Every edge of the hull is one of the \(\pm h_n\), in matching color, so the perimeter is \(2g_{\mathrm{ideal}}\). The hull sits inside the dotted circle of radius \(g_{\mathcal W}\).</figcaption>
@@ -172,7 +172,7 @@
             <label for="ps-round-n">Antennas <output id="ps-round-n-value">16</output></label>
             <input type="range" id="ps-round-n" min="2" max="10" step="1" value="4" aria-valuetext="16 antennas">
           </div>
-          <button type="button" class="ps-button" id="ps-round-new">New channel</button>
+          <button type="button" class="ps-button" id="ps-round-new"><svg class="ps-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>New channel</button>
         </div>
         <p class="ps-count" id="ps-round-count" aria-live="polite">—</p>
         <figcaption>The hull of all received signals, scaled by \(g_{\mathrm{ideal}}\), for an i.i.d. Rayleigh channel; adding antennas keeps the earlier ones. The dashed circle has radius equal to the perimeter of \(\operatorname{conv}\mathcal W\) over \(2\pi\). Blue: the optimum, the farthest corner. Red: rounding at \(\phi=0\). As the array grows, the polygon rounds out onto the circle and both points with it.</figcaption>

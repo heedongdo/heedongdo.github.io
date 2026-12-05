@@ -346,6 +346,19 @@ const boundDraws = 1000;
 const boundState = { size: 4, draws: [], envelope: null, bound: null, frame: 0, started: false };
 const boundButton = document.querySelector('#ula-bound-redraw');
 
+// Seeded, so every reader sees the same, representative set of splits for each size.
+const splitSeeds = { 2: 247, 4: 164 };
+function mulberry32(seed) {
+  let t = seed >>> 0;
+  return () => {
+    t = (t + 0x6d2b79f5) >>> 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+let splitRandom = mulberry32(1);
+
 // Gamma(a) for a >= 1 (Marsaglia and Tsang), for Dirichlet samples.
 function gammaSample(a) {
   const d = a - 1 / 3;
@@ -354,12 +367,12 @@ function gammaSample(a) {
     let x;
     let v;
     do {
-      const u1 = Math.random() || 1e-12;
-      x = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * Math.random());
+      const u1 = splitRandom() || 1e-12;
+      x = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * splitRandom());
       v = 1 + c * x;
     } while (v <= 0);
     v = v * v * v;
-    const u = Math.random();
+    const u = splitRandom();
     if (Math.log(u) < 0.5 * x * x + d - d * v + d * Math.log(v)) return d * v;
   }
 }
@@ -371,7 +384,7 @@ function dirichlet(count, alpha) {
 
 // One random split: r streams, gains summing to N^2 and powers summing to P, each Dirichlet(2).
 function randomSplit(size) {
-  const r = 1 + Math.floor(Math.random() * size);
+  const r = 1 + Math.floor(splitRandom() * size);
   const gains = dirichlet(r, 2).map((x) => x * size * size);
   const powers = dirichlet(r, 2);
   return Float64Array.from(linearBoundSamples, (snr) => gains.reduce((rate, gain, n) => rate + log2OnePlus(gain * powers[n] * snr), 0));
@@ -384,6 +397,7 @@ function clearBound() {
   boundState.draws = [];
   boundState.envelope = new Float64Array(boundSamples.length);
   boundState.bound = linearBoundSamples.map((snr) => upperBound(size, snr));
+  splitRandom = mulberry32(splitSeeds[size]);
 }
 
 function showBoundOnly() {
@@ -457,11 +471,11 @@ function drawBound() {
 for (const input of document.querySelectorAll('input[name="ula-bound-size"]')) {
   input.addEventListener('change', () => (boundState.started ? resetBound() : showBoundOnly()));
 }
+// One run is enough: the seeds make it representative, so the button goes away afterwards.
 boundButton.addEventListener('click', () => {
-  if (!boundState.started) {
-    boundState.started = true;
-    boundButton.innerHTML = `${document.querySelector('#ula-sum-new svg').outerHTML}Draw again`;
-  }
+  boundState.started = true;
+  document.querySelector('input[name="ula-bound-size"]:checked').focus();
+  boundButton.hidden = true;
   resetBound();
 });
 
