@@ -186,15 +186,6 @@
   margin-block: 2rem 3rem;
 }
 
-.beamforming-equation {
-  margin: 1.1rem 0;
-  padding: 1rem 0.5rem;
-  border: 1px solid var(--beam-border);
-  border-radius: 0.35rem;
-  background: var(--beam-panel);
-  overflow: auto;
-}
-
 .beamforming-visually-hidden {
   position: absolute;
   width: 1px;

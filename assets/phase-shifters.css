@@ -106,8 +106,6 @@
 .phase-readouts dt { color: var(--muted); font-size: 0.82rem; }
 .phase-readouts dd { margin: 0; font-size: 1.2rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .phase-explanation { max-width: 72ch; margin-top: 2rem; }
-.phase-equation { margin-block: 1.1rem; padding: 0.8rem; border: 1px solid var(--line); background: var(--panel); text-align: center; }
-
 .phase-sr-only {
   position: absolute;
   width: 1px;

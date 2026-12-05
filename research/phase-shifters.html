@@ -81,12 +81,10 @@
       <h2 id="phase-explanation-title">Why perimeter determines the loss</h2>
       <p>A phase-shifter setting is a complex coefficient that rotates the signal and may reduce its magnitude. Let \(\mathcal{W}\) be the set of feasible coefficients. At any proposed output angle, each antenna can choose the setting with the greatest projection of its signal in that direction.</p>
       <p>Maximizing the total projection over all output angles gives the optimal amplitude \(g_{\mathcal{W}}\). The maximum is at least the angular average. The average contribution of each antenna equals its channel magnitude times the mean projection on the plot. A result from convex geometry equates that mean to the hull’s perimeter divided by the circumference of the unit circle.</p>
-      <div class="phase-equation">
-        \[
-          \frac{g_{\mathcal{W}}}{g_{\mathrm{ideal}}} \ge
-          \frac{P\bigl(\operatorname{conv}\mathcal{W}\bigr)}{2\pi}
-        \]
-      </div>
+      \[
+        \frac{g_{\mathcal{W}}}{g_{\mathrm{ideal}}} \ge
+        \frac{P\bigl(\operatorname{conv}\mathcal{W}\bigr)}{2\pi}
+      \]
       <p>The line segment for on/off control has perimeter twice its length, the limit of a thin rectangle. It gives a minimum amplitude ratio of \(1/\pi\), or about 9.94 dB of worst-case power loss. For independent, identically distributed circularly symmetric fading with finite mean channel magnitude, the optimal amplitude ratio approaches the perimeter bound as the array grows.</p>
     </section>
   </main>

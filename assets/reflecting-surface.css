@@ -129,13 +129,6 @@
   margin-bottom: .7rem;
 }
 
-.irs-equation {
-  overflow: auto;
-  padding: .7rem;
-  border: 1px solid var(--line);
-  background: var(--panel);
-}
-
 .irs-status {
   position: absolute;
   width: 1px;

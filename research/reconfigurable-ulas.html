@@ -68,15 +68,13 @@
     <section class="ula-explanation" aria-labelledby="ula-model-title">
       <h2 id="ula-model-title">Rotation changes the projected spacing</h2>
       <p>In this two-by-two example, each uniform linear array has fixed Rayleigh spacing. Tilting the receiver by \(\theta\) reduces its projected spacing by a factor of \(\cos\theta\). In the reduced channel matrix, that factor controls the phase that distinguishes the two columns.</p>
-      <div class="ula-equation">
-        \[
-          \mathbf{H} =
-          \begin{pmatrix}
-            1 &amp; 1 \\
-            1 &amp; e^{j\pi\cos\theta}
-          \end{pmatrix}
-        \]
-      </div>
+      \[
+        \mathbf{H} =
+        \begin{pmatrix}
+          1 &amp; 1 \\
+          1 &amp; e^{j\pi\cos\theta}
+        \end{pmatrix}
+      \]
       <p>At 0°, the columns are orthogonal and the two squared singular values are equal. Near 90°, the stronger mode gains power while the weaker one fades. At low SNR, concentrating transmit power into the stronger mode can give higher capacity. At high SNR, two strong modes carry more data.</p>
       <p>The plot uses optimal power allocation by water filling for each angle in the narrowband, equal-path-amplitude model. It assumes ideal elements and ignores how their individual radiation patterns may change with tilt. The paper extends the analysis to larger arrays and studies switching among a few fixed orientations.</p>
     </section>
