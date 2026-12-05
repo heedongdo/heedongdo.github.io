@@ -6,8 +6,8 @@
   <meta name="description" content="Why orthogonal user channels matter, how eight movable antennas make five users orthogonal, and how the minimum antenna count becomes a graph-covering number.">
   <title>Channel orthogonalization via movable antennas · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/movable-antennas.css?v=10">
-  <script defer src="../assets/movable-antennas.js?v=9"></script>
+  <link rel="stylesheet" href="../assets/movable-antennas.css?v=11">
+  <script defer src="../assets/movable-antennas.js?v=11"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
@@ -132,26 +132,11 @@
         \[
           |f_X(\mathbf e)| = \prod_{m=1}^{M} \bigl|\cos\bigl(\pi\langle \mathbf e,\mathbf t_m\rangle\bigr)\bigr|.
         \]
-        <p>So users \(k\) and \(\ell\) are orthogonal as soon as <em>one</em> generator puts a null on them, that is, as soon as \(\langle\mathbf e_{k\ell},\mathbf t_m\rangle\) is a half-integer for some \(m\). The nulls can be placed one generator at a time.</p>
-        <h3 class="ma-subhead">Users as vertices, user pairs as edges</h3>
-        <p>This is where graphs come in. Draw each user as a vertex and each user pair as an edge, so that five users give a complete graph with ten edges. Orthogonality needs \(f_X(\mathbf e_{k\ell})=0\) for every pair, and by the factorization this holds as long as every edge is nulled by at least one generator. This is the main result of the paper: making the users orthogonal is the same as covering the edges of the graph. The question then becomes which sets of edges a single generator can null.</p>
-        <p>One pair of antennas already tells the story. The two antennas of the pair \(\mathbf t_m\) see the wave from user \(k\) with a phase difference of \(\langle\hat{\mathbf r}_k,\mathbf t_m\rangle\) cycles. Draw it as a point on a circle, one point per user. The pair nulls users \(k\) and \(\ell\) exactly when their points sit opposite each other, half a cycle apart, for then \(\cos(\pi\langle\mathbf e_{k\ell},\mathbf t_m\rangle)=0\).</p>
-        <p>A generator has three coordinates to tune, enough to place three of the points where we like. Put users 1 and 2 on the same spot and user 3 opposite them, which nulls 1–3 and 2–3. Then move user 5 onto user 3, and 1–5 and 2–5 are nulled as well. Three conditions null four edges, the 4-cycle 1–3–2–5. A triangle, on the other hand, is out of reach: three points cannot all be opposite one another.</p>
-        <p>For five users, three 4-cycles cover all ten edges, and two cannot, since eight edges are not enough. Three generators, eight antennas.</p>
+        <p>So users \(k\) and \(\ell\) are orthogonal as soon as <em>one</em> generator puts a null on them, that is, as soon as \(\langle\mathbf e_{k\ell},\mathbf t_m\rangle\) is a half-integer for some \(m\). Geometrically, generator \(\mathbf t_m\) nulls every point on a family of parallel planes, perpendicular to \(\mathbf t_m\) and evenly spaced \(1/\|\mathbf t_m\|\) apart. Orthogonalizing the users therefore means covering the ten points \(\mathbf e_{k\ell}\) with the planes of the generators.</p>
       </div>
       <figure class="ma-figure">
-        <div class="ma-overlay">
-          <canvas id="ma-cover-circles" class="ma-plot" data-w="600" data-h="250" role="img" aria-label="For each of the three generators, the five users placed on a circle by their phase across that antenna pair; opposite users are nulled. Click a circle to switch its generator on or off."></canvas>
-          <span class="ma-label" id="ma-cover-t1">\(\mathbf t_1\)</span>
-          <span class="ma-label" id="ma-cover-t2">\(\mathbf t_2\)</span>
-          <span class="ma-label" id="ma-cover-t3">\(\mathbf t_3\)</span>
-        </div>
+        <canvas id="ma-cover-3d" class="ma-plot ma-grab" data-w="620" data-h="400" role="img" aria-label="Three-dimensional view of the ten difference vectors between five users and the null planes of the selected generators; drag to rotate"></canvas>
         <div class="ma-controls">
-          <div class="ma-gram-wrap">
-            <p class="ma-panel-title">User pairs nulled</p>
-            <canvas id="ma-cover-graph" class="ma-gram" data-w="230" data-h="210" role="img" aria-label="Complete graph on five users; edges nulled by the selected generators are colored"></canvas>
-            <p class="ma-count" id="ma-cover-count" aria-live="polite">—</p>
-          </div>
           <div class="ma-control-stack">
             <p class="ma-readout-label">Generators</p>
             <div class="ma-toggles" role="group" aria-label="Generators">
@@ -159,11 +144,29 @@
               <button type="button" class="ma-toggle" data-m="1" aria-pressed="false">\(\mathbf t_2\)</button>
               <button type="button" class="ma-toggle" data-m="2" aria-pressed="false">\(\mathbf t_3\)</button>
             </div>
+            <p class="ma-count" id="ma-cover-count" aria-live="polite">—</p>
+          </div>
+          <div class="ma-gram-wrap">
             <canvas id="ma-cover-array" class="ma-array" data-w="190" data-h="150" role="img" aria-label="The array built from the selected generators"></canvas>
             <p class="ma-count" id="ma-cover-antennas">—</p>
           </div>
         </div>
-        <figcaption>Each circle places the five users by their phase across one antenna pair, measured from user 1. Opposite users are nulled, so each generator splits four users into two opposite pairs and nulls a 4-cycle. Click a circle, or a button, to add or remove a generator; all three together null all ten pairs with eight antennas.</figcaption>
+        <figcaption>Each dot is a difference vector \(\mathbf e_{k\ell}\), labeled by its user pair. Each selected generator draws its null planes in its color, and the four points it nulls are joined into a parallelogram. All three together put all ten points on null planes, with eight antennas. Drag to rotate.</figcaption>
+      </figure>
+      <div class="ma-copy">
+        <p>How many points can the planes of one generator cover? They are fixed by three numbers, the coordinates of \(\mathbf t_m\), so they can be made to pass through any three points. A fourth point is generally missed, unless the four points form a parallelogram. Then the fourth corner is the sum of two corners minus the third, and since the planes are evenly spaced, it lands on a plane as well.</p>
+        <h3 class="ma-subhead">Users as vertices, user pairs as edges</h3>
+        <p>Which points form parallelograms? This is where graphs come in. Draw each user as a vertex and each user pair as an edge, so that five users give a complete graph with ten edges. Around a 4-cycle such as 1–3–2–5, the difference vectors satisfy \(\mathbf e_{13}+\mathbf e_{25}=\mathbf e_{15}+\mathbf e_{23}\), so its four points form a parallelogram, and one generator can null all four edges. A triangle, on the other hand, is out of reach: since \(\mathbf e_{12}+\mathbf e_{23}=\mathbf e_{13}\), if two of its points lie on null planes, the third lies midway between two of them.</p>
+        <p>This is the main result of the paper: orthogonalizing the users is the same as covering the edges of the complete graph with the edge sets that single generators can null. For five users, three 4-cycles cover all ten edges, and two cannot, since eight edges are not enough. Three generators, eight antennas.</p>
+      </div>
+      <figure class="ma-figure">
+        <div class="ma-overlay">
+          <canvas id="ma-cover-sum" class="ma-plot" data-w="600" data-h="170" role="img" aria-label="The 4-cycles nulled by the three generators, which together cover all ten edges of the complete graph on five users"></canvas>
+          <span class="ma-label" id="ma-sum-t1">\(\mathbf t_1\)</span>
+          <span class="ma-label" id="ma-sum-t2">\(\mathbf t_2\)</span>
+          <span class="ma-label" id="ma-sum-t3">\(\mathbf t_3\)</span>
+        </div>
+        <figcaption>Each generator nulls the four edges of a 4-cycle, the same pairs whose points it puts on its planes above. Together the three cycles cover every edge; pair 1–3 is covered three times, which a cover allows.</figcaption>
       </figure>
       <div class="ma-copy">
         <p>Can a generator do better than a 4-cycle? For users in general position, which holds with probability one, it cannot: it nulls at most four pairs, and four only around a 4-cycle. The smallest covers, and hence the fewest antennas, then follow in closed form:</p>

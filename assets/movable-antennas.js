@@ -550,100 +550,56 @@ function zonoWidget() {
 
 /* ---------- 3. generators and graph covering ---------- */
 
+// Generator m nulls pair (k, l) when <e_kl, t_m> is a half-integer.
+const nullsPair = (m, e) => Math.abs(Math.cos(Math.PI * zdot(e, GENERATORS[m]))) < 0.02;
+
+// The four points a generator nulls, ordered around their parallelogram (a + c = b + d).
+function parallelogram(m) {
+  const P = PAIRS.filter(([, , e]) => nullsPair(m, e)).map(([, , e]) => e);
+  if (P.length !== 4) return null;
+  for (const [a, b, c, d] of [[0, 1, 2, 3], [0, 2, 1, 3], [0, 1, 3, 2]]) {
+    const gap = [0, 1, 2].reduce((s, r) => s + Math.abs(P[a][r] + P[c][r] - P[b][r] - P[d][r]), 0);
+    if (gap < 1e-3) return [P[a], P[b], P[c], P[d]];
+  }
+  return null;
+}
+
+/* ---------- 3b. covering the difference vectors with null planes ---------- */
+
 function coverWidget() {
-  const canvas = $('#ma-cover-circles');
+  const canvas = $('#ma-cover-3d');
   const g = prep(canvas);
-  const gk = prep($('#ma-cover-graph'));
+  const v = view(canvas, { yaw: 0.6, pitch: 0.32, s: 140, cy: 200 });
   const gx = prep($('#ma-cover-array'));
   const toggles = $$('.ma-toggle');
-  const titles = [0, 1, 2].map((m) => $(`#ma-cover-t${m + 1}`));
   const count = $('#ma-cover-count');
   const antennas = $('#ma-cover-antennas');
+  const L = 1.1;
   const on = [true, false, false];
   let changed = true;
-  const toggle = (m) => {
-    on[m] = !on[m];
-    toggles[m].setAttribute('aria-pressed', String(on[m]));
-    changed = true;
-  };
   toggles.forEach((button, m) => {
     button.style.setProperty('--gen', ZCOL[m]);
-    button.addEventListener('click', () => toggle(m));
+    button.addEventListener('click', () => {
+      on[m] = !on[m];
+      button.setAttribute('aria-pressed', String(on[m]));
+      changed = true;
+    });
   });
-  canvas.addEventListener('click', (event) => {
-    const rect = canvas.getBoundingClientRect();
-    toggle(clamp(Math.floor((event.clientX - rect.left) / rect.width * 3), 0, 2));
-  });
-  const nulls = (m, e) => Math.abs(Math.cos(Math.PI * zdot(e, GENERATORS[m]))) < 0.02;
-
-  // Phase of user k across the pair t_m, in cycles, relative to user 1.
-  const phase = (m, k) => {
-    const p = zdot(USERS[k], GENERATORS[m]) - zdot(USERS[0], GENERATORS[m]);
-    return ((p % 1) + 1) % 1;
+  const nulledBy = (e) => {
+    for (let m = 0; m < 3; m += 1) if (on[m] && nullsPair(m, e)) return ZCOL[m];
+    return null;
   };
-  const CX = [100, 300, 500]; const CY = 128; const R = 60;
-  const onCircle = (m, u, rad) => [CX[m] + rad * Math.sin(TAU * u), CY - rad * Math.cos(TAU * u)];
 
-  function circles() {
-    g.clearRect(0, 0, g.W, g.H);
-    [0, 1, 2].forEach((m) => {
-      g.globalAlpha = on[m] ? 1 : 0.32;
-      titles[m].style.opacity = on[m] ? 1 : 0.4;
-      titles[m].style.left = `${CX[m] / g.W * 100}%`;
-      titles[m].style.top = `${14 / g.H * 100}%`;
-      dot(g, [CX[m], CY], R, null, on[m] ? ZCOL[m] : '#85908a', 1.6);
-      for (const u of [0, 0.25, 0.5, 0.75]) line(g, onCircle(m, u, R - 4), onCircle(m, u, R + 4), '#85908a', 1);
-      // Chords between users that this pair nulls: they sit half a cycle apart.
-      PAIRS.forEach(([k, l, e]) => { if (nulls(m, e)) line(g, onCircle(m, phase(m, k), R), onCircle(m, phase(m, l), R), ZCOL[m], 2.4); });
-      // Users; those on the same spot are badged side by side.
-      const groups = [];
-      [0, 1, 2, 3, 4].forEach((k) => {
-        const u = phase(m, k);
-        const grp = groups.find((x) => Math.abs(((x.u - u + 1.5) % 1) - 0.5) < 0.01);
-        if (grp) grp.users.push(k); else groups.push({ u, users: [k] });
-      });
-      // Groups first; a lone user whose badge would collide moves further out.
-      const placed = [];
-      groups.sort((x, y) => y.users.length - x.users.length).forEach(({ u, users }) => {
-        dot(g, onCircle(m, u, R), 4.5, C.fg);
-        const tx = Math.cos(TAU * u); const ty = Math.sin(TAU * u);
-        let rad = R + 19;
-        const spots = () => users.map((k, j) => {
-          const base = onCircle(m, u, rad);
-          const o = (j - (users.length - 1) / 2) * 24;
-          return [base[0] + o * tx, base[1] + o * ty];
-        });
-        while (spots().some((q) => placed.some((b) => Math.hypot(q[0] - b[0], q[1] - b[1]) < 24)) && rad < R + 80) rad += 8;
-        if (rad > R + 19) line(g, onCircle(m, u, R + 5), onCircle(m, u, rad - 11), '#85908a', 1);
-        spots().forEach((q, j) => {
-          placed.push(q);
-          dot(g, q, 11, '#fff', users.length > 1 && on[m] ? ZCOL[m] : C.fg, 1.5);
-          text(g, String(users[j] + 1), q[0], q[1] + 1, { size: 12, w: '650' });
-        });
-      });
-      g.globalAlpha = 1;
-    });
-  }
-
-  function graph() {
-    gk.clearRect(0, 0, gk.W, gk.H);
-    const cx = gk.W / 2; const cy = gk.H / 2 + 4; const r = Math.min(gk.W, gk.H) * 0.38;
-    const V = [0, 1, 2, 3, 4].map((i) => [cx - r * Math.sin(TAU * i / 5), cy - r * Math.cos(TAU * i / 5)]);
-    let nulled = 0;
-    PAIRS.forEach(([k, l, e]) => {
-      // Draw every generator that nulls this edge, side by side.
-      const colors = [0, 1, 2].filter((m) => on[m] && nulls(m, e)).map((m) => ZCOL[m]);
-      if (colors.length) nulled += 1;
-      if (!colors.length) { line(gk, V[k], V[l], 'rgba(32, 40, 37, 0.15)', 1.3); return; }
-      const dx = V[l][0] - V[k][0]; const dy = V[l][1] - V[k][1]; const len = Math.hypot(dx, dy);
-      const nx = -dy / len; const ny = dx / len;
-      colors.forEach((color, index) => {
-        const o = (index - (colors.length - 1) / 2) * 4.5;
-        line(gk, [V[k][0] + nx * o, V[k][1] + ny * o], [V[l][0] + nx * o, V[l][1] + ny * o], color, 3.4);
-      });
-    });
-    V.forEach((q, i) => { dot(gk, q, 12, '#fff', C.fg, 1.6); text(gk, String(i + 1), q[0], q[1] + 1, { size: 13, w: '650' }); });
-    count.textContent = `${nulled} of 10 pairs nulled`;
+  function cube() {
+    const corners = [];
+    for (const x of [-L, L]) for (const y of [-L, L]) for (const z of [-L, L]) corners.push([x, y, z]);
+    for (let i = 0; i < 8; i += 1) {
+      for (let j = i + 1; j < 8; j += 1) {
+        let d = 0;
+        for (let k = 0; k < 3; k += 1) if (corners[i][k] !== corners[j][k]) d += 1;
+        if (d === 1) line(g, v.p(corners[i]), v.p(corners[j]), 'rgba(32, 40, 37, 0.12)', 1);
+      }
+    }
   }
 
   function arrayView() {
@@ -670,14 +626,97 @@ function coverWidget() {
     antennas.textContent = `${X.length} ${X.length > 1 ? 'antennas' : 'antenna'}`;
   }
 
-  const draw = () => {
-    changed = false;
-    toggles.forEach((button, m) => button.classList.toggle('is-on', on[m]));
-    circles();
-    graph();
-    arrayView();
+  const draw = (dt) => {
+    if (!reduceMotion && !v.dragging) v.yaw += dt * 0.1;
+    if (changed) {
+      changed = false;
+      toggles.forEach((button, m) => button.classList.toggle('is-on', on[m]));
+      count.textContent = `${PAIRS.filter(([, , e]) => nulledBy(e)).length} of 10 points on a null plane`;
+      arrayView();
+    }
+    g.clearRect(0, 0, g.W, g.H);
+    cube();
+    const shapes = [];
+    GENERATORS.forEach((t, m) => {
+      if (!on[m]) return;
+      const nt = Math.hypot(...t); const n = t.map((c) => c / nt);
+      const a0 = Math.abs(n[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+      const a = [n[1] * a0[2] - n[2] * a0[1], n[2] * a0[0] - n[0] * a0[2], n[0] * a0[1] - n[1] * a0[0]];
+      const na = Math.hypot(...a); const A = a.map((c) => c / na);
+      const B = [n[1] * A[2] - n[2] * A[1], n[2] * A[0] - n[0] * A[2], n[0] * A[1] - n[1] * A[0]];
+      // Draw only the null planes that carry nulled points, each centered on its points.
+      const levels = new Map();
+      PAIRS.forEach(([, , e]) => {
+        if (!nullsPair(m, e)) return;
+        const key = Math.round(zdot(e, t) * 2);
+        if (!levels.has(key)) levels.set(key, []);
+        levels.get(key).push(e);
+      });
+      levels.forEach((pts, key) => {
+        const ctr = [0, 1, 2].map((r) => pts.reduce((s, e) => s + e[r], 0) / pts.length);
+        const off = key / 2 / nt - zdot(ctr, n);
+        const c = ctr.map((x, r) => x + off * n[r]);
+        const S = 0.85;
+        const quad = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) => v.p(c.map((x, r) => x + S * (i * A[r] + j * B[r]))));
+        shapes.push([v.p(c)[2], () => {
+          path(g, quad, true);
+          g.fillStyle = ZCOL[m]; g.globalAlpha = 0.07; g.fill();
+          g.globalAlpha = 0.35; g.strokeStyle = ZCOL[m]; g.lineWidth = 1; g.stroke();
+          g.globalAlpha = 1;
+        }]);
+      });
+      // The four nulled points form a parallelogram.
+      const par = parallelogram(m);
+      if (par) {
+        const q = par.map((e) => v.p(e));
+        shapes.push([q.reduce((s, x) => s + x[2], 0) / 4 - 0.5, () => {
+          path(g, q, true);
+          g.fillStyle = ZCOL[m]; g.globalAlpha = 0.16; g.fill();
+          g.globalAlpha = 1; g.strokeStyle = ZCOL[m]; g.lineWidth = 2; g.setLineDash([5, 4]); g.stroke(); g.setLineDash([]);
+        }]);
+      }
+    });
+    shapes.sort((x, y) => y[0] - x[0]).forEach(([, paint]) => paint());
+    dot(g, v.p([0, 0, 0]), 2.5, C.mut);
+    PAIRS.map(([k, l, e]) => [v.p(e), k, l, nulledBy(e)]).sort((x, y) => y[0][2] - x[0][2]).forEach(([q, k, l, color]) => {
+      dot(g, q, color ? 7 : 5, color ? '#fff' : C.fg, color || C.fg, color ? 2.6 : 1);
+      text(g, `${k + 1}${l + 1}`, q[0] + 12, q[1] - 10, { size: 12, w: '650', col: color || C.mut });
+    });
   };
-  return { draw, animated: () => changed, element: canvas.closest('figure'), canvases: [g, gk, gx], redrawAll: () => { changed = true; } };
+  const animated = () => v.dragging || v.changed || !reduceMotion || changed;
+  return { draw: (dt) => { v.changed = false; draw(dt); }, animated, element: canvas.closest('figure'), canvases: [g, gx], redrawAll: () => { changed = true; } };
+}
+
+/* ---------- 3c. three 4-cycles cover the complete graph ---------- */
+
+function sumWidget() {
+  const canvas = $('#ma-cover-sum');
+  const g = prep(canvas);
+  const labels = [0, 1, 2].map((m) => $(`#ma-sum-t${m + 1}`));
+  const CX = [72, 224, 376, 528]; const CY = 104; const R = 44;
+  const draw = () => {
+    g.clearRect(0, 0, g.W, g.H);
+    CX.forEach((cx, slot) => {
+      const V = [0, 1, 2, 3, 4].map((i) => [cx - R * Math.sin(TAU * i / 5), CY - R * Math.cos(TAU * i / 5)]);
+      PAIRS.forEach(([k, l, e]) => {
+        const gens = (slot < 3 ? [slot] : [0, 1, 2]).filter((m) => nullsPair(m, e));
+        if (!gens.length) { line(g, V[k], V[l], 'rgba(32, 40, 37, 0.13)', 1.2); return; }
+        const dx = V[l][0] - V[k][0]; const dy = V[l][1] - V[k][1]; const len = Math.hypot(dx, dy);
+        const nx = -dy / len; const ny = dx / len;
+        gens.forEach((m, index) => {
+          const o = (index - (gens.length - 1) / 2) * 3.6;
+          line(g, [V[k][0] + nx * o, V[k][1] + ny * o], [V[l][0] + nx * o, V[l][1] + ny * o], ZCOL[m], 2.8);
+        });
+      });
+      V.forEach((q, i) => { dot(g, q, 9, '#fff', C.fg, 1.3); text(g, String(i + 1), q[0], q[1] + 1, { size: 10.5, w: '650' }); });
+      if (slot < 3) {
+        labels[slot].style.left = `${cx / g.W * 100}%`;
+        labels[slot].style.top = `${20 / g.H * 100}%`;
+      } else text(g, 'all ten pairs', cx, 20, { size: 13, col: C.mut });
+    });
+    [[148, '+'], [300, '+'], [452, '=']].forEach(([x, s]) => text(g, s, x, CY, { size: 26, col: C.mut }));
+  };
+  return { draw, canvases: [g] };
 }
 
 /* ---------- start ---------- */
@@ -687,13 +726,15 @@ const los = losWidget();
 const move = moveWidget();
 const zono = zonoWidget();
 const cover = coverWidget();
+const sum = sumWidget();
 register($('#ma-offset-plot'), offset.draw, () => false);
 register(los.element, los.draw, los.animated);
 register(move.element, move.draw, move.animated);
 register(zono.element, zono.draw, zono.animated);
 register(cover.element, cover.draw, cover.animated);
+register($('#ma-cover-sum'), sum.draw, () => false);
 
-const allCanvases = [...offset.canvases, ...los.canvases, ...move.canvases, ...zono.canvases, ...cover.canvases];
+const allCanvases = [...offset.canvases, ...los.canvases, ...move.canvases, ...zono.canvases, ...cover.canvases, ...sum.canvases];
 let resizeTimer = 0;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
