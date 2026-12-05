@@ -2,92 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An interactive guide to discrete beamforming as a Minkowski sum, by Heedong Do.">
-  <title>Discrete beamforming as a Minkowski sum · Heedong Do</title>
-  <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/beamforming.css">
-  <script src="../assets/beamforming.js" defer></script>
-  <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
+  <title>Beamforming with nonideal phase shifters · Heedong Do</title>
+  <link rel="canonical" href="phase-shifters.html#optimum">
+  <meta http-equiv="refresh" content="0; url=phase-shifters.html#optimum">
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <nav class="site-nav" aria-label="Main">
-        <a href="../index.html">Home</a>
-        <a href="../cv.html">CV</a>
-        <a href="../blog.html">Blog</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="wrap paper-page beamforming-page" id="main">
-    <a class="back-link" href="../cv.html#paper-discrete-beamforming">← Back to publication</a>
-    <header class="beamforming-intro">
-      <h1>Discrete beamforming as a Minkowski sum</h1>
-      <p>Each antenna can rotate its signal by one of a few fixed angles. Which combination gives the strongest sum?</p>
-      <p class="beamforming-citation"><strong>Heedong Do</strong> and Angel Lozano, <cite>Optimum discrete beamforming via Minkowski sum of polygons</cite>, IEEE Signal Processing Letters, 2026.</p>
-    </header>
-
-    <section class="beamforming-demo" aria-labelledby="demo-title">
-      <figure class="beamforming-figure">
-        <h2 id="demo-title">Achievable sums</h2>
-        <div class="beamforming-legend" aria-hidden="true">
-          <span><i class="beamforming-key beamforming-key-dot"></i>Feasible sum</span>
-          <span><i class="beamforming-key beamforming-key-hull"></i>Convex hull</span>
-          <span><i class="beamforming-key beamforming-key-optimum"></i>One optimum</span>
-        </div>
-        <canvas id="beamforming-plot" role="img" aria-label="Complex plane showing all feasible sums, their convex hull, and a sum of maximum magnitude." aria-describedby="beamforming-caption">
-          The feasible sums lie in the convex hull. At least one vertex reaches the largest distance from the origin.
-        </canvas>
-        <figcaption id="beamforming-caption">Each dot adds one complex signal from each of three antennas. The highlighted line connects the origin to an optimum. Multiple settings can tie.</figcaption>
-      </figure>
-
-      <div class="beamforming-controls">
-        <h2>Adjust the array</h2>
-        <p>Turn the second antenna’s channel or change the available phase shifts. The other two channels stay fixed.</p>
-
-        <div class="beamforming-control">
-          <label for="beamforming-states">Phase states per antenna</label>
-          <output id="beamforming-states-value" for="beamforming-states" aria-hidden="true">3</output>
-          <input id="beamforming-states" type="range" min="2" max="8" value="3" step="1" aria-describedby="beamforming-states-description">
-          <small id="beamforming-states-description">Evenly spaced over one turn</small>
-        </div>
-
-        <div class="beamforming-control">
-          <label for="beamforming-phase">Antenna 2 channel phase</label>
-          <output id="beamforming-phase-value" for="beamforming-phase" aria-hidden="true">35°</output>
-          <input id="beamforming-phase" type="range" min="0" max="180" value="35" step="1">
-        </div>
-
-        <div class="beamforming-control">
-          <label for="beamforming-gain">Antenna 2 channel magnitude</label>
-          <output id="beamforming-gain-value" for="beamforming-gain" aria-hidden="true">0.75</output>
-          <input id="beamforming-gain" type="range" min="0.25" max="1.25" value="0.75" step="0.05">
-        </div>
-        <button id="beamforming-reset" type="button">Reset</button>
-
-        <dl class="beamforming-readouts">
-          <div><dt>Phase settings</dt><dd id="beamforming-setting-count">–</dd></div>
-          <div><dt>Hull vertices</dt><dd id="beamforming-vertex-count">–</dd></div>
-          <div><dt>Maximum magnitude</dt><dd id="beamforming-best-magnitude">–</dd></div>
-          <div class="beamforming-best-setting"><dt>One optimal set of phase shifts</dt><dd id="beamforming-best-setting">–</dd></div>
-        </dl>
-        <p id="beamforming-announcement" class="beamforming-visually-hidden" role="status"></p>
-        <noscript><p>Enable JavaScript to adjust the array and see the resulting plot.</p></noscript>
-      </div>
-    </section>
-
-    <section class="beamforming-explanation" aria-labelledby="geometry-title">
-      <h2 id="geometry-title">Why the boundary is enough</h2>
-      <p>Let \(h_n\) be the complex channel of antenna \(n\) and let \(\Theta_n\) be its set of allowed complex weights. The combined signal \(z\) ranges over the Minkowski sum of the three sets \(h_n\Theta_n\). The objective is to find the point with the largest magnitude.</p>
-      \[
-        z = \sum_{n=1}^{3} h_n \theta_n, \qquad \theta_n \in \Theta_n
-      \]
-      <p>The shaded hull is itself a Minkowski sum of the three individual convex hulls. Every point in it is a weighted average of its vertices. By the triangle inequality, its distance from the origin is at most the largest vertex distance. Each vertex is achievable, so checking the vertices is sufficient.</p>
-      <p>This illustration enumerates phase settings to draw every dot. The paper instead computes the hull directly from the individual polygons by sorting their edges, with at most the sum of their vertex counts to check.</p>
-    </section>
-  </main>
+  <p>This page has moved to <a href="phase-shifters.html#optimum">Beamforming with nonideal phase shifters</a>.</p>
 </body>
 </html>
