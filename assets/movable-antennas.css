@@ -69,6 +69,9 @@
 .ma-overlay {
   position: relative;
 }
+#ma-cover-circles {
+  cursor: pointer;
+}
 .ma-label {
   position: absolute;
   transform: translate(-50%, -50%);

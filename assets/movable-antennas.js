@@ -551,40 +551,78 @@ function zonoWidget() {
 /* ---------- 3. generators and graph covering ---------- */
 
 function coverWidget() {
-  const canvas = $('#ma-cover-3d');
+  const canvas = $('#ma-cover-circles');
   const g = prep(canvas);
-  const v = view(canvas, { yaw: 0.6, pitch: 0.32, s: 90, cy: 236 });
   const gk = prep($('#ma-cover-graph'));
   const gx = prep($('#ma-cover-array'));
   const toggles = $$('.ma-toggle');
+  const titles = [0, 1, 2].map((m) => $(`#ma-cover-t${m + 1}`));
   const count = $('#ma-cover-count');
   const antennas = $('#ma-cover-antennas');
-  const L = 1.6;
   const on = [true, false, false];
   let changed = true;
+  const toggle = (m) => {
+    on[m] = !on[m];
+    toggles[m].setAttribute('aria-pressed', String(on[m]));
+    changed = true;
+  };
   toggles.forEach((button, m) => {
     button.style.setProperty('--gen', ZCOL[m]);
-    button.addEventListener('click', () => {
-      on[m] = !on[m];
-      button.setAttribute('aria-pressed', String(on[m]));
-      changed = true;
-    });
+    button.addEventListener('click', () => toggle(m));
   });
-  const nulledBy = (e) => {
-    for (let m = 0; m < 3; m += 1) if (on[m] && Math.abs(Math.cos(Math.PI * zdot(e, GENERATORS[m]))) < 0.02) return ZCOL[m];
-    return null;
-  };
+  canvas.addEventListener('click', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    toggle(clamp(Math.floor((event.clientX - rect.left) / rect.width * 3), 0, 2));
+  });
+  const nulls = (m, e) => Math.abs(Math.cos(Math.PI * zdot(e, GENERATORS[m]))) < 0.02;
 
-  function cube() {
-    const corners = [];
-    for (const x of [-L, L]) for (const y of [-L, L]) for (const z of [-L, L]) corners.push([x, y, z]);
-    for (let i = 0; i < 8; i += 1) {
-      for (let j = i + 1; j < 8; j += 1) {
-        let d = 0;
-        for (let k = 0; k < 3; k += 1) if (corners[i][k] !== corners[j][k]) d += 1;
-        if (d === 1) line(g, v.p(corners[i]), v.p(corners[j]), 'rgba(32, 40, 37, 0.13)', 1);
-      }
-    }
+  // Phase of user k across the pair t_m, in cycles, relative to user 1.
+  const phase = (m, k) => {
+    const p = zdot(USERS[k], GENERATORS[m]) - zdot(USERS[0], GENERATORS[m]);
+    return ((p % 1) + 1) % 1;
+  };
+  const CX = [100, 300, 500]; const CY = 128; const R = 60;
+  const onCircle = (m, u, rad) => [CX[m] + rad * Math.sin(TAU * u), CY - rad * Math.cos(TAU * u)];
+
+  function circles() {
+    g.clearRect(0, 0, g.W, g.H);
+    [0, 1, 2].forEach((m) => {
+      g.globalAlpha = on[m] ? 1 : 0.32;
+      titles[m].style.opacity = on[m] ? 1 : 0.4;
+      titles[m].style.left = `${CX[m] / g.W * 100}%`;
+      titles[m].style.top = `${14 / g.H * 100}%`;
+      dot(g, [CX[m], CY], R, null, on[m] ? ZCOL[m] : '#85908a', 1.6);
+      for (const u of [0, 0.25, 0.5, 0.75]) line(g, onCircle(m, u, R - 4), onCircle(m, u, R + 4), '#85908a', 1);
+      // Chords between users that this pair nulls: they sit half a cycle apart.
+      PAIRS.forEach(([k, l, e]) => { if (nulls(m, e)) line(g, onCircle(m, phase(m, k), R), onCircle(m, phase(m, l), R), ZCOL[m], 2.4); });
+      // Users; those on the same spot are badged side by side.
+      const groups = [];
+      [0, 1, 2, 3, 4].forEach((k) => {
+        const u = phase(m, k);
+        const grp = groups.find((x) => Math.abs(((x.u - u + 1.5) % 1) - 0.5) < 0.01);
+        if (grp) grp.users.push(k); else groups.push({ u, users: [k] });
+      });
+      // Groups first; a lone user whose badge would collide moves further out.
+      const placed = [];
+      groups.sort((x, y) => y.users.length - x.users.length).forEach(({ u, users }) => {
+        dot(g, onCircle(m, u, R), 4.5, C.fg);
+        const tx = Math.cos(TAU * u); const ty = Math.sin(TAU * u);
+        let rad = R + 19;
+        const spots = () => users.map((k, j) => {
+          const base = onCircle(m, u, rad);
+          const o = (j - (users.length - 1) / 2) * 24;
+          return [base[0] + o * tx, base[1] + o * ty];
+        });
+        while (spots().some((q) => placed.some((b) => Math.hypot(q[0] - b[0], q[1] - b[1]) < 24)) && rad < R + 80) rad += 8;
+        if (rad > R + 19) line(g, onCircle(m, u, R + 5), onCircle(m, u, rad - 11), '#85908a', 1);
+        spots().forEach((q, j) => {
+          placed.push(q);
+          dot(g, q, 11, '#fff', users.length > 1 && on[m] ? ZCOL[m] : C.fg, 1.5);
+          text(g, String(users[j] + 1), q[0], q[1] + 1, { size: 12, w: '650' });
+        });
+      });
+      g.globalAlpha = 1;
+    });
   }
 
   function graph() {
@@ -594,7 +632,7 @@ function coverWidget() {
     let nulled = 0;
     PAIRS.forEach(([k, l, e]) => {
       // Draw every generator that nulls this edge, side by side.
-      const colors = [0, 1, 2].filter((m) => on[m] && Math.abs(Math.cos(Math.PI * zdot(e, GENERATORS[m]))) < 0.02).map((m) => ZCOL[m]);
+      const colors = [0, 1, 2].filter((m) => on[m] && nulls(m, e)).map((m) => ZCOL[m]);
       if (colors.length) nulled += 1;
       if (!colors.length) { line(gk, V[k], V[l], 'rgba(32, 40, 37, 0.15)', 1.3); return; }
       const dx = V[l][0] - V[k][0]; const dy = V[l][1] - V[k][1]; const len = Math.hypot(dx, dy);
@@ -616,7 +654,11 @@ function coverWidget() {
       active.forEach((m, i) => { const sg = (s >> i & 1) ? 0.5 : -0.5; for (let r = 0; r < 3; r += 1) x[r] += sg * GENERATORS[m][r]; });
       X.push(x);
     }
-    const project = (q) => { const p = v.p(q); return [gx.W / 2 + (p[0] - v.cx) * 0.62, gx.H / 2 + (p[1] - v.cy) * 0.62]; };
+    const ca = Math.cos(3.12); const sa = Math.sin(3.12); const cp = Math.cos(0.3); const sp = Math.sin(0.3);
+    const project = (q) => {
+      const x1 = q[0] * ca - q[1] * sa; const y1 = q[0] * sa + q[1] * ca;
+      return [gx.W / 2 + 56 * x1, gx.H / 2 - 56 * (q[2] * cp + y1 * sp)];
+    };
     gx.clearRect(0, 0, gx.W, gx.H);
     for (let a = 0; a < X.length; a += 1) {
       for (let i = 0; i < active.length; i += 1) {
@@ -628,43 +670,14 @@ function coverWidget() {
     antennas.textContent = `${X.length} ${X.length > 1 ? 'antennas' : 'antenna'}`;
   }
 
-  const draw = (dt) => {
-    if (!reduceMotion && !v.dragging) v.yaw += dt * 0.1;
+  const draw = () => {
+    changed = false;
     toggles.forEach((button, m) => button.classList.toggle('is-on', on[m]));
-    g.clearRect(0, 0, g.W, g.H);
-    cube();
-    const planes = [];
-    GENERATORS.forEach((t, m) => {
-      if (!on[m]) return;
-      const nt = Math.hypot(...t); const n = t.map((c) => c / nt);
-      const a0 = Math.abs(n[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
-      const a = [n[1] * a0[2] - n[2] * a0[1], n[2] * a0[0] - n[0] * a0[2], n[0] * a0[1] - n[1] * a0[0]];
-      const na = Math.hypot(...a); const A = a.map((c) => c / na);
-      const B = [n[1] * A[2] - n[2] * A[1], n[2] * A[0] - n[0] * A[2], n[0] * A[1] - n[1] * A[0]];
-      const S = 1.4;
-      for (let k = -4; k < 4; k += 1) {
-        const d = (k + 0.5) / nt;
-        if (Math.abs(d) > L) continue;
-        const c = n.map((x) => x * d);
-        planes.push([v.p(c)[2], [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) => v.p(c.map((x, r) => x + S * (i * A[r] + j * B[r])))), ZCOL[m]]);
-      }
-    });
-    planes.sort((x, y) => y[0] - x[0]).forEach(([, quad, color]) => {
-      path(g, quad, true);
-      g.fillStyle = color; g.globalAlpha = 0.08; g.fill();
-      g.globalAlpha = 0.4; g.strokeStyle = color; g.lineWidth = 1; g.stroke();
-      g.globalAlpha = 1;
-    });
-    dot(g, v.p([0, 0, 0]), 2.5, C.mut);
-    PAIRS.map(([k, l, e]) => [v.p(e), k, l, nulledBy(e)]).sort((x, y) => y[0][2] - x[0][2]).forEach(([q, k, l, color]) => {
-      dot(g, q, color ? 7 : 5, color ? '#fff' : C.fg, color || C.fg, color ? 2.6 : 1);
-      text(g, `${k + 1}${l + 1}`, q[0] + 12, q[1] - 10, { size: 12, w: '650', col: color || C.mut });
-    });
+    circles();
+    graph();
     arrayView();
-    if (changed) { changed = false; graph(); }
   };
-  const animated = () => v.dragging || v.changed || !reduceMotion || changed;
-  return { draw: (dt) => { v.changed = false; draw(dt); }, animated, element: canvas.closest('figure'), canvases: [g, gk, gx], redrawAll: () => { changed = true; } };
+  return { draw, animated: () => changed, element: canvas.closest('figure'), canvases: [g, gk, gx], redrawAll: () => { changed = true; } };
 }
 
 /* ---------- start ---------- */
