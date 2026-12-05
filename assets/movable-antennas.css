@@ -138,11 +138,24 @@
   font-size: .85rem;
   text-align: center;
 }
+.ma-step-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+  margin-top: 1.1rem;
+  padding: .9rem 0;
+  border-block: 1px solid var(--line);
+}
+.ma-step-row .ma-count {
+  margin: 0 0 0 .6rem;
+}
 .ma-control-stack .ma-count {
   text-align: left;
 }
 .ma-button,
-.ma-toggle {
+.ma-toggle,
+.ma-step {
   min-height: 2.4rem;
   padding: .35rem .75rem;
   color: var(--accent);
@@ -156,7 +169,8 @@
   margin-top: .9rem;
 }
 .ma-button:hover,
-.ma-toggle:hover {
+.ma-toggle:hover,
+.ma-step:hover {
   background: #e7f0eb;
 }
 .ma-toggles {
@@ -164,13 +178,15 @@
   gap: .45rem;
   margin-top: .4rem;
 }
-.ma-toggle {
+.ma-toggle,
+.ma-step {
   min-width: 3.2rem;
   color: var(--gen);
   border-color: color-mix(in srgb, var(--gen) 45%, #ffffff);
   opacity: .55;
 }
-.ma-toggle.is-on {
+.ma-toggle.is-on,
+.ma-step.is-on {
   border-color: var(--gen);
   border-width: 2px;
   opacity: 1;

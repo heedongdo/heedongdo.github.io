@@ -13,9 +13,6 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const FONT = getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif';
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Fig. 1 of the paper: antenna positions [wavelengths] and the CDF of the zero-forcing
-// power offset for K = 5 users and N = 8 antennas, angles uniform within ±45° (1e5 draws).
-const FIXED_ARRAYS = {"pos":{"ula":[0.0,0.5,1.0,1.5,2.0,2.5,3.0,3.5],"sparse":[0.0,2.857142857142857,5.714285714285714,8.571428571428571,11.428571428571429,14.285714285714286,17.142857142857142,20.0],"mra":[0.0,4.0,9.0,9.5,11.0,12.0,15.5,19.5]},"mean":{"ula":11.34,"sparse":8.0,"mra":4.31},"grid":[0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.9,3.0,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4.0,4.1,4.2,4.3,4.4,4.5,4.6,4.7,4.8,4.9,5.0,5.1,5.2,5.3,5.4,5.5,5.6,5.7,5.8,5.9,6.0,6.1,6.2,6.3,6.4,6.5,6.6,6.7,6.8,6.9,7.0,7.1,7.2,7.3,7.4,7.5,7.6,7.7,7.8,7.9,8.0,8.1,8.2,8.3,8.4,8.5,8.6,8.7,8.8,8.9,9.0,9.1,9.2,9.3,9.4,9.5,9.6,9.7,9.8,9.9,10.0,10.1,10.2,10.3,10.4,10.5,10.6,10.7,10.8,10.9,11.0,11.1,11.2,11.3,11.4,11.5,11.6,11.7,11.8,11.9,12.0,12.1,12.2,12.3,12.4,12.5,12.6,12.7,12.8,12.9,13.0,13.1,13.2,13.3,13.4,13.5,13.6,13.7,13.8,13.9,14.0,14.1,14.2,14.3,14.4,14.5,14.6,14.7,14.8,14.9,15.0],"cdf":{"ula":[0.0,0.0008,0.0036,0.0097,0.0168,0.0233,0.0295,0.0365,0.0424,0.0486,0.0546,0.0607,0.0669,0.0731,0.079,0.0851,0.0916,0.0977,0.1038,0.1103,0.1165,0.1224,0.1285,0.1354,0.1419,0.1482,0.1547,0.1609,0.1672,0.1733,0.1794,0.1854,0.1914,0.1978,0.2038,0.2106,0.217,0.2234,0.2295,0.2355,0.2416,0.2481,0.254,0.2597,0.2662,0.2722,0.2779,0.2841,0.2902,0.2965,0.3026,0.3083,0.3145,0.32,0.3261,0.332,0.3378,0.3438,0.3493,0.3553,0.3607,0.3663,0.3722,0.3771,0.3826,0.3879,0.3932,0.399,0.4043,0.4095,0.4153,0.4208,0.4266,0.4319,0.4375,0.4422,0.4471,0.452,0.4568,0.4616,0.4669,0.4715,0.4767,0.482,0.4867,0.4914,0.4961,0.5006,0.5051,0.5099,0.5144,0.5192,0.524,0.5287,0.5335,0.5377,0.5423,0.5469,0.5508,0.5554,0.5597,0.5641,0.5685,0.5728,0.5768,0.5804,0.5845,0.5884,0.5926,0.5968,0.6009,0.6049,0.6091,0.6132,0.6173,0.6208,0.6248,0.6283,0.6319,0.6355,0.6389,0.6426,0.6461,0.6494,0.653,0.6564,0.66,0.6637,0.6668,0.6701,0.6733,0.6767,0.6801,0.6833,0.6865,0.6895,0.6925,0.6956,0.6985,0.7018,0.7049,0.7078,0.7108,0.7139,0.7168,0.7198,0.7227,0.7257,0.7284,0.7312,0.7337],"sparse":[0.0,0.0017,0.0101,0.0334,0.0604,0.0781,0.0922,0.1053,0.1179,0.1299,0.1418,0.1528,0.1634,0.174,0.1845,0.1948,0.2043,0.214,0.2237,0.2334,0.2426,0.2514,0.2607,0.2697,0.2784,0.2869,0.2952,0.3038,0.3125,0.3207,0.3288,0.3365,0.3445,0.3522,0.36,0.3671,0.3747,0.3823,0.3894,0.3967,0.4039,0.4109,0.4177,0.4247,0.4317,0.4385,0.4448,0.4516,0.4585,0.465,0.4712,0.4775,0.4839,0.49,0.496,0.5018,0.5078,0.514,0.52,0.5258,0.5316,0.5377,0.5435,0.5489,0.5546,0.56,0.5653,0.5705,0.5758,0.5808,0.5859,0.5911,0.596,0.6005,0.6055,0.6102,0.615,0.6195,0.6241,0.6287,0.6334,0.638,0.6424,0.6471,0.6513,0.6553,0.6595,0.6639,0.6677,0.6715,0.6754,0.6792,0.6832,0.6872,0.6911,0.6946,0.6983,0.702,0.7054,0.7086,0.712,0.7154,0.7184,0.7218,0.7251,0.7283,0.7314,0.7345,0.7375,0.7406,0.7439,0.7469,0.7499,0.7529,0.7562,0.7591,0.7621,0.7649,0.7677,0.7703,0.7729,0.7759,0.7783,0.7808,0.7833,0.786,0.7887,0.7911,0.7937,0.7961,0.7986,0.8012,0.8035,0.8057,0.8085,0.811,0.8137,0.8162,0.8184,0.8206,0.8227,0.8249,0.827,0.8291,0.8309,0.8331,0.8354,0.8373,0.8394,0.8412,0.8429],"mra":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0001,0.0003,0.001,0.0025,0.0049,0.0092,0.0159,0.0254,0.0386,0.0555,0.0759,0.1005,0.1289,0.1604,0.1928,0.2269,0.2626,0.2979,0.3337,0.368,0.4012,0.4313,0.4611,0.4896,0.5155,0.5401,0.5628,0.5832,0.6028,0.6213,0.6384,0.6534,0.6682,0.6812,0.6942,0.7055,0.7163,0.7264,0.7365,0.7452,0.7534,0.761,0.7687,0.7757,0.7827,0.7892,0.7956,0.8013,0.807,0.8122,0.8173,0.8222,0.8268,0.8315,0.8359,0.8403,0.8441,0.8482,0.852,0.8559,0.8594,0.863,0.8664,0.8694,0.8728,0.8757,0.8789,0.8812,0.884,0.8868,0.8892,0.892,0.8946,0.8975,0.8996,0.9019,0.904,0.906,0.9083,0.9104,0.9126,0.9148,0.9171,0.919,0.9208,0.9227,0.9243,0.9261,0.928,0.9295,0.9312,0.9324,0.9341,0.9358,0.9372,0.9386,0.9403,0.9417,0.9431,0.9442,0.9454,0.9465,0.9477,0.9487,0.9499,0.951,0.9521,0.9532,0.9544,0.9555,0.9563,0.9573,0.9582,0.9593,0.9602,0.961,0.9619,0.9626,0.9634,0.964,0.9648,0.9656,0.9662,0.9668,0.9676,0.9683,0.969,0.9696,0.9703,0.9709,0.9716,0.9722,0.9728,0.9733,0.9739,0.9745,0.975,0.9754,0.9759,0.9764,0.9771,0.9775,0.978]}};
 
 /* ---------- canvas helpers ---------- */
 
@@ -238,7 +235,6 @@ function offsetWidget() {
   const plotCanvas = $('#ma-offset-plot');
   const curveCanvas = $('#ma-offset-curve');
   const slider = $('#ma-offset-slider');
-  const readout = $('#ma-offset-value');
   const gp = prep(plotCanvas); const gc = prep(curveCanvas);
   const delta = (r) => -10 * Math.log10(1 - r * r);
 
@@ -246,7 +242,6 @@ function offsetWidget() {
     const r = Number(slider.value);
     const offset = delta(r);
     const keep = 1 - r * r;
-    readout.textContent = `${offset < 0.05 ? '0.0' : offset.toFixed(1)} dB`;
     slider.setAttribute('aria-valuetext', `correlation ${r.toFixed(2)}, power offset ${offset.toFixed(1)} decibels`);
 
     // Two users at equal SNR (array gain included): sum rates with and without correlation.
@@ -284,45 +279,6 @@ function offsetWidget() {
   };
   slider.addEventListener('input', draw);
   return { draw, canvases: [gp, gc] };
-}
-
-/* ---------- 1b. fixed arrays (Fig. 1 of the paper) ---------- */
-
-function fixedWidget() {
-  const ga = prep($('#ma-fixed-layout'));
-  const gc = prep($('#ma-fixed-cdf'));
-  const Z = FIXED_ARRAYS;
-  const rows = [['ula', 'Half-wavelength ULA', '#2f5f86'], ['sparse', 'Sparse ULA', '#b5492b'], ['mra', 'Minimum-redundancy array', '#9c7410']];
-  const draw = () => {
-    ga.clearRect(0, 0, ga.W, ga.H);
-    const X = (x) => 40 + x * 24;
-    rows.forEach(([key, label, color], i) => {
-      const y = 50 + 66 * i;
-      text(ga, label, 40, y - 24, { size: 14, al: 'left', col: color, w: '650' });
-      line(ga, [X(0), y], [X(20), y], C.line, 1);
-      Z.pos[key].forEach((x) => { ga.fillStyle = color; ga.fillRect(X(x) - 4.5, y - 4.5, 9, 9); });
-    });
-    const y0 = 238;
-    line(ga, [X(0), y0], [X(20), y0], C.mut, 1.2);
-    [0, 5, 10, 15, 20].forEach((v) => { line(ga, [X(v), y0], [X(v), y0 + 5], C.mut, 1); text(ga, String(v), X(v), y0 + 17, { size: 13, col: C.mut }); });
-    text(ga, 'Position [wavelengths]', X(10), y0 + 42, { size: 14, col: C.mut });
-
-    gc.clearRect(0, 0, gc.W, gc.H);
-    const ax = axes(gc, { x0: 70, y0: 258, w: 460, h: 220, xr: [0, 15], yr: [0, 1], xt: [0, 5, 10, 15], yt: [0, 0.5, 1], xl: 'Zero-forcing power offset [dB]', yl: 'CDF' });
-    rows.forEach(([key, , color]) => {
-      const m = Z.mean[key];
-      line(gc, [ax.X(m), ax.Y(0)], [ax.X(m), ax.Y(1)], color, 1.3, [3, 4]);
-      gc.save();
-      gc.strokeStyle = color;
-      gc.lineWidth = 2.4;
-      gc.beginPath();
-      Z.grid.forEach((x, i) => { const P = [ax.X(x), ax.Y(Z.cdf[key][i])]; if (i) gc.lineTo(...P); else gc.moveTo(...P); });
-      gc.stroke();
-      gc.restore();
-      text(gc, `${m.toFixed(1)} dB`, ax.X(m), ax.Y(1) - 12, { size: 13, col: color, w: '650' });
-    });
-  };
-  return { draw, canvases: [ga, gc] };
 }
 
 /* ---------- 2. moving eight antennas ---------- */
@@ -413,6 +369,60 @@ function moveWidget() {
   // The slider must redraw on its own: with reduced motion there is no running animation.
   const animated = () => anim !== 0 || touched || v.dragging || v.changed || !reduceMotion;
   return { draw: (dt) => { v.changed = false; touched = false; draw(dt); }, animated, element: canvas.closest('figure'), canvases: [g, gg], reset: () => { lastValue = -1; } };
+}
+
+/* ---------- 3a. building a zonotope array, one generator at a time ---------- */
+
+function zonoWidget() {
+  const canvas = $('#ma-zono-3d');
+  const g = prep(canvas);
+  const v = view(canvas, { yaw: 3.12, pitch: 0.3, s: 165, cy: 170 });
+  const steps = $$('.ma-step');
+  const count = $('#ma-zono-count');
+  let M = 3;
+  let grow = 1;
+  let dirty = true;
+  const select = (k) => {
+    if (k === M) return;
+    M = k;
+    grow = reduceMotion ? 1 : 0;
+    dirty = true;
+  };
+  steps.forEach((button, i) => {
+    button.style.setProperty('--gen', ZCOL[i]);
+    button.addEventListener('click', () => select(i + 1));
+  });
+
+  const draw = (dt) => {
+    dirty = false;
+    if (grow < 1) grow = Math.min(1, grow + dt / 1.1);
+    if (!reduceMotion && !v.dragging) v.yaw += dt * 0.12;
+    const e = grow * grow * (3 - 2 * grow);
+    steps.forEach((button, i) => {
+      button.classList.toggle('is-on', i < M);
+      button.setAttribute('aria-pressed', String(i + 1 === M));
+    });
+    count.textContent = `${2 ** M} antennas`;
+
+    // Antenna n has signs ±1/2 per generator; the newest generator opens up as e goes 0 → 1.
+    const signs = [];
+    for (let n = 0; n < 2 ** M; n += 1) signs.push([...Array(M)].map((_, m) => ((n >> m) & 1 ? 0.5 : -0.5)));
+    const X = signs.map((s) => [0, 1, 2].map((r) => s.reduce((acc, c, m) => acc + c * GENERATORS[m][r] * (m === M - 1 ? e : 1), 0)));
+
+    g.clearRect(0, 0, g.W, g.H);
+    const items = [];
+    signs.forEach((s, i) => signs.forEach((q, j) => {
+      if (j <= i) return;
+      const differ = s.map((c, m) => (c !== q[m] ? m : -1)).filter((m) => m >= 0);
+      if (differ.length !== 1) return;
+      const a = v.p(X[i]); const b = v.p(X[j]);
+      items.push([(a[2] + b[2]) / 2, () => line(g, a, b, ZCOL[differ[0]], 2.8)]);
+    }));
+    X.forEach((x) => { const q = v.p(x); items.push([q[2] - 0.01, () => dot(g, q, 7, C.plate, '#fff', 1.6)]); });
+    items.sort((a, b) => b[0] - a[0]).forEach((item) => item[1]());
+  };
+  const animated = () => dirty || grow < 1 || v.dragging || v.changed || !reduceMotion;
+  return { draw: (dt) => { v.changed = false; draw(dt); }, animated, element: canvas.closest('figure'), canvases: [g] };
 }
 
 /* ---------- 3. generators and graph covering ---------- */
@@ -537,15 +547,15 @@ function coverWidget() {
 /* ---------- start ---------- */
 
 const offset = offsetWidget();
-const fixed = fixedWidget();
 const move = moveWidget();
+const zono = zonoWidget();
 const cover = coverWidget();
 register($('#ma-offset-plot'), offset.draw, () => false);
-register($('#ma-fixed-cdf'), fixed.draw, () => false);
 register(move.element, move.draw, move.animated);
+register(zono.element, zono.draw, zono.animated);
 register(cover.element, cover.draw, cover.animated);
 
-const allCanvases = [...offset.canvases, ...fixed.canvases, ...move.canvases, ...cover.canvases];
+const allCanvases = [...offset.canvases, ...move.canvases, ...zono.canvases, ...cover.canvases];
 let resizeTimer = 0;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
@@ -555,9 +565,7 @@ window.addEventListener('resize', () => {
     move.reset();
     widgets.forEach((widget) => { widget.dirty = true; });
     offset.draw();
-    fixed.draw();
   }, 100);
 });
 offset.draw();
-fixed.draw();
 requestAnimationFrame(frame);
