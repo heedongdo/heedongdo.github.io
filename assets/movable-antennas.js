@@ -232,19 +232,20 @@ function frame(now) {
 /* ---------- 1. power offset ---------- */
 
 function offsetWidget() {
-  const plotCanvas = $('#ma-offset-plot');
-  const curveCanvas = $('#ma-offset-curve');
-  const gp = prep(plotCanvas); const gc = prep(curveCanvas);
+  const canvas = $('#ma-offset-plot');
+  const gp = prep(canvas);
   const delta = (r) => -10 * Math.log10(1 - r * r);
   const RMAX = 0.99;
-  const B0 = { x0: 74, y0: 236, w: 500, h: 196 };
+  const BG = getComputedStyle(document.body).backgroundColor || '#f7f5ef';
+  // The inset (power offset versus correlation) sits in the empty top-left corner.
+  const INS = { x0: 152, y0: 138, w: 200, h: 98 };
   let r = 0.9;
 
   const draw = () => {
     const offset = delta(r);
     const keep = 1 - r * r;
-    curveCanvas.setAttribute('aria-valuenow', r.toFixed(2));
-    curveCanvas.setAttribute('aria-valuetext', `correlation ${r.toFixed(2)}, power offset ${offset.toFixed(1)} decibels`);
+    canvas.setAttribute('aria-valuenow', r.toFixed(2));
+    canvas.setAttribute('aria-valuetext', `correlation ${r.toFixed(2)}, power offset ${offset.toFixed(1)} decibels`);
 
     // Two users at equal SNR (array gain included): sum rates with and without correlation.
     const orth = (db) => 2 * Math.log2(1 + 10 ** (db / 10));
@@ -269,37 +270,47 @@ function offsetWidget() {
       }
       text(gp, `${offset.toFixed(1)} dB`, x0 - 12, y, { size: 18, col: C.acc, w: '650', al: 'right' });
     } else {
-      text(gp, '0 dB: the users are orthogonal', ax.X(-8), ax.Y(27), { size: 16, col: C.acc, w: '650', al: 'left' });
+      text(gp, '0 dB: the users are orthogonal', ax.X(17), ax.Y(4), { size: 16, col: C.acc, w: '650', al: 'left' });
     }
 
-    // The closed form; the dot is the handle that sets the correlation.
-    gc.clearRect(0, 0, gc.W, gc.H);
-    const bx = axes(gc, { ...B0, xr: [0, 1], yr: [0, 20], xt: [0, 0.25, 0.5, 0.75, 1], yt: [0, 10, 20], xl: 'Correlation', yl: 'Power offset [dB]' });
-    curve(gc, bx, delta, 0, 0.995, 300, C.acc, 2.4);
+    // Inset: the closed form; its dot is the handle that sets the correlation.
+    gp.fillStyle = BG;
+    gp.fillRect(INS.x0 - 54, INS.y0 - INS.h - 14, INS.w + 72, INS.h + 62);
+    const bx = axes(gp, { ...INS, xr: [0, 1], yr: [0, 20], xt: [0, 0.5, 1], yt: [0, 10, 20], xl: 'Correlation', yl: 'Power offset [dB]' });
+    curve(gp, bx, delta, 0, 0.995, 300, C.acc, 2.2);
     const handle = [bx.X(r), bx.Y(offset)];
-    line(gc, [handle[0], bx.Y(0)], handle, C.acc, 1, [3, 4]);
-    dot(gc, handle, 15, 'rgba(0, 95, 89, 0.12)');
-    dot(gc, handle, 8, '#fff', C.acc, 2.6);
+    line(gp, [handle[0], bx.Y(0)], handle, C.acc, 1, [3, 4]);
+    dot(gp, handle, 13, 'rgba(0, 95, 89, 0.12)');
+    dot(gp, handle, 7, '#fff', C.acc, 2.4);
   };
 
-  // Drag (or click) anywhere on the lower plot to move the handle along the curve.
-  const setFromPointer = (event) => {
-    const rect = curveCanvas.getBoundingClientRect();
-    const x = (event.clientX - rect.left) * gc.W / rect.width;
-    r = Math.round(clamp((x - B0.x0) / B0.w, 0, RMAX) * 100) / 100;
+  // Drag (or click) inside the inset to move the handle along the curve.
+  const logical = (event) => {
+    const rect = canvas.getBoundingClientRect();
+    return [(event.clientX - rect.left) * gp.W / rect.width, (event.clientY - rect.top) * gp.H / rect.height];
+  };
+  const inInset = ([x, y]) => x > INS.x0 - 20 && x < INS.x0 + INS.w + 20 && y > INS.y0 - INS.h - 18 && y < INS.y0 + 24;
+  const setFrom = ([x]) => {
+    r = Math.round(clamp((x - INS.x0) / INS.w, 0, RMAX) * 100) / 100;
     draw();
   };
   let dragging = false;
-  curveCanvas.addEventListener('pointerdown', (event) => {
+  canvas.addEventListener('pointerdown', (event) => {
+    const q = logical(event);
+    if (!inInset(q)) return;
     dragging = true;
-    curveCanvas.setPointerCapture(event.pointerId);
-    setFromPointer(event);
+    canvas.setPointerCapture(event.pointerId);
+    setFrom(q);
   });
-  curveCanvas.addEventListener('pointermove', (event) => { if (dragging) setFromPointer(event); });
+  canvas.addEventListener('pointermove', (event) => {
+    const q = logical(event);
+    canvas.style.cursor = dragging || inInset(q) ? 'ew-resize' : '';
+    if (dragging) setFrom(q);
+  });
   const stop = () => { dragging = false; };
-  curveCanvas.addEventListener('pointerup', stop);
-  curveCanvas.addEventListener('pointercancel', stop);
-  curveCanvas.addEventListener('keydown', (event) => {
+  canvas.addEventListener('pointerup', stop);
+  canvas.addEventListener('pointercancel', stop);
+  canvas.addEventListener('keydown', (event) => {
     const steps = { ArrowLeft: -0.01, ArrowDown: -0.01, ArrowRight: 0.01, ArrowUp: 0.01, PageDown: -0.1, PageUp: 0.1 };
     if (event.key in steps) r = clamp(Math.round((r + steps[event.key]) * 100) / 100, 0, RMAX);
     else if (event.key === 'Home') r = 0;
@@ -308,7 +319,87 @@ function offsetWidget() {
     event.preventDefault();
     draw();
   });
-  return { draw, canvases: [gp, gc] };
+  return { draw, canvases: [gp] };
+}
+
+/* ---------- 1c. the line-of-sight channel ---------- */
+
+function losWidget() {
+  const canvas = $('#ma-los');
+  const g = prep(canvas);
+  const labR = $('#ma-los-r'); const labX = $('#ma-los-x'); const labP = $('#ma-los-proj');
+  const O = [300, 196]; const S = 92;
+  // Antenna positions [wavelengths] in the plane of the drawing.
+  const ANT = [[-1.9, -0.6], [-1.2, 0.95], [-0.45, -1.1], [-0.3, 0.65], [1.0, -0.9], [1.85, 0.7]];
+  const HI = 5;
+  let th = 50 * Math.PI / 180;
+  let dirty = true;
+  const P = (x) => [O[0] + S * x[0], O[1] - S * x[1]];
+  const at = (a, u, b, v) => [a * u[0] + b * v[0], a * u[1] + b * v[1]];
+  const place = (el, q) => { el.style.left = `${q[0] / g.W * 100}%`; el.style.top = `${q[1] / g.H * 100}%`; };
+  const arrow = (a, b, color, width) => {
+    line(g, a, b, color, width);
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    path(g, [b, [b[0] - 11 * Math.cos(ang - 0.4), b[1] - 11 * Math.sin(ang - 0.4)], [b[0] - 11 * Math.cos(ang + 0.4), b[1] - 11 * Math.sin(ang + 0.4)]], true);
+    g.fillStyle = color;
+    g.fill();
+  };
+
+  const draw = () => {
+    dirty = false;
+    const r = [Math.cos(th), Math.sin(th)];
+    const n = [-Math.sin(th), Math.cos(th)];
+    g.clearRect(0, 0, g.W, g.H);
+
+    // Wavefronts: lines of constant phase, one wavelength apart.
+    for (let c = -6; c <= 6; c += 1) line(g, P(at(c, r, -8, n)), P(at(c, r, 8, n)), 'rgba(0, 95, 89, 0.2)', 1.2);
+    line(g, P(at(-8, r, 0, n)), P(at(8, r, 0, n)), 'rgba(93, 105, 100, 0.45)', 1, [4, 5]);
+
+    // Projection of the highlighted antenna onto the direction of the user.
+    const xh = ANT[HI];
+    const p = xh[0] * r[0] + xh[1] * r[1];
+    line(g, P(xh), P(at(p, r, 0, n)), C.mut, 1, [3, 4]);
+    const off = -20 / S;
+    const d0 = P(at(0, r, off, n)); const d1 = P(at(p, r, off, n));
+    line(g, d0, d1, C.acc, 2.6);
+    for (const q of [0, p]) line(g, P(at(q, r, off - 5 / S, n)), P(at(q, r, off + 5 / S, n)), C.acc, 2);
+
+    arrow(P([0, 0]), P(r), C.fg, 2.4);
+    dot(g, P([0, 0]), 3.5, C.fg);
+
+    ANT.forEach((x, i) => {
+      const q = P(x);
+      const phase = TAU * (x[0] * r[0] + x[1] * r[1]);
+      dot(g, q, 15, '#fffdfa', i === HI ? C.acc : '#85908a', i === HI ? 2.2 : 1.3);
+      line(g, q, [q[0] + 12 * Math.cos(phase), q[1] - 12 * Math.sin(phase)], C.acc, 2.4);
+      dot(g, q, 3, C.fg);
+    });
+
+    place(labR, P(at(0.95, r, 0.34, n)));
+    place(labX, [P(xh)[0], P(xh)[1] + 30]);
+    place(labP, P(at(p / 2, r, -0.6, n)));
+  };
+
+  const setFrom = (event) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) * g.W / rect.width - O[0];
+    const y = O[1] - (event.clientY - rect.top) * g.H / rect.height;
+    if (Math.hypot(x, y) > 8) { th = Math.atan2(y, x); dirty = true; }
+  };
+  let dragging = false;
+  canvas.addEventListener('pointerdown', (event) => { dragging = true; canvas.setPointerCapture(event.pointerId); setFrom(event); });
+  canvas.addEventListener('pointermove', (event) => { if (dragging) setFrom(event); });
+  const stop = () => { dragging = false; };
+  canvas.addEventListener('pointerup', stop);
+  canvas.addEventListener('pointercancel', stop);
+  canvas.addEventListener('keydown', (event) => {
+    const steps = { ArrowLeft: 3, ArrowUp: 3, ArrowRight: -3, ArrowDown: -3 };
+    if (!(event.key in steps)) return;
+    th += steps[event.key] * Math.PI / 180;
+    dirty = true;
+    event.preventDefault();
+  });
+  return { draw, animated: () => dirty, element: canvas.closest('figure'), canvases: [g], reset: () => { dirty = true; } };
 }
 
 /* ---------- 2. moving eight antennas ---------- */
@@ -577,15 +668,17 @@ function coverWidget() {
 /* ---------- start ---------- */
 
 const offset = offsetWidget();
+const los = losWidget();
 const move = moveWidget();
 const zono = zonoWidget();
 const cover = coverWidget();
 register($('#ma-offset-plot'), offset.draw, () => false);
+register(los.element, los.draw, los.animated);
 register(move.element, move.draw, move.animated);
 register(zono.element, zono.draw, zono.animated);
 register(cover.element, cover.draw, cover.animated);
 
-const allCanvases = [...offset.canvases, ...move.canvases, ...zono.canvases, ...cover.canvases];
+const allCanvases = [...offset.canvases, ...los.canvases, ...move.canvases, ...zono.canvases, ...cover.canvases];
 let resizeTimer = 0;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
@@ -593,6 +686,7 @@ window.addEventListener('resize', () => {
     allCanvases.forEach((g) => g.fit());
     cover.redrawAll();
     move.reset();
+    los.reset();
     widgets.forEach((widget) => { widget.dirty = true; });
     offset.draw();
   }, 100);

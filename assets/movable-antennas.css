@@ -64,11 +64,20 @@
 .ma-grab:active {
   cursor: grabbing;
 }
-.ma-drag {
-  cursor: ew-resize;
-  touch-action: pan-y;
+.ma-overlay {
+  position: relative;
 }
-.ma-drag:focus-visible {
+.ma-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: clamp(.8rem, 2.6vw, 1rem);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ma-label-acc {
+  color: var(--accent);
+}
+.ma-figure canvas:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }

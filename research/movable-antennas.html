@@ -6,8 +6,8 @@
   <meta name="description" content="Why orthogonal user channels matter, how eight movable antennas make five users orthogonal, and how the minimum antenna count becomes a graph-covering number.">
   <title>Channel orthogonalization via movable antennas · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/movable-antennas.css?v=5">
-  <script defer src="../assets/movable-antennas.js?v=5"></script>
+  <link rel="stylesheet" href="../assets/movable-antennas.css?v=6">
+  <script defer src="../assets/movable-antennas.js?v=6"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
@@ -51,9 +51,8 @@
         <p>It equals one only at \(\rho=0\) and grows without bound as the two channels align. A correlation of 0.9 already costs a factor of 5.3 in power, or 7.2&nbsp;dB.</p>
       </div>
       <figure class="ma-figure">
-        <canvas id="ma-offset-plot" class="ma-plot" data-w="600" data-h="400" role="img" aria-label="Sum rate versus SNR for two orthogonal users and for zero-forcing with two correlated users, with the power offset marked as the horizontal gap"></canvas>
-        <canvas id="ma-offset-curve" class="ma-plot ma-plot-gap ma-drag" data-w="600" data-h="300" tabindex="0" role="slider" aria-label="Correlation between the two users" aria-valuemin="0" aria-valuemax="0.99" aria-valuenow="0.9"></canvas>
-        <figcaption>Top: two users at equal SNR, with the array gain included in the SNR. Bottom: the power offset in decibels; drag the dot along the curve to change the correlation, and the gap at the top follows.</figcaption>
+        <canvas id="ma-offset-plot" class="ma-plot" data-w="600" data-h="400" tabindex="0" role="slider" aria-label="Sum rate versus SNR for two orthogonal users and for zero-forcing with two correlated users; the inset sets the correlation" aria-valuemin="0" aria-valuemax="0.99" aria-valuenow="0.9"></canvas>
+        <figcaption>Two users at equal SNR, with the array gain included in the SNR. The inset shows the power offset in decibels; drag its dot along the curve to change the correlation, and the gap between the rate curves follows.</figcaption>
       </figure>
       <div class="ma-copy">
         <p>The same holds for any number of users. Hadamard’s inequality bounds a determinant by the product of the diagonal entries, \(\det\mathbf G\le\prod_k[\mathbf G]_{kk}\), and likewise for \(\mathbf G^{-1}\). Hence</p>
@@ -68,6 +67,17 @@
         \[
           \mathbf h_k = \begin{bmatrix} e^{\,j2\pi\langle \hat{\mathbf r}_k,\,\mathbf x_1\rangle} & \cdots & e^{\,j2\pi\langle \hat{\mathbf r}_k,\,\mathbf x_N\rangle} \end{bmatrix}^{\mathsf T}.
         \]
+      </div>
+      <figure class="ma-figure">
+        <div class="ma-overlay">
+          <canvas id="ma-los" class="ma-plot ma-grab" data-w="600" data-h="380" tabindex="0" role="slider" aria-label="A plane wave from the user crossing six antennas; drag to change the user's direction"></canvas>
+          <span class="ma-label" id="ma-los-r">\(\hat{\mathbf r}_k\)</span>
+          <span class="ma-label" id="ma-los-x">\(\mathbf x_n\)</span>
+          <span class="ma-label ma-label-acc" id="ma-los-proj">\(\langle\hat{\mathbf r}_k,\mathbf x_n\rangle\)</span>
+        </div>
+        <figcaption>A plane wave from user \(k\), drawn in a plane through the array. The lines are wavefronts, one wavelength apart and perpendicular to \(\hat{\mathbf r}_k\). Each dial shows the phase \(2\pi\langle\hat{\mathbf r}_k,\mathbf x_n\rangle\) at an antenna, so antennas on the same wavefront share a phase. Drag to change the user’s direction.</figcaption>
+      </figure>
+      <div class="ma-copy">
         <p>Every entry has unit magnitude, so \([\mathbf G]_{kk} = N\) for every user, as in the two-user example. Moving the antennas changes only the phases, and through them the correlations between users.</p>
       </div>
     </section>
