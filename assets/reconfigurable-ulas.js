@@ -9,7 +9,8 @@ const snrPlot = document.querySelector('#ula-snr-plot');
 const rotationPlot = document.querySelector('#ula-plot');
 
 const teal = '#005f59';
-const blue = '#426d8a';
+const familyColor = 'rgba(0, 95, 89, 0.16)';
+const familyStep = 3;
 const ochre = '#994519';
 const ink = '#505e59';
 const grid = '#d7dcd3';
@@ -253,10 +254,12 @@ function drawRotation() {
   }
 
   const curve = (rates) => snrSamples.map((sample, index) => [sample, rates[index]]);
-  // Stepped stroke widths keep the underlying colors visible where curves coincide.
-  strokeCurve(chart, curve(comparison.bounds), ochre, [8, 4], 5);
-  strokeCurve(chart, curve(comparison.bestRates), blue, [3, 3], 3.25);
-  strokeCurve(chart, curve(comparison.ratesByAngle[angleIndex]), teal, [], 2.25);
+  // Faint curves for every few degrees; their upper envelope is the best angle at each SNR.
+  for (let index = 0; index < comparison.ratesByAngle.length; index += familyStep * angleSamplesPerDegree) {
+    strokeCurve(chart, curve(comparison.ratesByAngle[index]), familyColor, [], 1);
+  }
+  strokeCurve(chart, curve(comparison.bounds), ochre, [7, 4], 1.75);
+  strokeCurve(chart, curve(comparison.ratesByAngle[angleIndex]), teal, [], 3);
 }
 
 // Orthographic view of the link: x is the transmit array's axis, y the other transverse

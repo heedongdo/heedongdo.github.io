@@ -116,9 +116,12 @@
   border: 0;
   background: rgba(0, 95, 89, 0.16);
 }
-.ula-key--best::before {
-  border-top-style: dashed;
-  border-color: #426d8a;
+.ula-key--selected::before {
+  border-top-width: 3px;
+}
+.ula-key--family::before {
+  border-top-width: 1px;
+  border-color: rgba(0, 95, 89, 0.35);
 }
 
 .ula-controls {
@@ -269,4 +272,46 @@ fieldset.ula-size {
   .ula-geometry {
     max-width: 22rem;
   }
+}
+
+.ula-subhead {
+  margin: 1.8rem 0 .6rem;
+  font-size: 1.15rem;
+}
+.ula-copy mjx-container[display="true"] {
+  margin-block: .9rem;
+}
+.ula-areas {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--sans);
+}
+.ula-area-box {
+  fill: none;
+  stroke: #87948d;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+.ula-area-stream {
+  fill: rgba(0, 95, 89, 0.2);
+  stroke: #005f59;
+  stroke-width: 1.5;
+}
+.ula-area-panel text {
+  text-anchor: middle;
+}
+.ula-area-title {
+  fill: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+.ula-area-note {
+  fill: var(--muted);
+  font-size: 13px;
+}
+.ula-area-result {
+  fill: #005f59;
+  font-size: 14px;
+  font-weight: 650;
 }
