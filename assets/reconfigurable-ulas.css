@@ -111,11 +111,6 @@
   border-top-style: dashed;
   border-color: #994519;
 }
-.ula-key--band::before {
-  height: .8rem;
-  border: 0;
-  background: rgba(0, 95, 89, 0.16);
-}
 .ula-key--selected::before {
   border-top-width: 3px;
 }
@@ -314,4 +309,35 @@ fieldset.ula-size {
   fill: #005f59;
   font-size: 14px;
   font-weight: 650;
+}
+
+/* LaTeX labels laid over SVG figures, positioned in percent of the viewBox
+   and sized in container units so they scale with the drawing. */
+.ula-svg-wrap {
+  position: relative;
+  container-type: inline-size;
+}
+.ula-svg-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #202825;
+  line-height: 1;
+  white-space: nowrap;
+}
+.ula-diagram-wrap .ula-svg-label {
+  font-size: 3cqw;
+}
+.ula-label-direct {
+  color: #005f59;
+}
+.ula-label-cross {
+  color: #994519;
+}
+.ula-areas-wrap .ula-svg-label {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 1.85cqw;
+}
+.ula-label-vertical {
+  transform: translate(-50%, -50%) rotate(-90deg);
 }

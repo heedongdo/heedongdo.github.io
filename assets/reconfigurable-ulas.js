@@ -14,8 +14,6 @@ const familyStep = 3;
 const ochre = '#994519';
 const ink = '#505e59';
 const grid = '#d7dcd3';
-const band = 'rgba(0, 95, 89, 0.09)';
-const nearBestRatio = 0.99;
 const snrInLinearUnits = (db) => 10 ** (db / 10);
 const log2OnePlus = (value) => Math.log1p(value) / Math.LN2;
 const rankRate = (size, rank, snr) => rank * log2OnePlus(size ** 2 * snr / rank ** 2);
@@ -103,13 +101,8 @@ function comparisonFor(size) {
     const gains = squaredGains(size, index / angleSamplesPerDegree);
     return Float64Array.from(linearSnrSamples, (snr) => capacity(gains, snr));
   });
-  const bestRates = linearSnrSamples.map((_, snrIndex) => {
-    let best = 0;
-    for (const rates of ratesByAngle) best = Math.max(best, rates[snrIndex]);
-    return best;
-  });
   const bounds = linearSnrSamples.map((snr) => upperBound(size, snr));
-  const comparison = { ratesByAngle, bestRates, bounds };
+  const comparison = { ratesByAngle, bounds };
   comparisonCache.set(size, comparison);
   return comparison;
 }
@@ -209,49 +202,13 @@ function drawSnrComparison() {
   chart.context.fillText('3 dB', chart.x(crossing) + 7, chart.y(crossingRate) + 15);
 }
 
-// Contiguous SNR ranges, as [first, last] sample indices, where the rate is near the best angle.
-function nearBestRuns(rates, bestRates) {
-  const runs = [];
-  let start = -1;
-  for (let index = 0; index <= rates.length; index += 1) {
-    const near = index < rates.length && rates[index] >= nearBestRatio * bestRates[index];
-    if (near && start < 0) start = index;
-    if (!near && start >= 0) {
-      runs.push([start, index - 1]);
-      start = -1;
-    }
-  }
-  return runs;
-}
-
-function describeRuns(runs) {
-  if (!runs.length) return 'no SNR shown';
-  const last = snrSamples.length - 1;
-  return runs.map(([first, end]) => {
-    const low = formatDb(snrSamples[first]);
-    const high = formatDb(snrSamples[end]);
-    if (first === 0 && end === last) return 'every SNR shown';
-    if (first === 0) return `SNR below ${high} dB`;
-    if (end === last) return `SNR above ${low} dB`;
-    return `${low} to ${high} dB`;
-  }).join(', ');
-}
-
 let state;
 
 function drawRotation() {
   if (!state) return;
-  const { comparison, angleIndex, runs } = state;
+  const { comparison, angleIndex } = state;
   const chart = drawAxes(rotationPlot, snrMin, snrMax, snrTicks(rotationPlot), 'SNR [dB]', comparison.bounds.at(-1), formatDb);
   if (!chart) return;
-
-  const halfStep = 0.5 / snrSamplesPerDb;
-  chart.context.fillStyle = band;
-  for (const [first, end] of runs) {
-    const from = chart.x(Math.max(snrMin, snrSamples[first] - halfStep));
-    const to = chart.x(Math.min(snrMax, snrSamples[end] + halfStep));
-    chart.context.fillRect(from, chart.top, to - from, chart.bottom - chart.top);
-  }
 
   const curve = (rates) => snrSamples.map((sample, index) => [sample, rates[index]]);
   // Faint curves for every few degrees; their upper envelope is the best angle at each SNR.
@@ -353,16 +310,14 @@ function update(announce = false) {
   const angle = angleInput.valueAsNumber;
   const angleIndex = Math.round(angle * angleSamplesPerDegree);
   const comparison = comparisonFor(size);
-  const runs = nearBestRuns(comparison.ratesByAngle[angleIndex], comparison.bestRates);
-  state = { comparison, angleIndex, runs };
+  state = { comparison, angleIndex };
 
-  const description = describeRuns(runs);
   angleOutput.value = `${angle}°`;
   angleInput.setAttribute('aria-valuetext', `${angle} degrees`);
   drawGeometry(size, angle);
 
   if (announce) {
-    announcement.textContent = `${size} antennas per end, receiver rotated ${angle} degrees. Within 1% of the best angle for ${description.replaceAll('−', 'minus ')}.`;
+    announcement.textContent = `${size} antennas per end, receiver rotated ${angle} degrees.`;
   }
   drawRotation();
 }
