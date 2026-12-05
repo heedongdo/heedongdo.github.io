@@ -354,20 +354,6 @@ fieldset.ula-size {
 .ula-bound-controls fieldset.ula-size {
   margin: 0;
 }
-.ula-button {
-  min-height: 2.4rem;
-  padding: .35rem .85rem;
-  color: var(--accent);
-  background: var(--background);
-  border: 1px solid #85908a;
-  border-radius: .3rem;
-  font-size: .86rem;
-  font-weight: 650;
-  cursor: pointer;
-}
-.ula-button:hover {
-  background: #e7f0eb;
-}
 .ula-bound-readout {
   flex: 1 1 14rem;
   margin: 0;

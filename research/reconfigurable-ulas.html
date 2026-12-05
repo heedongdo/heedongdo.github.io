@@ -6,7 +6,7 @@
   <meta name="description" content="Why the best line-of-sight MIMO geometry depends on SNR, and how rotating a uniform linear array approaches the capacity bound.">
   <title>Reconfigurable ULAs · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=9">
-  <link rel="stylesheet" href="../assets/reconfigurable-ulas.css?v=15">
+  <link rel="stylesheet" href="../assets/reconfigurable-ulas.css?v=16">
   <script defer src="../assets/reconfigurable-ulas.js?v=18"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
@@ -190,7 +190,7 @@
               <label><input type="radio" name="ula-bound-size" value="4" checked><span>4</span></label>
             </div>
           </fieldset>
-          <button type="button" class="ula-button" id="ula-bound-redraw">Draw again</button>
+          <button type="button" class="ula-text-button" id="ula-bound-redraw"><svg class="ula-text-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Draw again</button>
           <p class="ula-bound-readout" id="ula-bound-readout" aria-live="polite">—</p>
         </div>
         <figcaption id="ula-bound-caption">Each faint curve is one split with \(\sum_n\lambda_n=N_{\mathrm t}N_{\mathrm r}\): a random number of streams \(r\), with the gains and the powers each drawn from a Dirichlet distribution over those \(r\) streams. The labels mark where the bound switches to more streams.</figcaption>
