@@ -19,15 +19,15 @@ const log2OnePlus = (value) => Math.log1p(value) / Math.LN2;
 const rankRate = (size, rank, snr) => rank * log2OnePlus(size ** 2 * snr / rank ** 2);
 const snrSamplesPerDb = 4;
 const snrGrid = (min, max) => Array.from({ length: (max - min) * snrSamplesPerDb + 1 }, (_, index) => min + index / snrSamplesPerDb);
-const snrMin = -15;
-const snrMax = 20;
+const snrMin = -10;
+const snrMax = 10;
 const snrSamples = snrGrid(snrMin, snrMax);
-const rotMin = -20;
+const rotMin = -10;
 const rotMax = 10;
 const rotSamples = snrGrid(rotMin, rotMax);
 const linearRotSamples = rotSamples.map(snrInLinearUnits);
 const boundMin = -10;
-const boundMax = 20;
+const boundMax = 10;
 const boundSamples = snrGrid(boundMin, boundMax);
 const linearBoundSamples = boundSamples.map(snrInLinearUnits);
 const angleSamplesPerDegree = 2;
@@ -191,9 +191,10 @@ function drawMarker(chart, horizontal, vertical, radius, color) {
   context.fill();
 }
 
-const snrTicks = (canvas) => (canvas.clientWidth < 400 ? [-15, -5, 5, 15] : [-15, -10, -5, 0, 5, 10, 15, 20]);
-const rotTicks = (canvas) => (canvas.clientWidth < 400 ? [-20, -10, 0, 10] : [-20, -15, -10, -5, 0, 5, 10]);
-const boundTicks = (canvas) => (canvas.clientWidth < 400 ? [-10, 0, 10, 20] : [-10, -5, 0, 5, 10, 15, 20]);
+// All three plots share the SNR range of -10 to 10 dB.
+const snrTicks = () => [-10, -5, 0, 5, 10];
+const rotTicks = snrTicks;
+const boundTicks = snrTicks;
 const formatDb = (db) => `${db < 0 ? '−' : ''}${Math.abs(db)}`;
 
 function drawSnrComparison() {
