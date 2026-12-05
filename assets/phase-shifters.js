@@ -635,7 +635,7 @@ function phaseStems(h) {
 
 function hardenWidget() {
   const g = prep($('#ps-harden'));
-  const PANELS = [['onoff', 12, [0, 4, 8, 12], 'on/off'], ['twobit', 1.5, [0, 0.5, 1, 1.5], '2-bit'], ['fig2', 3, [0, 1, 2, 3], '3-bit, uneven']];
+  const PANELS = [['onoff', 20, [0, 5, 10, 15, 20], 'on/off'], ['twobit', 1.5, [0, 0.5, 1, 1.5], '2-bit'], ['fig2', 3, [0, 1, 2, 3], '3-bit, uneven']];
   const DATA = { iid: {}, broadside: PS_CORR, offside: PS_CORRJ };
   const picker = setPicker('#ps-fading', [
     ['iid', String.raw`\(\rho=0\)<small>uncorrelated</small>`, arChannel([0, 0], 64, 3)],
