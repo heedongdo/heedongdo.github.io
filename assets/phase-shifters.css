@@ -280,16 +280,6 @@
   justify-content: start;
   align-items: end;
 }
-.ps-control select {
-  min-height: 2.4rem;
-  padding: .3rem .5rem;
-  color: var(--ink);
-  background: var(--background);
-  border: 1px solid #85908a;
-  border-radius: .3rem;
-  font: inherit;
-  font-size: .9rem;
-}
 .ps-control output {
   color: var(--accent);
   font-variant-numeric: tabular-nums;
@@ -327,4 +317,41 @@
 }
 .ps-fading .ps-toggle {
   min-width: 0;
+}
+
+.ps-set-pick {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem 1.2rem;
+}
+.ps-set-pick button {
+  display: grid;
+  justify-items: center;
+  gap: .15rem;
+  padding: .2rem .2rem .45rem;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  font: inherit;
+  font-size: .82rem;
+  cursor: pointer;
+  opacity: .5;
+  filter: grayscale(1);
+  transition: opacity .15s;
+}
+.ps-set-pick button:hover {
+  opacity: .8;
+  filter: none;
+}
+.ps-set-pick button[aria-checked="true"] {
+  color: var(--ink);
+  font-weight: 650;
+  opacity: 1;
+  filter: none;
+  border-bottom-color: var(--accent);
+}
+.ps-set-pick svg {
+  display: block;
 }

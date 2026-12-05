@@ -195,6 +195,62 @@ function gallery(id, withHull) {
   return { draw, canvases: [g], element: $(id) };
 }
 
+/* ---------- picking a phase-shifter set: small drawings that act as radio buttons ---------- */
+
+function hullOf(pts) {
+  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (p.length < 3) return p;
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = []; const up = [];
+  for (const q of p) { while (lo.length >= 2 && cross(lo.at(-2), lo.at(-1), q) <= 1e-9) lo.pop(); lo.push(q); }
+  for (const q of p.slice().reverse()) { while (up.length >= 2 && cross(up.at(-2), up.at(-1), q) <= 1e-9) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+
+function setGlyph(pts) {
+  const f = (v) => v.toFixed(3);
+  const h = hullOf(pts);
+  const poly = h.map(([x, y]) => `${f(x)},${f(-y)}`).join(' ');
+  const shape = h.length === 2
+    ? `<polyline points="${poly}" fill="none" stroke="${C.red}" stroke-opacity=".5" stroke-width=".16" stroke-linecap="round"/>`
+    : `<polygon points="${poly}" fill="${C.red}" fill-opacity=".16" stroke="${C.red}" stroke-opacity=".55" stroke-width=".05"/>`;
+  return `<svg width="60" height="60" viewBox="-1.3 -1.3 2.6 2.6" aria-hidden="true">`
+    + '<line x1="-1.25" y1="0" x2="1.25" y2="0" stroke="#bcc3bd" stroke-width=".04"/>'
+    + '<line x1="0" y1="-1.25" x2="0" y2="1.25" stroke="#bcc3bd" stroke-width=".04"/>'
+    + '<circle r="1" fill="none" stroke="#9aa39d" stroke-width=".04" stroke-dasharray=".08 .12"/>'
+    + shape + pts.map(([x, y]) => `<circle cx="${f(x)}" cy="${f(-y)}" r=".12" fill="${C.red}"/>`).join('') + '</svg>';
+}
+
+// Fills the radio group with one drawing per set; like a select, it has .value and fires 'change'.
+function setPicker(selector, sets) {
+  const el = $(selector);
+  el.value = el.dataset.value;
+  el.innerHTML = sets.map(([value, label, pts]) => `<button type="button" role="radio" data-value="${value}">${setGlyph(pts)}<span>${label}</span></button>`).join('');
+  const buttons = [...el.querySelectorAll('button')];
+  const mark = () => buttons.forEach((b) => {
+    const on = b.dataset.value === el.value;
+    b.setAttribute('aria-checked', String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+  const choose = (b, focus) => {
+    if (focus) b.focus();
+    if (b.dataset.value === el.value) return;
+    el.value = b.dataset.value;
+    mark();
+    el.dispatchEvent(new Event('change'));
+  };
+  mark();
+  el.addEventListener('click', (event) => { const b = event.target.closest('button'); if (b) choose(b); });
+  el.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const i = buttons.findIndex((b) => b.dataset.value === el.value);
+    choose(buttons[(i + step + buttons.length) % buttons.length], true);
+  });
+  return el;
+}
+
 /* ---------- 2. exhaustive search, rounding, and coordinate descent ---------- */
 
 function priorWidget() {
@@ -350,12 +406,12 @@ function bfmWidget() {
 function minkWidget() {
   const canvas = $('#ps-mink');
   const g = prep(canvas);
-  const select = $('#ps-mink-set');
   const slider = $('#ps-mink-n');
   const nOut = $('#ps-mink-n-value');
   const count = $('#ps-mink-count');
   const psk = (m) => Array.from({ length: m }, (_, i) => [Math.cos(TAU * i / m), Math.sin(TAU * i / m)]);
   const SETS = { onoff: [[0, 0], [1, 0]], b1: psk(2), b2: psk(4), b3: psk(8) };
+  const select = setPicker('#ps-mink-set', [['onoff', 'On/off', SETS.onoff], ['b1', '1-bit', SETS.b1], ['b2', '2-bit', SETS.b2], ['b3', '3-bit', SETS.b3]]);
   const CX = 280; const CY = 210;
   let seed = 7; let phi = 0.5; let touched = false; let dirty = true;
   let h; let V; let pts; let gi; let best; let Ws;
@@ -497,7 +553,7 @@ function geoWidget() {
 function roundWidget() {
   const canvas = $('#ps-round');
   const g = prep(canvas);
-  const select = $('#ps-round-set');
+  const select = setPicker('#ps-round-set', [['onoff', 'On/off', PS.harden.onoff.W], ['twobit', '2-bit', PS.harden.twobit.W], ['fig2', '3-bit, uneven', PS.harden.fig2.W]]);
   const slider = $('#ps-round-n');
   const nOut = $('#ps-round-n-value');
   const count = $('#ps-round-count');
