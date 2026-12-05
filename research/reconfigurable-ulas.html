@@ -66,9 +66,9 @@
     </section>
 
     <section class="ula-section" aria-labelledby="rate-title">
-      <h2 id="rate-title">When is one stream better than two?</h2>
+      <h2 id="rate-title">Are two streams always optimal?</h2>
       <div class="ula-copy">
-        <p>Keep the same two antennas at each end and compare two geometries. The parallel arrays give two equally strong modes. An endfire receiver, whose array lies along the line of sight, gives a rank-one channel. At low SNR, beamforming through that single, stronger mode delivers a higher rate. At high SNR, the two parallel streams pull ahead.</p>
+        <p>A common view is that a link should carry as many streams as it can. To test it, keep the same two antennas at each end and compare two geometries. The parallel arrays give two equally strong streams. An endfire receiver, whose array lies along the line of sight, gives a single stream that is twice as strong. At low SNR, that one strong stream delivers the higher rate. Only at high SNR do the two parallel streams pull ahead.</p>
       </div>
       <figure class="ula-figure">
         <canvas id="ula-snr-plot" role="img" aria-label="Achievable rate versus SNR for the endfire one-stream and parallel two-stream two-by-two links" aria-describedby="ula-snr-caption">The one-stream endfire link has the higher rate below 3 dB; the two-stream parallel link has the higher rate above it.</canvas>
