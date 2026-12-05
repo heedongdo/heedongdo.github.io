@@ -238,7 +238,7 @@ function offsetWidget() {
   const RMAX = 0.99;
   const BG = getComputedStyle(document.body).backgroundColor || '#f7f5ef';
   // The inset (power offset versus correlation) sits in the empty top-left corner.
-  const INS = { x0: 152, y0: 138, w: 200, h: 98 };
+  const INS = { x0: 140, y0: 118, w: 150, h: 76 };
   let r = 0.9;
 
   const draw = () => {
@@ -256,6 +256,17 @@ function offsetWidget() {
     curve(gp, ax, orth, A, B, 200, C.fg, 2.4);
     curve(gp, ax, zf, A, B, 200, C.acc, 2.4);
     text(gp, 'Orthogonal users', ax.X(6), ax.Y(orth(6)) - 20, { size: 14, al: 'right' });
+
+    // Inset: the closed form; its dot is the handle that sets the correlation.
+    gp.fillStyle = BG;
+    gp.fillRect(INS.x0 - 54, INS.y0 - INS.h - 14, INS.w + 70, INS.h + 62);
+    const bx = axes(gp, { ...INS, xr: [0, 1], yr: [0, 20], xt: [0, 0.5, 1], yt: [0, 10, 20], xl: 'Correlation', yl: 'Power offset [dB]' });
+    curve(gp, bx, delta, 0, 0.995, 300, C.acc, 2.2);
+    const handle = [bx.X(r), bx.Y(offset)];
+    line(gp, [handle[0], bx.Y(0)], handle, C.acc, 1, [3, 4]);
+    dot(gp, handle, 13, 'rgba(0, 95, 89, 0.12)');
+    dot(gp, handle, 7, '#fff', C.acc, 2.4);
+
     if (offset > 0.05) {
       text(gp, 'Zero-forcing, correlated users', ax.X(24), ax.Y(zf(24)) + 24, { size: 14, col: C.acc, al: 'left' });
       const d1 = 36; const y = ax.Y(zf(d1));
@@ -273,15 +284,6 @@ function offsetWidget() {
       text(gp, '0 dB: the users are orthogonal', ax.X(17), ax.Y(4), { size: 16, col: C.acc, w: '650', al: 'left' });
     }
 
-    // Inset: the closed form; its dot is the handle that sets the correlation.
-    gp.fillStyle = BG;
-    gp.fillRect(INS.x0 - 54, INS.y0 - INS.h - 14, INS.w + 72, INS.h + 62);
-    const bx = axes(gp, { ...INS, xr: [0, 1], yr: [0, 20], xt: [0, 0.5, 1], yt: [0, 10, 20], xl: 'Correlation', yl: 'Power offset [dB]' });
-    curve(gp, bx, delta, 0, 0.995, 300, C.acc, 2.2);
-    const handle = [bx.X(r), bx.Y(offset)];
-    line(gp, [handle[0], bx.Y(0)], handle, C.acc, 1, [3, 4]);
-    dot(gp, handle, 13, 'rgba(0, 95, 89, 0.12)');
-    dot(gp, handle, 7, '#fff', C.acc, 2.4);
   };
 
   // Drag (or click) inside the inset to move the handle along the curve.

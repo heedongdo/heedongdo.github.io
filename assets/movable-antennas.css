@@ -231,28 +231,6 @@
   overflow-x: auto;
   overflow-y: hidden;
 }
-.ma-dict {
-  width: 100%;
-  margin-bottom: .9rem;
-  border-collapse: collapse;
-  font-size: .95rem;
-}
-.ma-dict th {
-  padding: .3rem .5rem;
-  color: var(--muted);
-  font-size: .8rem;
-  font-weight: 650;
-  text-align: left;
-  border-bottom: 1px solid var(--line);
-}
-.ma-dict td {
-  padding: .35rem .5rem;
-  border-bottom: 1px solid var(--line);
-  vertical-align: top;
-}
-.ma-dict td:first-child {
-  width: 48%;
-}
 .ma-table-wrap {
   max-width: 45rem;
   margin-top: 1.2rem;
