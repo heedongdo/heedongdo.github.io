@@ -48,14 +48,12 @@ button { cursor: pointer; }
 .kicker { color: var(--muted); font-size: .85rem; font-weight: 650; line-height: 1.45; }
 .home-intro { max-width: 46rem; padding-block: clamp(3rem, 8vw, 7rem); }
 .home-intro h1 { font-size: clamp(3.15rem, 6vw, 5.5rem); }
-.affiliation { margin-top: .9rem; color: var(--accent); }
-.intro-copy { font-size: clamp(1.11rem, 2.1vw, 1.31rem); line-height: 1.52; margin-top: 1.65rem; max-width: 35rem; }
-.bio { color: var(--muted); max-width: 37rem; margin-top: 1rem; }
-.action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; margin-top: 1.55rem; }
+.intro-copy { font-size: clamp(1.05rem, 1.8vw, 1.15rem); line-height: 1.6; margin-top: 1.5rem; max-width: 38rem; }
+.action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; margin-top: 1rem; }
 .contact-email { color: var(--muted); font-size: .9rem; }
 .button { display: inline-block; padding: .65rem 1rem; border: 1px solid var(--accent); border-radius: .25rem; background: var(--accent); color: white; font-size: .9rem; font-weight: 650; text-decoration: none; }
 .button:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: white; }
-.home-intro + .home-work { margin-top: calc(-1 * clamp(1rem, 4vw, 3.5rem)); }
+.home-intro + .home-work { margin-top: calc(-1 * clamp(.5rem, 2.5vw, 2.5rem)); }
 .home-work { padding-block: 0 clamp(3rem, 7vw, 5.5rem); }
 .home-work-lede { color: var(--muted); margin-top: .6rem; max-width: 37rem; }
 .work-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0 2.2rem; margin: 1.6rem 0 0; padding: 0; list-style: none; }
