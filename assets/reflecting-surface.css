@@ -1,143 +1,235 @@
-.irs-page h1 {
-  max-width: 23ch;
-  margin-block: .7rem .8rem;
+.irs-intro {
+  max-width: 52rem;
+  margin-block: 1.5rem clamp(2.5rem, 5vw, 4rem);
 }
-
+.irs-intro h1 {
+  max-width: 18ch;
+  font-size: clamp(2.35rem, 5.2vw, 4.35rem);
+  margin-bottom: .85rem;
+}
 .irs-citation {
   color: var(--muted);
-  max-width: 46rem;
   font-size: .9rem;
 }
-
 .irs-lede {
+  max-width: 38rem;
+  margin-top: 1.25rem;
+  font-size: clamp(1.05rem, 1.8vw, 1.23rem);
+  line-height: 1.55;
+}
+.irs-section {
+  padding-block: clamp(1.7rem, 4vw, 3rem);
+  border-top: 1px solid var(--line);
+}
+.irs-section h2 {
+  max-width: 30ch;
+  margin-bottom: .9rem;
+}
+.irs-copy {
   max-width: 45rem;
-  margin-block: 1.15rem 2rem;
-  font-size: 1.12rem;
+}
+.irs-copy mjx-container[display="true"] {
+  margin-block: .9rem;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
-.irs-demo {
-  display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1.35fr);
-  align-items: start;
-  gap: 1rem;
+/* Every figure sits below its text at the width of the text column. */
+.irs-figure {
+  min-width: 0;
+  max-width: 45rem;
+  margin: 1.5rem 0 0;
 }
-
-.irs-controls,
-.irs-figures figure {
-  padding: clamp(1rem, 3vw, 1.5rem);
-  border: 1px solid var(--line);
-  border-radius: .6rem;
-  background: var(--panel);
+.irs-figure + .irs-copy,
+.irs-copy + .irs-table-wrap {
+  margin-top: 1.4rem;
 }
-
-.irs-controls h2 {
-  margin-bottom: 1rem;
-  font-size: 1.65rem;
+.irs-figure figcaption {
+  max-width: 44rem;
+  margin-top: .65rem;
+  color: var(--muted);
+  font-size: .86rem;
 }
-
-.irs-control {
-  margin-bottom: 1rem;
-}
-
-.irs-control label,
-.irs-readouts div {
-  display: flex;
-  justify-content: space-between;
-  gap: .5rem 1rem;
-}
-
-.irs-control label {
-  font-weight: 650;
-}
-
-.irs-control input {
+.irs-figure canvas {
   display: block;
   width: 100%;
-  margin: .2rem 0 0;
-  min-height: 1.75rem;
+  height: auto;
+}
+.irs-overlay {
+  position: relative;
+}
+.irs-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: calc(15px * var(--irs-scale, 1));
+  line-height: 1.2;
+  width: max-content;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.irs-label.irs-left {
+  transform: translate(0, -50%);
+}
+.irs-label.irs-right {
+  transform: translate(-100%, -50%);
+}
+.irs-label[hidden] {
+  display: none;
+}
+.irs-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.irs-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 17rem));
+  gap: .6rem clamp(1.25rem, 4vw, 2.5rem);
+  margin-top: 1rem;
+  padding: .9rem 0;
+  border-block: 1px solid var(--line);
+}
+.irs-control {
+  display: grid;
+  gap: .2rem;
+}
+.irs-control label {
+  font-size: .9rem;
+  font-weight: 650;
+}
+.irs-control output {
+  margin-left: .3em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.irs-control input {
+  width: 100%;
+  min-height: 1.9rem;
+  margin: 0;
   accent-color: var(--accent);
   cursor: pointer;
 }
 
-.irs-control output,
-.irs-readouts dd {
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.irs-controls-one {
+  grid-template-columns: auto;
+  align-items: center;
 }
-
-.irs-reset {
-  padding: .4rem .8rem;
-  border: 1px solid var(--line);
-  border-radius: .25rem;
-  color: var(--accent);
-  background: var(--background);
-}
-
-.irs-reset:hover {
-  border-color: var(--accent);
-}
-
-.irs-readouts {
-  margin-block: 1.25rem 0;
-  border-top: 1px solid var(--line);
-}
-
-.irs-readouts div {
-  padding-top: .55rem;
-  font-size: .9rem;
-}
-
-.irs-readouts dd {
+.irs-controls.is-done {
   margin: 0;
-  font-weight: 650;
+  padding: 0;
+  border: 0;
 }
-
-.irs-figures {
-  display: grid;
-  gap: 1rem;
-  min-width: 0;
+.irs-button {
+  justify-self: start;
+  padding: .2rem 0;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: .92rem;
+  font-weight: 600;
+  cursor: pointer;
 }
-
-.irs-figures figure {
-  margin: 0;
+.irs-button:hover {
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
-
-.irs-figures figcaption {
-  font: 1.45rem/1.2 var(--serif);
+.irs-button-icon {
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: .4em;
+  vertical-align: -.17em;
 }
-
-.irs-figures canvas {
-  display: block;
-  width: 100%;
-  margin-block: .55rem .3rem;
-  border-radius: .25rem;
-  background: var(--background);
-}
-
-.irs-figures p {
-  font-size: .84rem;
-  color: var(--muted);
-}
-
-.irs-explanation {
-  max-width: 47rem;
-  margin-top: 2rem;
-}
-
-.irs-explanation h2 {
-  margin-bottom: .7rem;
-}
-
-.irs-status {
+.irs-visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
-  clip-path: inset(50%);
+  clip: rect(0 0 0 0);
   white-space: nowrap;
 }
 
-@media (max-width: 740px) {
-  .irs-demo { grid-template-columns: minmax(0, 1fr); }
+.irs-table-wrap {
+  max-width: 45rem;
+  overflow-x: auto;
+}
+.irs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.irs-table th,
+.irs-table td {
+  padding: .45rem .5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+.irs-table th[scope="row"] {
+  font-weight: 600;
+  text-align: left;
+}
+.irs-table thead th {
+  color: var(--muted);
+  font-size: .86rem;
+  font-weight: 600;
+}
+.irs-row-strong td,
+.irs-row-strong th {
+  color: var(--accent);
+}
+
+@media (max-width: 620px) {
+  .irs-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Gallery pickers: small drawings acting as radio buttons. */
+.irs-pick {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem 1.2rem;
+}
+.irs-pick-top {
+  margin-bottom: .6rem;
+}
+.irs-pick button {
+  display: grid;
+  justify-items: center;
+  gap: .15rem;
+  padding: .2rem .2rem .45rem;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  font: inherit;
+  font-size: .82rem;
+  cursor: pointer;
+  opacity: .5;
+  filter: grayscale(1);
+  transition: opacity .15s;
+}
+.irs-pick button:hover {
+  opacity: .8;
+  filter: none;
+}
+.irs-pick button[aria-checked="true"] {
+  color: var(--ink);
+  font-weight: 650;
+  opacity: 1;
+  filter: none;
+  border-bottom-color: var(--accent);
+}
+.irs-pick svg {
+  display: block;
+}
+.irs-pick button span {
+  display: grid;
+  justify-items: center;
+  gap: .05rem;
+}
+.irs-pick small {
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 400;
 }

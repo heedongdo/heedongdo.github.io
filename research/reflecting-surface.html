@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore how a phase-programmed reflecting surface can resolve more spatial streams in a line-of-sight MIMO link.">
+  <meta name="description" content="Why a reflecting surface set as a lens, rather than a mirror, lets a line-of-sight MIMO link carry a number of streams that grows with the surface.">
   <title>Line-of-sight MIMO via intelligent reflecting surface · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/reflecting-surface.css">
-  <script src="../assets/reflecting-surface.js" defer></script>
+  <link rel="stylesheet" href="../assets/reflecting-surface.css?v=4">
+  <script defer src="../assets/reflecting-surface.js?v=4"></script>
+  <script>window.MathJax = { output: { linebreaks: { inline: false } } };</script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
@@ -24,55 +25,112 @@
 
   <main class="wrap paper-page irs-page" id="main">
     <a class="back-link" href="../cv.html#paper-reflecting-surface">← Back to publications</a>
-    <h1>Line-of-sight MIMO via intelligent reflecting surface</h1>
-    <p class="irs-citation">Heedong Do, Namyoon Lee, and Angel Lozano<br>
-      “Line-of-sight MIMO via intelligent reflecting surface,” <cite>IEEE Trans. Wireless Commun.</cite>, 2023</p>
-    <p class="irs-lede">A programmable reflecting surface can act like a lens. A larger surface forms a sharper image of the transmitting array, allowing a receiver of the same size to separate more spatial streams.</p>
+    <header class="irs-intro">
+      <h1>Line-of-sight MIMO via intelligent reflecting surface</h1>
+      <p class="irs-citation">Heedong Do, Namyoon Lee, and Angel Lozano<br>
+        “Line-of-sight MIMO via intelligent reflecting surface,” <cite>IEEE Trans. Wireless Commun.</cite>, 2023</p>
+      <p class="irs-lede">At terahertz frequencies, links are short and rely on line of sight. When the direct path is blocked, a reflecting surface can carry the signal around the obstacle. Set as a mirror, it passes on only the streams the two end arrays could support on their own. Set as a lens, it supports a number of streams that grows with its own area.</p>
+    </header>
 
-    <section class="irs-demo" aria-labelledby="irs-demo-heading">
-      <div class="irs-controls">
-        <h2 id="irs-demo-heading">Change the surface</h2>
-        <form id="irs-form">
-          <div class="irs-control">
-            <label for="irs-side">Side length <output for="irs-side" id="irs-side-value" aria-live="off">40 cm</output></label>
-            <input id="irs-side" type="range" min="6" max="100" value="40" step="1" aria-valuetext="40 centimeters">
-          </div>
-          <div class="irs-control">
-            <label for="irs-frequency">Carrier frequency <output for="irs-frequency" id="irs-frequency-value" aria-live="off">300 GHz</output></label>
-            <input id="irs-frequency" type="range" min="100" max="400" value="300" step="10" aria-valuetext="300 gigahertz">
-          </div>
-          <button type="reset" class="irs-reset">Reset</button>
-        </form>
-        <dl class="irs-readouts" id="irs-readouts">
-          <div><dt>Spot half-width to first zero</dt><dd id="irs-spot">1.50 cm</dd></div>
-          <div><dt>Approximate spatial degrees of freedom</dt><dd id="irs-dof">401</dd></div>
-        </dl>
-        <p class="irs-status" id="irs-status" role="status"></p>
-        <noscript><p>Enable JavaScript to adjust the surface and see the resulting spot width.</p></noscript>
+    <section class="irs-section" aria-labelledby="los-title">
+      <h2 id="los-title">Streams in line of sight</h2>
+      <div class="irs-copy">
+        <p>In rich multipath, the environment scatters the signal, and the number of streams is set by the smaller antenna count. In line of sight there is nothing to scatter it. Yet at short range the wavefront curves across the arrays, and the arrays themselves can tell transmit antennas apart.</p>
+        <p>How finely? Like a camera lens, a receive aperture of size \(L_{\mathrm r}\) at distance \(D\) resolves details down to about \(\lambda D/L_{\mathrm r}\), with \(\lambda\) the wavelength. Each resolvable spot on the transmit aperture can carry its own stream, so the number of streams is the number of spots that fit:</p>
+        \[
+          \text{streams}\approx\frac{A_{\mathrm t}A_{\mathrm r}}{(\lambda D)^2},
+        \]
+        <p>with \(A_{\mathrm t}\) and \(A_{\mathrm r}\) the areas of the two apertures. Packing in more antennas than spots adds power, but no new streams.</p>
       </div>
-      <div class="irs-figures">
-        <figure>
-          <figcaption>Unfolded geometry</figcaption>
-          <canvas id="irs-geometry" width="600" height="230" role="img" aria-label="Unfolded schematic. Rays from the top of the transmitter aperture converge near the bottom of the receiver aperture after passing through the reflecting surface."></canvas>
-          <p>20 cm square transmitter · 30 cm square receiver</p>
-        </figure>
-        <figure>
-          <figcaption>Image of a point on the receiver plane</figcaption>
-          <canvas id="irs-profile" width="600" height="255" role="img" aria-describedby="irs-readouts" aria-label="Normalized intensity across a focused spot. The plot marks the first zeros on either side of the peak."></canvas>
-          <p>The dashed lines mark the first zeros when they fall within the receiver aperture.</p>
-        </figure>
+      <figure class="irs-figure">
+        <div class="irs-overlay">
+          <canvas id="irs-dof" data-w="720" data-h="300" data-nw="460" data-nh="320" role="img" aria-label="A pattern sent from the transmit aperture, and the blurred version the receiver resolves, with one cell per resolvable spot"></canvas>
+        </div>
+        <div class="irs-controls">
+          <div class="irs-control">
+            <label for="irs-dof-d">Distance \(D\) <output id="irs-dof-d-value">2.5 m</output></label>
+            <input type="range" id="irs-dof-d" min="0" max="1000" step="1" value="248">
+          </div>
+        </div>
+        <figcaption>Two 20&nbsp;cm square apertures facing each other at 300&nbsp;GHz. Left: a pattern on the transmit aperture. Right: what the receiver resolves of it, the pattern blurred by spots of width \(\lambda D/L_{\mathrm r}\), one per grid cell. At 1&nbsp;m, some 1,600 spots fit; at 40&nbsp;m, one.</figcaption>
+      </figure>
+    </section>
+
+    <section class="irs-section" aria-labelledby="surface-title">
+      <h2 id="surface-title">A surface in the way</h2>
+      <div class="irs-copy">
+        <p>Now block the direct path and put a reflecting surface where both ends can see it. The surface has no radios: each of its elements only re-radiates the incoming wave with a phase shift of its own. Yet it is the receiver of the first hop and the transmitter of the second, and both hops are line-of-sight links whose spots shrink as the surface grows. So the surface could, in principle, support a number of streams that grows with its area \(A_{\mathrm i}\):</p>
+        \[
+          \text{streams}\approx\frac{A_{\mathrm i}}{\lambda^2}\,\min\Bigl(\frac{A_{\mathrm t}}{D_1^2},\,\frac{A_{\mathrm r}}{D_2^2}\Bigr),
+        \]
+        <p>where \(D_1\) and \(D_2\) are the lengths of the two hops. Whether it does depends on how the elements are set.</p>
+        <p>The simplest setting, the same phase everywhere, turns the surface into a mirror. The receiver then sees a mirror image of the transmitter, \(D_1+D_2\) away, and the surface only frames the view. However large the surface, the streams are at best those of a direct link of length \(D_1+D_2\).</p>
       </div>
     </section>
 
-    <section class="irs-explanation" aria-labelledby="irs-explanation-heading">
-      <h2 id="irs-explanation-heading">Why the aperture matters</h2>
-      <p>The surface phases compensate for the curvature of the two hops. In the unfolded paraxial model, this gives the thin-lens law with hop lengths \(D_1\) and \(D_2\). The receiver is placed at the image plane, where the image is inverted and scaled by \(D_2/D_1\).</p>
-      <p>For a square surface of side \(L\) and wavelength \(\lambda\), the first zero of the focused spot is at \(\lambda D_2/L\) from the peak. With square apertures sized so the image fits, the approximate spatial degrees of freedom are</p>
-      \[
-        \mathrm{DOF} \approx \frac{L^2}{\lambda^2}
-        \min\left(\frac{A_{\mathrm{t}}}{D_1^2},\, \frac{A_{\mathrm{r}}}{D_2^2}\right)
-      \]
-      <p>This illustration uses continuous apertures and ideal phase control. A physical array also needs enough antennas and sufficient received signal-to-noise ratio to use the available modes.</p>
+    <section class="irs-section" aria-labelledby="phase-title">
+      <h2 id="phase-title">Setting each element</h2>
+      <div class="irs-copy">
+        <p>A better setting compensates each path. Take the path from the center of the transmit array to an element, and on to the center of the receive array, and set that element's phase to the length of the path in wavelengths:</p>
+        \[
+          \phi=\frac{2\pi}{\lambda}\times\text{path length}.
+        \]
+        <p>Then every path arrives in phase. Points with equal path lengths form an ellipsoid with the two array centers as foci, so elements with equal phases lie on ellipses, where the surface cuts these ellipsoids. The pattern follows the receiver as it moves.</p>
+      </div>
+      <figure class="irs-figure">
+        <div class="irs-overlay">
+          <canvas id="irs-phase" data-w="720" data-h="300" data-nw="460" data-nh="560" role="img" aria-label="Top view of a transmitter, a receiver, and a reflecting surface, and the phase pattern on the surface, a family of ellipses"></canvas>
+        </div>
+        <div class="irs-controls">
+          <div class="irs-control">
+            <label for="irs-phase-rx">Receiver position</label>
+            <input type="range" id="irs-phase-rx" min="0" max="100" step="1" value="60">
+          </div>
+        </div>
+        <figcaption>The top view shows the transmitter, the receiver, and the surface, with three of the paths. The face-on view shades each element of the surface by its phase, one band per wavelength of path length. The wavelength is exaggerated so that the bands are visible.</figcaption>
+      </figure>
+    </section>
+
+    <section class="irs-section" aria-labelledby="lens-title">
+      <h2 id="lens-title">The surface as a lens</h2>
+      <div class="irs-copy">
+        <p>Unfold the reflection, and these phases make the surface a thin lens with the transmitter as the object and the receiver in the image plane:</p>
+        \[
+          \frac{1}{D_1}+\frac{1}{D_2}=\frac{1}{f},
+        \]
+        <p>with \(f\) the focal length. The receiver sees an image of the transmit aperture, inverted and magnified by \(D_2/D_1\). Its sharpness is now set by the surface: the spot on the transmit aperture is \(\lambda D_1/L_{\mathrm i}\), for a surface of side \(L_{\mathrm i}\). Grow the surface and the spots shrink, so the streams grow with its area, as in the formula above, up to what the two end apertures can hold.</p>
+      </div>
+      <figure class="irs-figure">
+        <div class="irs-overlay">
+          <canvas id="irs-lens" data-w="720" data-h="300" data-nw="460" data-nh="560" role="img" aria-label="Unfolded ray diagram of the transmitter, the surface, and the receiver, and the pattern the receiver resolves, for a surface set as a mirror or as a lens"></canvas>
+        </div>
+        <div class="irs-controls">
+          <div class="irs-pick" id="irs-lens-mode" role="radiogroup" aria-label="Surface setting" data-value="lens"></div>
+          <div class="irs-control">
+            <label for="irs-lens-side">Surface side \(L_{\mathrm i}\) <output id="irs-lens-side-value">40 cm</output></label>
+            <input type="range" id="irs-lens-side" min="25" max="80" step="1" value="40">
+          </div>
+        </div>
+        <figcaption>A 20&nbsp;cm transmit aperture, 4&nbsp;m from the surface, and a 30&nbsp;cm receive aperture, 6&nbsp;m from it, at 300&nbsp;GHz, sized so that the magnified image just fits. The ray diagram unfolds the reflection, with the transmit aperture as an upright arrow. The square shows what the receiver resolves of the pattern of the first figure, one grid cell per spot.</figcaption>
+      </figure>
+    </section>
+
+    <section class="irs-section" aria-labelledby="bound-title">
+      <h2 id="bound-title">How close to the best?</h2>
+      <div class="irs-copy">
+        <p>The lens phases are simple and explicit, but are they the best? No method is known to find the best phases in general. Instead, relax the surface: let it mix the signals of its elements, rather than only shift their phases. The best such surface hands each stream of the first hop to a stream of the second, strongest to strongest, and its rate is an upper bound for any phase setting.</p>
+        <p>The lens phases meet this bound, for large arrays, whenever one end's aperture covers the other's, as seen from the surface. For that comparison, the transmit aperture is foreshortened by the angle at which the surface sees it, and the receive aperture is flipped, as the lens inverts the image.</p>
+      </div>
+      <figure class="irs-figure">
+        <div class="irs-pick irs-pick-top" id="irs-rate-angle" role="radiogroup" aria-label="Access point angle" data-value="45"></div>
+        <div class="irs-overlay">
+          <canvas id="irs-rate" data-w="720" data-h="320" data-nw="460" data-nh="360" role="img" aria-label="Spectral efficiency versus transmit power with the lens phases, against the upper bound"></canvas>
+        </div>
+        <figcaption>Spectral efficiency with the lens phases against the upper bound, at 300&nbsp;GHz with 10&nbsp;m hops, a 40&nbsp;cm surface, an 8&nbsp;cm access point with 16 antennas, and a 4&nbsp;cm device with 16 antennas. The access point faces the link at angle \(\theta\). Above, each option draws the access point's aperture (gray) and the flipped device aperture (color), as the surface sees them. Exact spherical wavefronts.</figcaption>
+      </figure>
+      <div class="irs-copy">
+        <p>At \(\theta=45^\circ\), the access point's aperture covers the device's, and the lens phases come within 0.8&nbsp;bit/s/Hz of the bound. At \(15^\circ\), the access point is seen at a grazing angle, and neither aperture covers the other. The lens phases still do well, and part of the gap is the bound being loose: in the paper, an iterative optimizer, far heavier to run, does essentially the same as the lens phases. The phases also hold up with the coarse, lossy elements of a real surface design.</p>
+      </div>
     </section>
   </main>
 </body>
