@@ -69,9 +69,18 @@ button { cursor: pointer; }
 .cv-section { border-top: 1px solid var(--line); padding-block: 1.6rem 2rem; }
 .cv-section h2 { margin-bottom: 1.05rem; }
 .cv-section h3 { margin-block: 1.45rem .25rem; }
-.cv-section h2 + h3 { margin-top: 0; }
+.cv-section-heading, .cv-panel-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .45rem 1rem; margin-bottom: 1.05rem; }
+.cv-section-heading h2, .cv-section-heading + h3, .cv-panel-heading h3 { margin-top: 0; }
+.cv-section-heading h2, .cv-panel-heading h3 { margin-bottom: 0; }
+.cv-panel-trigger, .cv-panel-close button { padding: .3rem .6rem; border: 1px solid var(--line); border-radius: .25rem; color: var(--accent); background: transparent; font-size: .86rem; font-weight: 650; }
+.cv-panel-trigger { margin-inline-start: auto; }
+.cv-panel-trigger span { margin-inline-start: .2rem; }
+.cv-panel-trigger:hover, .cv-panel-close button:hover { border-color: var(--accent); background: #e7f0eb; }
+.cv-panel { position: static; width: auto; max-width: none; max-height: none; margin: 1.5rem 0 0; padding: 0; border: 0; color: inherit; background: transparent; }
+.cv-panel:not(:modal) .cv-panel-close { display: none; }
 .cv-papers, .record-list { margin: 0; padding: 0; list-style: none; }
 .cv-papers { --explore-width: 3.35rem; --explore-gap: .35rem; }
+.cv-panel .cv-papers { padding-inline-start: 0; }
 .cv-papers li, .record-list li { padding: .65rem 0; }
 .cv-papers li { position: relative; }
 .cv-papers li + li, .record-list li + li { border-top: 1px solid var(--line); }
@@ -95,6 +104,23 @@ button { cursor: pointer; }
 .paper-page { padding-block: 2.4rem 4rem; }
 .paper-page mjx-container[display="true"] { margin-block: 1rem; overflow-x: auto; overflow-y: hidden; }
 
+@media screen {
+  :root:has(.cv-panel:modal) { overflow: hidden; }
+  .cv-panel:modal {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(100%, 38rem);
+    height: 100%;
+    margin: 0;
+    padding: clamp(1.15rem, 3vw, 2rem);
+    border-inline-start: 1px solid var(--line);
+    background: var(--background);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .cv-panel::backdrop { background: rgb(32 40 37 / 32%); }
+}
+
 @media (max-width: 760px) {
   .cv-layout { grid-template-columns: 1fr; }
   .cv-nav { position: static; display: flex; flex-wrap: wrap; gap: .45rem 1rem; }
@@ -113,6 +139,8 @@ button { cursor: pointer; }
   .wrap { width: auto; }
   .cv-page { padding: 0; }
   .cv-layout { display: block; }
+  .cv-panel { display: block; }
+  .cv-panel-trigger, .cv-panel-close { display: none; }
   .cv-papers { padding-inline-start: 0; }
   .cv-papers .explore-link { display: none; }
   .cv-section h2, .cv-section h3 { break-after: avoid; }
