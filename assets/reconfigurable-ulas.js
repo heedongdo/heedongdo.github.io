@@ -450,6 +450,8 @@ document.querySelector('#ula-bound-redraw').addEventListener('click', resetBound
 const sumPlot = document.querySelector('#ula-sum-plot');
 const sumReadout = document.querySelector('#ula-sum-readout');
 const sumState = { history: [], geometry: null, count: 0 };
+// The line lambda_1 + lambda_2 = 4 appears once this many geometries are on the plot.
+const SUM_REVEAL = 10;
 const antennaColors = ['#005f59', '#994519'];
 
 function randomGeometry() {
@@ -474,7 +476,11 @@ function newGeometry() {
   if (sumState.history.length > 400) sumState.history.shift();
   sumState.count += 1;
   const g = sumState.geometry.gains;
-  sumReadout.textContent = `Geometry ${sumState.count}: λ₁ = ${g[0].toFixed(2)} and λ₂ = ${g[1].toFixed(2)}, which add up to ${(g[0] + g[1]).toFixed(2)}.`;
+  const n = sumState.count;
+  const pair = `Geometry ${n}: λ₁ = ${g[0].toFixed(2)} and λ₂ = ${g[1].toFixed(2)}`;
+  sumReadout.textContent = n < SUM_REVEAL
+    ? `${pair}. Generate ${SUM_REVEAL - n} more to see the pattern.`
+    : `${pair}, which add up to ${(g[0] + g[1]).toFixed(2)}.`;
   drawSum();
 }
 
@@ -556,11 +562,13 @@ function drawSum() {
   }
   label('λ₁', X(4.4) + 12, y0, ink, 15);
   label('λ₂', x0, Y(4.4) - 14, ink, 15);
-  seg([X(4), Y(0)], [X(2), Y(2)], 'rgba(0, 95, 89, 0.7)', 2.4);
-  seg([X(2), Y(2)], [X(0), Y(4)], 'rgba(0, 95, 89, 0.45)', 1.6, [5, 5]);
-  label('λ₁ + λ₂ = 4', X(2.25) + 6, Y(2.25) - 12, teal, 13, 'left');
-  label('4 + 0', X(4) + 6, Y(0) - 14, ink, 12, 'left', '500');
-  label('2 + 2', X(2) - 8, Y(2) + 2, ink, 12, 'right', '500');
+  if (sumState.count >= SUM_REVEAL) {
+    seg([X(4), Y(0)], [X(2), Y(2)], 'rgba(0, 95, 89, 0.7)', 2.4);
+    seg([X(2), Y(2)], [X(0), Y(4)], 'rgba(0, 95, 89, 0.45)', 1.6, [5, 5]);
+    label('λ₁ + λ₂ = 4', X(2.25) + 6, Y(2.25) - 12, teal, 13, 'left');
+    label('4 + 0', X(4) + 6, Y(0) - 14, ink, 12, 'left', '500');
+    label('2 + 2', X(2) - 8, Y(2) + 2, ink, 12, 'right', '500');
+  }
   sumState.history.slice(0, -1).forEach((g) => disc([X(g[0]), Y(g[1])], 3, 'rgba(0, 95, 89, 0.45)'));
   disc([X(gains[0]), Y(gains[1])], 6.5, ochre, '#fff', 1.6);
 }
@@ -586,7 +594,7 @@ if ('ResizeObserver' in window) {
 drawSnrComparison();
 update();
 // Start with a few geometries, so the plane is visible at once.
-for (let k = 0; k < 12; k += 1) newGeometry();
+newGeometry();
 // Start drawing random splits when the figure first comes into view.
 if ('IntersectionObserver' in window && !reduceMotion) {
   boundState.bound = linearBoundSamples.map((snr) => upperBound(boundState.size, snr));

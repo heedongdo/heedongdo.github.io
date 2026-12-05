@@ -7,7 +7,7 @@
   <title>Reconfigurable ULAs · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=9">
   <link rel="stylesheet" href="../assets/reconfigurable-ulas.css?v=13">
-  <script defer src="../assets/reconfigurable-ulas.js?v=16"></script>
+  <script defer src="../assets/reconfigurable-ulas.js?v=17"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
@@ -91,7 +91,7 @@
         \]
         <p>The middle equality holds for any matrix. The last one is line of sight at work: every transmit–receive pair is linked by a path of the same strength, \(|h_{ij}| = 1\), and moving the antennas changes only the phases of the entries.</p>
         <p>In the example above, \(\mathbf H^{\mathsf H}\mathbf H = 2\mathbf I\) at the Rayleigh spacing, so the total of 4 is split evenly, \(2+2\). Place the receive array along the line of sight instead (endfire), and the two columns become equal up to a phase: all 4 goes into a single stream, \(4+0\).</p>
-        <p>The same holds for any arrangement. Below, two transmit and two receive antennas are placed at random. Each channel entry is a clock: moving an antenna turns its hand but never changes its length. So the two gains always add up to \(2\times2=4\), and the pair \((\lambda_1,\lambda_2)\) always lands on the line \(\lambda_1+\lambda_2=4\), anywhere from \(4+0\) to \(2+2\).</p>
+        <p>The same holds for any arrangement. Below, two transmit and two receive antennas are placed at random. Each channel entry is a clock: moving an antenna turns its hand but never changes its length. So the two gains always add up to \(2\times2=4\). Generate a few geometries and watch where the pair \((\lambda_1,\lambda_2)\) lands; after ten, the figure draws the line \(\lambda_1+\lambda_2=4\) that every pair sits on, anywhere from \(4+0\) to \(2+2\).</p>
       </div>
       <figure class="ula-figure">
         <canvas id="ula-sum-plot" role="img" aria-label="Left: two transmit and two receive antennas at random positions. Middle: the four channel entries as clock hands of equal length. Right: the two stream gains of each geometry, all on the line where they add up to 4" aria-describedby="ula-sum-caption">Every random geometry gives a pair of gains on the line where they add up to 4.</canvas>
@@ -99,7 +99,7 @@
           <button type="button" class="ula-button" id="ula-sum-new">Generate new random geometry</button>
           <p class="ula-bound-readout" id="ula-sum-readout" aria-live="polite">—</p>
         </div>
-        <figcaption id="ula-sum-caption">Left: transmit antennas \(T_1,T_2\) on one plane and receive antennas \(R_1,R_2\) on another, twelve wavelengths apart, within an aperture of 4 to 10 wavelengths that varies from draw to draw. Middle: entry \(h_{ij}\), from \(T_j\) to \(R_i\), as a clock whose hand shows its phase. Right (below, on narrow screens): the gains \(\lambda_1\ge\lambda_2\) of \(\mathbf H^{\mathsf H}\mathbf H\), with earlier geometries faint. The dashed half of the line holds the same pairs with the order swapped.</figcaption>
+        <figcaption id="ula-sum-caption">Left: transmit antennas \(T_1,T_2\) on one plane and receive antennas \(R_1,R_2\) on another, twelve wavelengths apart, within an aperture of 4 to 10 wavelengths that varies from draw to draw. Middle: entry \(h_{ij}\), from \(T_j\) to \(R_i\), as a clock whose hand shows its phase. Right (below, on narrow screens): the gains \(\lambda_1\ge\lambda_2\) of \(\mathbf H^{\mathsf H}\mathbf H\), with earlier geometries faint. From the tenth geometry on, the line \(\lambda_1+\lambda_2=4\) is drawn; its dashed half holds the same pairs with the order swapped.</figcaption>
       </figure>
     </section>
 
