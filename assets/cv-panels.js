@@ -1,11 +1,22 @@
 'use strict';
 
 const viewport = document.querySelector('.cv-viewport');
-const returnButton = document.querySelector('.cv-return');
+const toggle = document.querySelector('.cv-pan-toggle');
+const arrow = toggle.querySelector('span');
 
-function showMain() {
-  viewport.scrollTo({ left: 0 });
-  viewport.focus({ preventScroll: true });
+function showingSupplement() {
+  return viewport.scrollLeft > (viewport.scrollWidth - viewport.clientWidth) / 2;
+}
+
+function updateView() {
+  const supplement = showingSupplement();
+  const label = supplement ? 'Return to main CV' : 'View right column';
+  document.body.classList.toggle('cv-show-supplement', supplement);
+  if (toggle.getAttribute('aria-label') === label) return;
+
+  arrow.textContent = supplement ? '←' : '→';
+  toggle.setAttribute('aria-label', label);
+  toggle.title = label;
 }
 
 function showFragment() {
@@ -17,25 +28,25 @@ function showFragment() {
     top: viewport.scrollTop + target.getBoundingClientRect().top - viewport.getBoundingClientRect().top - 24,
     behavior: 'instant',
   });
+  updateView();
 }
 
-for (const trigger of document.querySelectorAll('.cv-pan-trigger')) {
-  const heading = document.getElementById(trigger.getAttribute('aria-controls')).querySelector('h2');
-  trigger.addEventListener('click', () => {
-    viewport.scrollTo({ left: viewport.scrollWidth });
-    heading.focus({ preventScroll: true });
-  });
-  trigger.hidden = false;
+function moveView(left) {
+  viewport.scrollTo({ left, top: viewport.scrollTop });
 }
 
-returnButton.addEventListener('click', showMain);
-viewport.addEventListener('scroll', () => {
-  returnButton.hidden = viewport.scrollLeft <= 1;
+toggle.addEventListener('click', () => {
+  toggle.focus({ preventScroll: true });
+  moveView(showingSupplement() ? 0 : viewport.scrollWidth);
 });
+viewport.addEventListener('scroll', updateView, { passive: true });
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && viewport.scrollLeft > 1) showMain();
+  if (event.key === 'Escape' && viewport.scrollLeft > 1) moveView(0);
 });
 
 document.body.classList.add('cv-panning');
+toggle.hidden = false;
+window.addEventListener('resize', updateView);
 window.addEventListener('hashchange', showFragment);
 showFragment();
+updateView();

@@ -5,18 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Heedong Do’s curriculum vitae, publications, and interactive research explainers.">
   <title>CV · Heedong Do</title>
-  <link rel="stylesheet" href="assets/site.css?v=6">
-  <script defer src="assets/cv-panels.js?v=3"></script>
+  <link rel="stylesheet" href="assets/site.css?v=7">
+  <script defer src="assets/cv-panels.js?v=4"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
       <nav class="site-nav" aria-label="Main">
-        <button type="button" class="cv-return" aria-controls="main" hidden><span aria-hidden="true">←</span> Main CV</button>
         <a href="index.html">Home</a>
         <a href="cv.html" aria-current="page">CV</a>
       </nav>
+      <button type="button" class="cv-pan-toggle" aria-controls="main" aria-label="View right column" title="View right column" hidden>
+        <span aria-hidden="true">→</span>
+      </button>
     </div>
   </header>
 
@@ -40,12 +42,7 @@
             <div class="cv-content">
               <div class="cv-pair">
                 <section class="cv-section" id="appointments" aria-labelledby="appointments-heading">
-                  <div class="cv-section-heading">
-                    <h2 id="appointments-heading">Employment</h2>
-                    <button type="button" class="cv-pan-trigger" aria-controls="visiting-appointment" hidden>
-                      Visiting appointment <span aria-hidden="true">→</span>
-                    </button>
-                  </div>
+                  <h2 id="appointments-heading">Employment</h2>
                   <ul class="record-list">
                     <li><div><strong>Universitat Pompeu Fabra</strong><span class="record-detail">Postdoctoral researcher, WiSeCom · Barcelona, Spain</span></div><span class="record-date">Aug 2025–present</span></li>
                     <li><div><strong>Korea University</strong><span class="record-detail">Research professor · Seoul, South Korea</span></div><span class="record-date">Apr 2024–Mar 2025</span></li>
@@ -53,7 +50,7 @@
                   </ul>
                 </section>
                 <section class="cv-section cv-supplement" id="visiting-appointment" aria-labelledby="visiting-appointment-heading">
-                  <h2 id="visiting-appointment-heading" tabindex="-1">Visiting appointment</h2>
+                  <h2 id="visiting-appointment-heading">Visiting appointment</h2>
                   <ul class="record-list">
                     <li><div><strong>Universitat Pompeu Fabra</strong><span class="record-detail">Visiting researcher, hosted by Angel Lozano · Barcelona, Spain</span></div><span class="record-date">Nov 2021</span></li>
                   </ul>
@@ -81,13 +78,7 @@
 
               <div class="cv-pair">
                 <section class="cv-section" id="publications" aria-labelledby="publications-heading">
-                  <div class="cv-section-heading">
-                    <h2 id="publications-heading">Publications</h2>
-                    <button type="button" class="cv-pan-trigger" aria-controls="conference-papers" hidden>
-                      Conference papers <span aria-hidden="true">→</span>
-                    </button>
-                  </div>
-
+                  <h2 id="publications-heading">Publications</h2>
                   <h3>Journal articles</h3>
                   <ul class="cv-papers">
                     <li id="paper-phase-shifters">
@@ -133,7 +124,7 @@
 
                 </section>
                 <section class="cv-section cv-supplement" id="conference-papers" aria-labelledby="conference-papers-heading">
-                  <h2 id="conference-papers-heading" tabindex="-1">Conference papers</h2>
+                  <h2 id="conference-papers-heading">Conference papers</h2>
                   <ul class="cv-papers">
                     <li><span class="paper-title">Large-Array Beamforming with Nonideal Phase Shifters</span><span class="paper-meta"><strong>H. Do</strong> and A. Lozano · SPAWC, 2026 · Invited</span></li>
                     <li><span class="paper-title">Near-Field Channel Interpolation for Pilot Overhead Reduction in XL-MIMO</span><span class="paper-meta"><strong>H. Do</strong>, N. Lee, and A. Lozano · EUSIPCO, 2025 · Invited</span></li>
