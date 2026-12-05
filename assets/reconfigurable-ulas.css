@@ -71,7 +71,7 @@
   font-family: var(--sans);
 }
 
-#ula-snr-plot, #ula-plot, #ula-bound-plot {
+#ula-snr-plot, #ula-plot, #ula-bound-plot, #ula-split-plot {
   display: block;
   width: 100%;
   min-height: 16rem;
@@ -373,4 +373,9 @@ fieldset.ula-size {
   margin: 0;
   color: var(--muted);
   font-size: .86rem;
+}
+
+.ula-split-control {
+  max-width: 28rem;
+  margin-top: 1rem;
 }

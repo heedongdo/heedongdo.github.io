@@ -6,8 +6,8 @@
   <meta name="description" content="Why the best line-of-sight MIMO geometry depends on SNR, and how rotating a uniform linear array approaches the capacity bound.">
   <title>Reconfigurable ULAs · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=9">
-  <link rel="stylesheet" href="../assets/reconfigurable-ulas.css?v=10">
-  <script defer src="../assets/reconfigurable-ulas.js?v=11"></script>
+  <link rel="stylesheet" href="../assets/reconfigurable-ulas.css?v=11">
+  <script defer src="../assets/reconfigurable-ulas.js?v=12"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
@@ -23,10 +23,11 @@
   </header>
 
   <main class="wrap paper-page ula-page" id="main">
-    <a class="back-link" href="../cv.html#paper-reconfigurable-ulas">← Back to publication</a>
+    <a class="back-link" href="../cv.html#paper-reconfigurable-ulas">← Back to publications</a>
     <header class="ula-intro">
       <h1>Reconfigurable ULAs for line-of-sight MIMO transmission</h1>
-      <p class="ula-citation">Heedong Do, Namyoon Lee, and Angel Lozano · IEEE Transactions on Wireless Communications, 2021</p>
+      <p class="ula-citation">Heedong Do, Namyoon Lee, and Angel Lozano<br>
+        “Reconfigurable ULAs for line-of-sight MIMO transmission,” <cite>IEEE Trans. Wireless Commun.</cite>, 2021</p>
       <p class="ula-lede">A line-of-sight link can carry multiple streams. The best array geometry depends on whether the link has enough SNR to make those streams worthwhile.</p>
     </header>
 
@@ -90,7 +91,18 @@
         \]
         <p>The middle equality holds for any matrix. The last one is line of sight at work: every transmit–receive pair is linked by a path of the same strength, \(|h_{ij}| = 1\), and moving the antennas changes only the phases of the entries.</p>
         <p>In the example above, \(\mathbf H^{\mathsf H}\mathbf H = 2\mathbf I\) at the Rayleigh spacing, so the total of 4 is split evenly, \(2+2\). Place the receive array along the line of sight instead (endfire), and the two columns become equal up to a phase: all 4 goes into a single stream, \(4+0\).</p>
+        <p>Spacing alone moves the total around, too. In the example, \(\mathbf H^{\mathsf H}\mathbf H\) has eigenvalues \(2\pm2|\cos\phi|\). Slide the spacing of the parallel arrays and watch the 4 shift between the two streams.</p>
       </div>
+      <figure class="ula-figure">
+        <canvas id="ula-split-plot" role="img" aria-label="The two stream gains of the two-by-two link versus the antenna spacing, which always add up to 4" aria-describedby="ula-split-caption">At zero spacing one stream holds all of the gain; at the Rayleigh spacing the two streams share it evenly.</canvas>
+        <div class="ula-control ula-split-control">
+          <label for="ula-spacing">Spacing \(d\)</label>
+          <output id="ula-spacing-value" for="ula-spacing">0.50 × Rayleigh spacing</output>
+          <input id="ula-spacing" type="range" min="0" max="2" step="0.01" value="0.5">
+          <div class="ula-scale" aria-hidden="true"><span>0</span><span>Rayleigh</span><span>2×</span></div>
+        </div>
+        <figcaption id="ula-split-caption">The two stream gains of the \(2\times2\) example, with \(\phi=\frac{\pi}{2}(d/d_{\mathrm R})^2\) and \(d_{\mathrm R}=\sqrt{\lambda D/2}\) the Rayleigh spacing. Their sum stays at 4. With the antennas together, one stream holds all of it; at the Rayleigh spacing the streams share it evenly; at \(\sqrt2\,d_{\mathrm R}\) it is back to \(4+0\).</figcaption>
+      </figure>
     </section>
 
     <section class="ula-section" aria-labelledby="rate-title">

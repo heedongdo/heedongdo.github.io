@@ -445,10 +445,101 @@ function drawBound() {
 for (const input of document.querySelectorAll('input[name="ula-bound-size"]')) input.addEventListener('change', resetBound);
 document.querySelector('#ula-bound-redraw').addEventListener('click', resetBound);
 
+/* ---------- the 2x2 gains versus spacing ---------- */
+
+const splitPlot = document.querySelector('#ula-split-plot');
+const spacingInput = document.querySelector('#ula-spacing');
+const spacingOutput = document.querySelector('#ula-spacing-value');
+// Eigenvalues of H^H H for the 2x2 parallel link at spacing d (in Rayleigh spacings).
+const splitGains = (d) => {
+  const c = Math.abs(Math.cos(Math.PI / 2 * d * d));
+  return [2 + 2 * c, 2 - 2 * c];
+};
+
+function drawSplit() {
+  const context = splitPlot.getContext('2d');
+  const width = splitPlot.clientWidth;
+  const height = splitPlot.clientHeight;
+  if (!context || !width || !height) return;
+  const density = window.devicePixelRatio || 1;
+  splitPlot.width = Math.round(width * density);
+  splitPlot.height = Math.round(height * density);
+  context.setTransform(density, 0, 0, density, 0, 0);
+  context.font = `${width < 400 ? 11 : 12}px system-ui, sans-serif`;
+
+  const d = spacingInput.valueAsNumber;
+  const [g1, g2] = splitGains(d);
+  const left = 52;
+  // Keep room on the right for the bar and its labels.
+  const right = Math.min(width * 0.7, width - 132);
+  const top = 18;
+  const bottom = height - 46;
+  const x = (value) => left + (right - left) * value / 2;
+  const y = (value) => bottom - (bottom - top) * value / 4;
+
+  // Grid, ticks and labels.
+  context.strokeStyle = grid;
+  context.fillStyle = ink;
+  context.lineWidth = 1;
+  context.textAlign = 'right';
+  context.beginPath();
+  for (let level = 0; level <= 4; level += 1) {
+    context.moveTo(left, y(level));
+    context.lineTo(right, y(level));
+    context.fillText(String(level), left - 7, y(level) + 4);
+  }
+  context.stroke();
+  context.textAlign = 'center';
+  for (const tick of [0, 0.5, 1, 1.5, 2]) context.fillText(String(tick), x(tick), bottom + 17);
+  context.fillText('Spacing / Rayleigh spacing', (left + right) / 2, height - 8);
+  context.save();
+  context.translate(14, (top + bottom) / 2);
+  context.rotate(-Math.PI / 2);
+  context.fillText('Stream gain', 0, 0);
+  context.restore();
+
+  // The two gains over the whole range.
+  const samples = Array.from({ length: 201 }, (_, index) => index / 100);
+  const chart = { context, x, y };
+  strokeCurve(chart, samples.map((value) => [value, splitGains(value)[0]]), teal, [], 2.4);
+  strokeCurve(chart, samples.map((value) => [value, splitGains(value)[1]]), ochre, [6, 4], 2.4);
+  strokeCurve(chart, [[d, 0], [d, 4]], ink, [3, 3], 1);
+  drawMarker(chart, d, g1, 4.5, teal);
+  drawMarker(chart, d, g2, 4.5, ochre);
+
+  // A bar of total height 4, split between the two streams.
+  const barLeft = right + Math.min(52, Math.max(24, (width - right) * 0.25));
+  const barWidth = Math.min(46, Math.max(30, (width - right) * 0.3));
+  context.fillStyle = teal;
+  context.fillRect(barLeft, y(g1), barWidth, y(0) - y(g1));
+  context.fillStyle = ochre;
+  context.globalAlpha = 0.85;
+  context.fillRect(barLeft, y(4), barWidth, y(g1) - y(4));
+  context.globalAlpha = 1;
+  context.textAlign = 'left';
+  context.fillStyle = teal;
+  if (g1 > 0.3) context.fillText(`λ₁ = ${g1.toFixed(2)}`, barLeft + barWidth + 8, (y(0) + y(g1)) / 2 + 4);
+  context.fillStyle = ochre;
+  if (g2 > 0.3) context.fillText(`λ₂ = ${g2.toFixed(2)}`, barLeft + barWidth + 8, (y(g1) + y(4)) / 2 + 4);
+  context.fillStyle = ink;
+  context.textAlign = 'center';
+  context.fillText('total 4', barLeft + barWidth / 2, top - 4 > 8 ? top - 4 : 10);
+}
+
+function updateSplit() {
+  const d = spacingInput.valueAsNumber;
+  const [g1, g2] = splitGains(d);
+  spacingOutput.value = `${d.toFixed(2)} × Rayleigh spacing`;
+  spacingInput.setAttribute('aria-valuetext', `${d.toFixed(2)} times the Rayleigh spacing: stream gains ${g1.toFixed(2)} and ${g2.toFixed(2)}`);
+  drawSplit();
+}
+spacingInput.addEventListener('input', updateSplit);
+
 function drawCharts() {
   drawSnrComparison();
   drawRotation();
   drawBound();
+  drawSplit();
 }
 
 if ('ResizeObserver' in window) {
@@ -456,11 +547,13 @@ if ('ResizeObserver' in window) {
   observer.observe(snrPlot);
   observer.observe(rotationPlot);
   observer.observe(boundPlot);
+  observer.observe(splitPlot);
 } else {
   window.addEventListener('resize', drawCharts);
 }
 drawSnrComparison();
 update();
+updateSplit();
 // Start drawing random splits when the figure first comes into view.
 if ('IntersectionObserver' in window && !reduceMotion) {
   boundState.bound = linearBoundSamples.map((snr) => upperBound(boundState.size, snr));
