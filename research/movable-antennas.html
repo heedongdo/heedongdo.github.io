@@ -6,7 +6,7 @@
   <meta name="description" content="Why orthogonal user channels matter, how eight movable antennas make five users orthogonal, and how the minimum antenna count becomes a graph-covering number.">
   <title>Channel orthogonalization via movable antennas · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/movable-antennas.css?v=6">
+  <link rel="stylesheet" href="../assets/movable-antennas.css?v=7">
   <script defer src="../assets/movable-antennas.js?v=6"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
@@ -138,8 +138,28 @@
         \]
         <p>So users \(k\) and \(\ell\) are orthogonal as soon as <em>one</em> of the cosines vanishes: \(\langle\mathbf e_{k\ell},\mathbf t_m\rangle\) is a half-integer for some \(m\). The nulls can be placed one generator at a time.</p>
         <h3 class="ma-subhead">Users as vertices, user pairs as edges</h3>
-        <p>Draw each user as a vertex and each user pair as an edge, which gives the complete graph on \(K\) vertices. A generator nulls a set of edges, a subgraph. Which subgraphs can one generator null? In three dimensions it has three coordinates, so it can meet three half-integer conditions. A fourth comes for free around a 4-cycle: its four difference vectors add up to zero, and four half-integers can add up to an integer. So one generator can null the four edges of a 4-cycle.</p>
-        <p>The fewest antennas are therefore \(2^M\), where \(M\) is the fewest such subgraphs that together cover every edge: a <em>graph-covering number</em>. For five users, three 4-cycles cover all ten edges, and two cannot (eight edges are not enough), so \(M=3\) and eight antennas suffice.</p>
+        <p>Draw each user as a vertex and each user pair as an edge, which gives the complete graph \(\mathcal K_K\) on \(K\) vertices. A generator \(\mathbf t\) nulls the pairs \(\{k,\ell\}\) with \(\langle\mathbf e_{k\ell},\mathbf t\rangle\) a half-integer, which form a subgraph of \(\mathcal K_K\). Call a subgraph <em>admissible</em> if some generator nulls exactly its edges, and let \(\mathcal G\) be the family of admissible subgraphs. The array orthogonalizes the users when every edge is nulled by at least one of its generators. This turns the geometry into combinatorics.</p>
+      </div>
+      <aside class="ma-result" aria-labelledby="result-title">
+        <p class="ma-result-label" id="result-title">Main result: orthogonalization is graph covering</p>
+        <table class="ma-dict">
+          <thead><tr><th scope="col">Channel orthogonalization</th><th scope="col">Graph covering</th></tr></thead>
+          <tbody>
+            <tr><td>user \(k\)</td><td>vertex \(k\)</td></tr>
+            <tr><td>user pair \(\{k,\ell\}\)</td><td>edge \(\{k,\ell\}\) of \(\mathcal K_K\)</td></tr>
+            <tr><td>generator \(\mathbf t_m\)</td><td>admissible subgraph \(G_m\in\mathcal G\)</td></tr>
+            <tr><td>array that orthogonalizes all users</td><td>cover: \(G_1\cup\cdots\cup G_M = \mathcal K_K\)</td></tr>
+            <tr><td>\(2^M\) antennas</td><td>cover of size \(M\)</td></tr>
+          </tbody>
+        </table>
+        <p>Among zonotope arrays, the fewest antennas that make \(K\) users orthogonal is \(N_{\min} = 2^{M^\star}\), where</p>
+        \[
+          M^\star = \min\bigl\{M : G_1\cup\cdots\cup G_M = \mathcal K_K,\ G_m\in\mathcal G\bigr\}
+        \]
+        <p>is the <em>\(\mathcal G\)-covering number</em> of the complete graph.</p>
+      </aside>
+      <div class="ma-copy">
+        <p>Which subgraphs are admissible? In three dimensions a generator has three coordinates, so it can meet three half-integer conditions. A fourth comes for free around a 4-cycle: its four difference vectors add up to zero, and four half-integers can add up to an integer. So one generator can null the four edges of a 4-cycle. For five users, three 4-cycles cover all ten edges, and two cannot (eight edges are not enough), so \(M^\star=3\) and eight antennas suffice.</p>
       </div>
       <figure class="ma-figure">
         <canvas id="ma-cover-3d" class="ma-plot ma-grab" data-w="620" data-h="460" role="img" aria-label="Three-dimensional view of the ten difference vectors between five users and the null planes of the selected generators; drag to rotate"></canvas>
@@ -172,8 +192,8 @@
             <tr><th scope="col">Users \(K\)</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Covering number \(M\)</th><td>1</td><td>2</td><td>2</td><td>3</td><td>4</td><td>6</td><td>8</td></tr>
-            <tr class="ma-row-strong"><th scope="row">Antennas \(2^M\)</th><td>2</td><td>4</td><td>4</td><td>8</td><td>16</td><td>64</td><td>256</td></tr>
+            <tr><th scope="row">Covering number \(M^\star\)</th><td>1</td><td>2</td><td>2</td><td>3</td><td>4</td><td>6</td><td>8</td></tr>
+            <tr class="ma-row-strong"><th scope="row">Antennas \(2^{M^\star}\)</th><td>2</td><td>4</td><td>4</td><td>8</td><td>16</td><td>64</td><td>256</td></tr>
           </tbody>
         </table>
       </div>
