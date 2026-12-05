@@ -6,8 +6,8 @@
   <meta name="description" content="How to find the optimum setting of nonideal phase shifters with a Minkowski sum of polygons, and why the perimeter of a polygon bounds the beamforming loss.">
   <title>Beamforming with nonideal phase shifters · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/phase-shifters.css?v=5">
-  <script defer src="../assets/phase-shifters.js?v=5"></script>
+  <link rel="stylesheet" href="../assets/phase-shifters.css?v=7">
+  <script defer src="../assets/phase-shifters.js?v=6"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
@@ -163,15 +163,12 @@
         <figcaption>The hull of all received signals, scaled by \(g_{\mathrm{ideal}}\), for an i.i.d. Rayleigh channel; adding antennas keeps the earlier ones. The dashed circle has radius equal to the perimeter of \(\operatorname{conv}\mathcal W\) over \(2\pi\). Blue: the optimum, the farthest corner. Red: rounding at \(\phi=0\). As the array grows, the polygon rounds out onto the circle and both points with it.</figcaption>
       </figure>
       <div class="ps-copy">
-        <p>The optimum gets there much more slowly, so at practical array sizes it still pays off, especially for coarse phase shifters. With eight on/off antennas and uncorrelated fading, the optimum loses 5.1&nbsp;dB and rounding 7.9&nbsp;dB, against the bound of 9.9&nbsp;dB. With strong correlation, convergence is slower still: with on/off phase shifters, rounding switches every antenna off for more than one channel in ten up to 16 antennas, and the optimum still loses only 8.0&nbsp;dB at 1,024. The limit is the same.</p>
+        <p>The optimum gets there much more slowly, so at practical array sizes it still pays off, especially for coarse phase shifters. With eight on/off antennas and uncorrelated fading, the optimum loses 5.1&nbsp;dB and rounding 7.9&nbsp;dB, against the bound of 9.9&nbsp;dB. How fast the loss hardens depends on how evenly the channel phases spread around the circle, and correlation alone does not settle that. With correlation \(\rho=0.9\) between neighboring antennas, centered at broadside, neighbors see nearly the same phase and the phases bunch together: with on/off phase shifters, rounding switches every antenna off for more than one channel in ten up to 16 antennas, and the optimum still loses only 8.0&nbsp;dB at 1,024. Give the same correlation a phase, \(\rho=0.9e^{j}\), and the phase advances by about a radian from one antenna to the next, which spreads the phases more evenly than independent fading does; the optimum's loss then hardens fastest of the three. The limit is the same.</p>
       </div>
       <figure class="ps-figure">
-        <div class="ps-toggles ps-fading" role="group" aria-label="Fading">
-          <button type="button" class="ps-toggle is-on" data-rho="0" aria-pressed="true">Uncorrelated</button>
-          <button type="button" class="ps-toggle" data-rho="0.9" aria-pressed="false">Correlated, \(\rho=0.9\)</button>
-        </div>
+        <div class="ps-set-pick ps-fading-pick" id="ps-fading" role="radiogroup" aria-label="Correlation between antennas" data-value="iid"></div>
         <canvas id="ps-harden" class="ps-plot" data-w="720" data-h="320" role="img" aria-label="Average loss versus number of antennas, from 4 to 1024, for the optimum and for rounding, with on/off, 2-bit, and a 3-bit response with uneven amplitudes, approaching the perimeter bound"></canvas>
-        <figcaption>Average loss in Rayleigh fading versus the number of antennas, with the correlation between antennas \(m\) and \(n\) equal to \(\rho^{|m-n|}\), for the <span class="ps-key-opt">optimum</span> and for <span class="ps-key-round">rounding</span>, with shading from the 10th to the 90th percentile. Dashed: the perimeter bound, which both average curves respect, rounding included, as the averaging argument guarantees. Left to right: on/off, 2-bit, and a 3-bit response with uneven amplitudes.</figcaption>
+        <figcaption>Average loss in Rayleigh fading versus the number of antennas, with the correlation between antennas \(m\ge n\) equal to \(\rho^{m-n}\), for the <span class="ps-key-opt">optimum</span> and for <span class="ps-key-round">rounding</span>, with shading from the 10th to the 90th percentile. Dashed: the perimeter bound, which both average curves respect, rounding included, as the averaging argument guarantees. Left to right: on/off, 2-bit, and a 3-bit response with uneven amplitudes. Above, each option draws one 64-antenna channel as stems at the channel phases, as long as the amplitudes.</figcaption>
       </figure>
     </section>
   </main>

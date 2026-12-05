@@ -312,12 +312,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.ps-fading {
-  margin: 0 0 .8rem;
-}
-.ps-fading .ps-toggle {
-  min-width: 0;
-}
 
 .ps-set-pick {
   grid-column: 1 / -1;
@@ -354,4 +348,32 @@
 }
 .ps-set-pick svg {
   display: block;
+}
+
+.ps-fading-pick {
+  margin: 0 0 .6rem;
+}
+.ps-fading-pick button span {
+  display: grid;
+  justify-items: center;
+  gap: .05rem;
+}
+.ps-fading-pick small {
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 400;
+}
+@media (max-width: 620px) {
+  .ps-fading-pick {
+    flex-wrap: nowrap;
+    gap: .2rem .4rem;
+  }
+  .ps-fading-pick button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .ps-fading-pick small {
+    text-align: center;
+    text-wrap: balance;
+  }
 }
