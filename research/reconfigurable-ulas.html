@@ -6,8 +6,8 @@
   <meta name="description" content="Why the best line-of-sight MIMO geometry depends on SNR, and how rotating a uniform linear array approaches the capacity bound.">
   <title>Reconfigurable ULAs · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/reconfigurable-ulas.css?v=4">
-  <script defer src="../assets/reconfigurable-ulas.js?v=4"></script>
+  <link rel="stylesheet" href="../assets/reconfigurable-ulas.css?v=6">
+  <script defer src="../assets/reconfigurable-ulas.js?v=6"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -31,44 +31,42 @@
 
     <section class="ula-section" aria-labelledby="multiplexing-title">
       <h2 id="multiplexing-title">Two streams over a line-of-sight link</h2>
-      <div class="ula-split">
-        <div class="ula-copy">
-          <p>Place two transmit and two receive antennas on parallel lines. The diagonal paths are slightly longer than the straight ones, and at short range the difference can be a sizable fraction of a wavelength.</p>
-          <p>At the right spacing, called the Rayleigh spacing, each diagonal path is a quarter wavelength longer. The two transmitted signals then arrive at the receiver in a pattern it can pull apart cleanly, so the link carries two streams at once.</p>
-        </div>
-        <figure class="ula-figure">
-          <svg class="ula-diagram" viewBox="0 0 480 206" role="img" aria-labelledby="ula-paths-title ula-paths-desc">
-            <title id="ula-paths-title">Parallel two-element transmit and receive arrays</title>
-            <desc id="ula-paths-desc">Two straight paths of length D and two longer diagonal paths connect the four antennas. Each array has element spacing d.</desc>
-            <g fill="none" stroke-width="2">
-              <path class="ula-cross" stroke="#994519" stroke-dasharray="6 5" d="M92 59 388 147 M92 147 388 59"/>
-              <path class="ula-direct" stroke="#005f59" d="M92 59H388 M92 147H388"/>
-              <path class="ula-array" stroke="#505e59" d="M92 45v116 M388 45v116"/>
-              <path stroke="#87948d" stroke-width="1" d="M62 59v88 M57 59h10 M57 147h10"/>
-            </g>
-            <g class="ula-element" fill="#005f59">
-              <circle cx="92" cy="59" r="6"/><circle cx="92" cy="147" r="6"/>
-              <circle cx="388" cy="59" r="6"/><circle cx="388" cy="147" r="6"/>
-            </g>
-            <g fill="#202825" font-size="16" text-anchor="middle">
-              <text x="92" y="27">Transmit</text><text x="388" y="27">Receive</text>
-              <text x="47" y="109" font-style="italic">d</text>
-              <text x="240" y="49" font-style="italic">D</text>
-            </g>
-            <g font-size="15" text-anchor="middle">
-              <text x="146" y="187" fill="#005f59">Straight paths</text>
-              <text x="333" y="187" fill="#994519">Longer diagonal paths</text>
-            </g>
-          </svg>
-          <figcaption>Two antennas at each end, spaced <i>d</i> apart, at range <i>D</i>. Not drawn to scale.</figcaption>
-        </figure>
+      <div class="ula-copy">
+        <p>Place two transmit and two receive antennas on parallel lines. The diagonal paths are slightly longer than the straight ones, and at short range the difference can be a sizable fraction of a wavelength.</p>
+        <p>At the right spacing, called the Rayleigh spacing, each diagonal path is a quarter wavelength longer. The two transmitted signals then arrive at the receiver in a pattern it can pull apart cleanly, so the link carries two streams at once.</p>
       </div>
+      <figure class="ula-figure">
+        <svg class="ula-diagram" viewBox="-40 0 560 206" role="img" aria-labelledby="ula-paths-title ula-paths-desc">
+          <title id="ula-paths-title">Parallel two-element transmit and receive arrays</title>
+          <desc id="ula-paths-desc">Two straight paths of length D and two longer diagonal paths connect the four antennas. Each array has element spacing d.</desc>
+          <g fill="none" stroke-width="2">
+            <path class="ula-cross" stroke="#994519" stroke-dasharray="6 5" d="M92 59 388 147 M92 147 388 59"/>
+            <path class="ula-direct" stroke="#005f59" d="M92 59H388 M92 147H388"/>
+            <path class="ula-array" stroke="#505e59" d="M92 45v116 M388 45v116"/>
+            <path stroke="#87948d" stroke-width="1" d="M62 59v88 M57 59h10 M57 147h10"/>
+          </g>
+          <g class="ula-element" fill="#005f59">
+            <circle cx="92" cy="59" r="6"/><circle cx="92" cy="147" r="6"/>
+            <circle cx="388" cy="59" r="6"/><circle cx="388" cy="147" r="6"/>
+          </g>
+          <g fill="#202825" font-size="16" text-anchor="middle">
+            <text x="92" y="27">Transmit</text><text x="388" y="27">Receive</text>
+            <text x="47" y="109" font-style="italic">d</text>
+            <text x="240" y="49" font-style="italic">D</text>
+          </g>
+          <g font-size="15" text-anchor="middle">
+            <text x="146" y="187" fill="#005f59">Straight paths</text>
+            <text x="333" y="187" fill="#994519">Longer diagonal paths</text>
+          </g>
+        </svg>
+        <figcaption>Two antennas at each end, spaced <i>d</i> apart, at range <i>D</i>. Not drawn to scale.</figcaption>
+      </figure>
     </section>
 
     <section class="ula-section" aria-labelledby="rate-title">
-      <h2 id="rate-title">Are two streams always optimal?</h2>
+      <h2 id="rate-title">Is a two-stream channel always better?</h2>
       <div class="ula-copy">
-        <p>A common view is that a link should carry as many streams as it can. To test it, keep the same two antennas at each end and compare two geometries. The parallel arrays give two equally strong streams. An endfire receiver, whose array lies along the line of sight, gives a single stream that is twice as strong. At low SNR, that one strong stream delivers the higher rate. Only at high SNR do the two parallel streams pull ahead.</p>
+        <p>A common view is that the best line-of-sight geometry is the one whose channel supports the most streams. To test it, keep two antennas at each end and compare the channels of two geometries, each used in its best possible way. Parallel arrays give a channel with two equally strong streams. An endfire receiver, whose array lies along the line of sight, gives a channel with a single stream that is twice as strong. At low SNR, the one-stream channel delivers the higher rate. Only at high SNR does the two-stream channel pull ahead.</p>
       </div>
       <figure class="ula-figure">
         <canvas id="ula-snr-plot" role="img" aria-label="Achievable rate versus SNR for the endfire one-stream and parallel two-stream two-by-two links" aria-describedby="ula-snr-caption">The one-stream endfire link has the higher rate below 3 dB; the two-stream parallel link has the higher rate above it.</canvas>
@@ -78,6 +76,9 @@
         </ul>
         <figcaption id="ula-snr-caption">The curves cross at about <strong>3 dB</strong>.</figcaption>
       </figure>
+      <div class="ula-copy">
+        <p>Why? At low SNR, log(1&#8202;+&#8202;<i>x</i>)&nbsp;≈&nbsp;<i>x</i>, so the rate is roughly proportional to the received power, however that power is split. Spreading it over two streams buys nothing; what counts is the strongest stream. The endfire stream is twice as strong, so its rate is twice as high. At high SNR the logarithm flattens out: doubling the power adds only about one bit per stream, while a second stream doubles the rate.</p>
+      </div>
     </section>
 
     <section class="ula-section" aria-labelledby="bound-title">
@@ -91,60 +92,40 @@
     <section class="ula-section" aria-labelledby="rotation-title">
       <h2 id="rotation-title">Rotate the receiver to approach the bound</h2>
       <div class="ula-copy">
-        <p>Keep both arrays at the Rayleigh spacing and tilt the receiver away from parallel, toward endfire. Seen from the transmitter, the receiver’s antennas move closer together, so the energy shifts from many equal streams into fewer, stronger ones. Each tilt suits its own range of SNRs.</p>
+        <p>Keep both arrays at the Rayleigh spacing and rotate the receiver about the line of sight, from parallel to crossed. The transmitter only resolves the part of the receiver’s spacing that runs along its own array, and that part shrinks as the receiver turns. The energy therefore shifts from many equal streams into fewer, stronger ones. Each angle suits its own range of SNRs.</p>
       </div>
-      <div class="ula-lab">
-        <figure class="ula-figure">
-          <canvas id="ula-plot" role="img" aria-label="Rate versus SNR at the selected receiver tilt, compared with the best tilt at each SNR and the upper bound" aria-describedby="ula-rotation-caption">The selected tilt touches the best-tilt curve over a limited range of SNRs.</canvas>
-          <ul class="ula-legend" aria-label="Capacity curves">
-            <li><span class="ula-key ula-key--rank-two" aria-hidden="true"></span>Selected tilt</li>
-            <li><span class="ula-key ula-key--best" aria-hidden="true"></span>Best tilt at each SNR</li>
-            <li><span class="ula-key ula-key--bound" aria-hidden="true"></span>Upper bound</li>
-            <li><span class="ula-key ula-key--band" aria-hidden="true"></span>Selected tilt is near best</li>
-          </ul>
-          <figcaption id="ula-rotation-caption">The shaded band marks the SNRs where the selected tilt is within 1% of the best tilt.</figcaption>
-        </figure>
-
+      <figure class="ula-figure">
+        <canvas id="ula-plot" role="img" aria-label="Rate versus SNR at the selected receiver angle, compared with the best angle at each SNR and the upper bound" aria-describedby="ula-rotation-caption">The selected angle touches the best-angle curve over a limited range of SNRs.</canvas>
+        <ul class="ula-legend" aria-label="Capacity curves">
+          <li><span class="ula-key ula-key--rank-two" aria-hidden="true"></span>Selected angle</li>
+          <li><span class="ula-key ula-key--best" aria-hidden="true"></span>Best angle at each SNR</li>
+          <li><span class="ula-key ula-key--bound" aria-hidden="true"></span>Upper bound</li>
+          <li><span class="ula-key ula-key--band" aria-hidden="true"></span>Selected angle is near best</li>
+        </ul>
         <div class="ula-controls">
-          <svg class="ula-geometry" viewBox="0 0 376 130" role="img" aria-label="Schematic showing the transmitter and the selected receiver tilt">
-            <path stroke="#87948d" stroke-dasharray="4 5" d="M63 65H313"/>
-            <g class="ula-array" stroke="#505e59" stroke-width="2">
-              <path d="M63 22v86"/>
-              <g id="ula-tx-elements" class="ula-element" stroke="none" fill="#005f59"></g>
-            </g>
-            <g id="ula-rx-array" class="ula-array" stroke="#505e59" stroke-width="2">
-              <path d="M313 22v86"/>
-              <g id="ula-rx-elements" class="ula-element" stroke="none" fill="#005f59"></g>
-            </g>
-            <g text-anchor="middle" fill="#505e59" font-size="16">
-              <text x="63" y="123">Transmit</text><text x="313" y="123">Receive</text>
-            </g>
-          </svg>
-          <fieldset class="ula-size">
-            <legend>Antennas per end</legend>
-            <div class="ula-segments">
-              <label><input type="radio" name="ula-size" value="4"><span>4</span></label>
-              <label><input type="radio" name="ula-size" value="8"><span>8</span></label>
-              <label><input type="radio" name="ula-size" value="16" checked><span>16</span></label>
+          <svg class="ula-geometry" id="ula-geometry" viewBox="0 0 380 190" role="img" aria-label="Three-dimensional schematic of the transmit array and the receive array rotated about the line of sight"></svg>
+          <div class="ula-control-stack">
+            <fieldset class="ula-size">
+              <legend>Antennas per end</legend>
+              <div class="ula-segments">
+                <label><input type="radio" name="ula-size" value="4"><span>4</span></label>
+                <label><input type="radio" name="ula-size" value="8"><span>8</span></label>
+                <label><input type="radio" name="ula-size" value="16" checked><span>16</span></label>
+              </div>
+            </fieldset>
+            <div class="ula-control">
+              <label for="ula-angle">Receiver rotation</label>
+              <output id="ula-angle-value" for="ula-angle">60°</output>
+              <input id="ula-angle" type="range" min="0" max="90" step="0.5" value="60">
+              <div class="ula-scale" aria-hidden="true"><span>Parallel</span><span>Crossed</span></div>
             </div>
-          </fieldset>
-          <div class="ula-control">
-            <label for="ula-angle">Receiver tilt</label>
-            <output id="ula-angle-value" for="ula-angle">60°</output>
-            <input id="ula-angle" type="range" min="0" max="90" step="0.5" value="60">
-            <div class="ula-scale" aria-hidden="true"><span>Parallel</span><span>Endfire</span></div>
+            <p id="ula-announcement" class="ula-announcement" role="status"></p>
+            <noscript><p>JavaScript enables the rate plots and the array controls.</p></noscript>
           </div>
-          <dl class="ula-readouts">
-            <div><dt>Near best for</dt><dd id="ula-band">—</dd></div>
-          </dl>
-          <div class="ula-actions">
-            <button type="button" id="ula-reset">Reset</button>
-          </div>
-          <p id="ula-announcement" class="ula-announcement" role="status"></p>
-          <noscript><p>JavaScript enables the rate plots and the array controls.</p></noscript>
         </div>
-      </div>
-      <p class="ula-copy">With the tilt matched to the SNR, the rate stays within about 5% of the bound at every SNR. Mechanical rotation is not required either: switching among a few arrays fixed at different angles works almost as well. With three arrays, the link keeps 96% of capacity at every SNR.</p>
+        <figcaption id="ula-rotation-caption">The shaded band marks the SNRs where the selected angle is within 1% of the best angle.</figcaption>
+      </figure>
+      <p class="ula-copy">With the angle matched to the SNR, the rate stays within about 5% of the bound at every SNR. Mechanical rotation is not required either: switching among a few arrays fixed at different angles works almost as well. With three arrays, the link keeps 96% of capacity at every SNR.</p>
     </section>
   </main>
 </body>

@@ -3,12 +3,8 @@
 const sizeInputs = document.querySelectorAll('input[name="ula-size"]');
 const angleInput = document.querySelector('#ula-angle');
 const angleOutput = document.querySelector('#ula-angle-value');
-const bandOutput = document.querySelector('#ula-band');
 const announcement = document.querySelector('#ula-announcement');
-const resetButton = document.querySelector('#ula-reset');
-const receiver = document.querySelector('#ula-rx-array');
-const txElements = document.querySelector('#ula-tx-elements');
-const rxElements = document.querySelector('#ula-rx-elements');
+const geometry = document.querySelector('#ula-geometry');
 const snrPlot = document.querySelector('#ula-snr-plot');
 const rotationPlot = document.querySelector('#ula-plot');
 
@@ -64,7 +60,7 @@ function symmetricEigenvalues(matrix) {
 }
 
 // Squared singular values of the LOS channel between Rayleigh-spaced ULAs with the
-// receiver tilted by `angle`. After rephasing, the Gram matrix is a real symmetric
+// receiver rotated by `angle` about the line of sight. After rephasing, the Gram matrix is a real symmetric
 // Toeplitz matrix whose entries are Dirichlet kernels.
 function squaredGains(size, angle) {
   const eta = Math.cos(angle * Math.PI / 180);
@@ -134,9 +130,9 @@ function drawAxes(canvas, xMin, xMax, xTicks, xLabel, upper, formatTick) {
   canvas.height = Math.round(height * density);
   context.setTransform(density, 0, 0, density, 0, 0);
 
-  const left = 43;
+  const left = 62;
   const right = width - 18;
-  const top = 26;
+  const top = 14;
   const bottom = height - 46;
   const step = niceStep(upper);
   const levels = Math.ceil(upper / step);
@@ -163,8 +159,11 @@ function drawAxes(canvas, xMin, xMax, xTicks, xLabel, upper, formatTick) {
     context.fillText(formatTick(tick), x(tick), bottom + 17);
   }
   context.fillText(xLabel, (left + right) / 2, height - 8);
-  context.textAlign = 'left';
-  context.fillText('Rate (bit/s/Hz)', left, 15);
+  context.save();
+  context.translate(14, (top + bottom) / 2);
+  context.rotate(-Math.PI / 2);
+  context.fillText('Rate [bit/s/Hz]', 0, 0);
+  context.restore();
   return { context, x, y, ceiling, top, bottom };
 }
 
@@ -196,7 +195,7 @@ const formatDb = (db) => `${db < 0 ? '−' : ''}${Math.abs(db)}`;
 function drawSnrComparison() {
   const rankOne = snrSamples.map((db) => [db, rankRate(2, 1, snrInLinearUnits(db))]);
   const rankTwo = snrSamples.map((db) => [db, rankRate(2, 2, snrInLinearUnits(db))]);
-  const chart = drawAxes(snrPlot, snrMin, snrMax, snrTicks(snrPlot), 'SNR (dB)', rankTwo.at(-1)[1], formatDb);
+  const chart = drawAxes(snrPlot, snrMin, snrMax, snrTicks(snrPlot), 'SNR [dB]', rankTwo.at(-1)[1], formatDb);
   if (!chart) return;
 
   const crossing = 10 * Math.log10(2);
@@ -209,7 +208,7 @@ function drawSnrComparison() {
   chart.context.fillText('3 dB', chart.x(crossing) + 7, chart.y(crossingRate) + 15);
 }
 
-// Contiguous SNR ranges, as [first, last] sample indices, where the rate is near the best tilt.
+// Contiguous SNR ranges, as [first, last] sample indices, where the rate is near the best angle.
 function nearBestRuns(rates, bestRates) {
   const runs = [];
   let start = -1;
@@ -242,7 +241,7 @@ let state;
 function drawRotation() {
   if (!state) return;
   const { comparison, angleIndex, runs } = state;
-  const chart = drawAxes(rotationPlot, snrMin, snrMax, snrTicks(rotationPlot), 'SNR (dB)', comparison.bounds.at(-1), formatDb);
+  const chart = drawAxes(rotationPlot, snrMin, snrMax, snrTicks(rotationPlot), 'SNR [dB]', comparison.bounds.at(-1), formatDb);
   if (!chart) return;
 
   const halfStep = 0.5 / snrSamplesPerDb;
@@ -260,26 +259,91 @@ function drawRotation() {
   strokeCurve(chart, curve(comparison.ratesByAngle[angleIndex]), teal, [], 2.25);
 }
 
-function drawElements(group, size) {
-  const top = 27;
-  const bottom = 103;
-  const spacing = (bottom - top) / (size - 1);
-  const radius = Math.min(5, spacing * 0.42);
-  group.replaceChildren(...Array.from({ length: size }, (_, index) => {
-    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    const cx = group === txElements ? 63 : 313;
-    circle.setAttribute('cx', cx);
-    circle.setAttribute('cy', (top + index * spacing).toFixed(2));
-    circle.setAttribute('r', radius.toFixed(2));
-    // The background-colored halo would swallow small, closely spaced elements.
-    if (spacing < 10) circle.style.strokeWidth = '0';
-    return circle;
-  }));
+// Orthographic view of the link: x is the transmit array's axis, y the other transverse
+// axis, z the line of sight. The receiver rotates about z, from parallel (x) toward y.
+const svgNs = 'http://www.w3.org/2000/svg';
+const linkLength = 1.3;
+const halfArray = 0.42;
+const halfPlane = 0.58;
+const yaw = 42 * Math.PI / 180;
+const pitch = 14 * Math.PI / 180;
+
+function project([x, y, z]) {
+  const across = -z * Math.sin(yaw) + y * Math.cos(yaw);
+  return [z * Math.cos(yaw) + y * Math.sin(yaw), x * Math.cos(pitch) + across * Math.sin(pitch)];
+}
+
+const planeCorners = (z) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => [x * halfPlane, y * halfPlane, z]);
+const view = (() => {
+  const points = [...planeCorners(0), ...planeCorners(linkLength)].map(project);
+  const us = points.map(([u]) => u);
+  const vs = points.map(([, v]) => v);
+  const box = { left: 12, right: 368, top: 8, bottom: 160 };
+  const scale = Math.min((box.right - box.left) / (Math.max(...us) - Math.min(...us)), (box.bottom - box.top) / (Math.max(...vs) - Math.min(...vs)));
+  const uMid = (Math.max(...us) + Math.min(...us)) / 2;
+  const vMid = (Math.max(...vs) + Math.min(...vs)) / 2;
+  return { scale, toScreen: ([u, v]) => [(box.left + box.right) / 2 + (u - uMid) * scale, (box.top + box.bottom) / 2 - (v - vMid) * scale] };
+})();
+const screen = (point) => view.toScreen(project(point));
+
+function svgElement(name, attributes) {
+  const element = document.createElementNS(svgNs, name);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  return element;
+}
+
+const pathThrough = (points, close = false) => points.map((point, index) => `${index ? 'L' : 'M'}${screen(point).map((value) => value.toFixed(1)).join(' ')}`).join('') + (close ? 'Z' : '');
+
+function arrayGroup(size, direction, z) {
+  const group = svgElement('g', {});
+  const end = (sign) => [sign * halfArray * direction[0], sign * halfArray * direction[1], z];
+  group.append(svgElement('path', { d: pathThrough([end(-1), end(1)]), class: 'ula-array' }));
+  const positions = Array.from({ length: size }, (_, index) => screen(end(2 * index / (size - 1) - 1)));
+  const spacing = Math.hypot(positions[1][0] - positions[0][0], positions[1][1] - positions[0][1]);
+  const radius = Math.min(4.5, spacing * 0.42);
+  for (const [cx, cy] of positions) {
+    const circle = svgElement('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: radius.toFixed(2), class: 'ula-element' });
+    if (spacing < 9) circle.style.strokeWidth = '0';
+    group.append(circle);
+  }
+  return group;
+}
+
+function drawGeometry(size, angle) {
+  const theta = angle * Math.PI / 180;
+  const rx = [Math.cos(theta), Math.sin(theta)];
+  const ring = Array.from({ length: 73 }, (_, index) => {
+    const phi = index * Math.PI / 36;
+    return [halfArray * Math.cos(phi), halfArray * Math.sin(phi), linkLength];
+  });
+  const arcRadius = halfArray * 0.55;
+  const arc = Array.from({ length: 31 }, (_, index) => {
+    const phi = theta * index / 30;
+    return [arcRadius * Math.cos(phi), arcRadius * Math.sin(phi), linkLength];
+  });
+  const [txLabelX, txLabelY] = screen([-halfPlane, 0, 0]);
+  const [rxLabelX, rxLabelY] = screen([-halfPlane, 0, linkLength]);
+  const label = (x, y, text) => {
+    const element = svgElement('text', { x: x.toFixed(1), y: (y + 22).toFixed(1), 'text-anchor': 'middle' });
+    element.textContent = text;
+    return element;
+  };
+
+  geometry.replaceChildren(
+    svgElement('path', { d: pathThrough(planeCorners(0), true), class: 'ula-plane' }),
+    arrayGroup(size, [1, 0], 0),
+    svgElement('path', { d: pathThrough([[0, 0, -0.15], [0, 0, linkLength + 0.15]]), class: 'ula-link' }),
+    svgElement('path', { d: pathThrough(planeCorners(linkLength), true), class: 'ula-plane' }),
+    svgElement('path', { d: pathThrough([[-halfArray, 0, linkLength], [halfArray, 0, linkLength]]), class: 'ula-ghost' }),
+    svgElement('path', { d: pathThrough(ring), class: 'ula-ring' }),
+    ...(angle > 0.5 ? [svgElement('path', { d: pathThrough(arc), class: 'ula-arc' })] : []),
+    arrayGroup(size, rx, linkLength),
+    label(txLabelX, txLabelY, 'Transmit'),
+    label(rxLabelX, rxLabelY, 'Receive'),
+  );
 }
 
 const selectedSize = () => Number(document.querySelector('input[name="ula-size"]:checked').value);
-const defaultSize = [...sizeInputs].find((input) => input.defaultChecked);
-let drawnSize = 0;
 
 function update(announce = false) {
   const size = selectedSize();
@@ -292,16 +356,10 @@ function update(announce = false) {
   const description = describeRuns(runs);
   angleOutput.value = `${angle}°`;
   angleInput.setAttribute('aria-valuetext', `${angle} degrees`);
-  bandOutput.textContent = description;
-  receiver.setAttribute('transform', `rotate(${angle} 313 65)`);
-  if (size !== drawnSize) {
-    drawElements(txElements, size);
-    drawElements(rxElements, size);
-    drawnSize = size;
-  }
+  drawGeometry(size, angle);
 
   if (announce) {
-    announcement.textContent = `${size} antennas per end, receiver tilted ${angle} degrees. Within 1% of the best tilt for ${description.replaceAll('−', 'minus ')}.`;
+    announcement.textContent = `${size} antennas per end, receiver rotated ${angle} degrees. Within 1% of the best angle for ${description.replaceAll('−', 'minus ')}.`;
   }
   drawRotation();
 }
@@ -309,11 +367,6 @@ function update(announce = false) {
 angleInput.addEventListener('input', () => update());
 angleInput.addEventListener('change', () => update(true));
 for (const input of sizeInputs) input.addEventListener('change', () => update(true));
-resetButton.addEventListener('click', () => {
-  defaultSize.checked = true;
-  angleInput.value = angleInput.defaultValue;
-  update(true);
-});
 
 function drawCharts() {
   drawSnrComparison();
