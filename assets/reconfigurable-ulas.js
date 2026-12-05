@@ -342,7 +342,7 @@ for (const input of sizeInputs) input.addEventListener('change', () => update(tr
 const boundPlot = document.querySelector('#ula-bound-plot');
 const boundReadout = document.querySelector('#ula-bound-readout');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const boundDraws = 600;
+const boundDraws = 1000;
 const boundState = { size: 4, draws: [], envelope: null, bound: null, frame: 0 };
 
 // Gamma(a) for a >= 1 (Marsaglia and Tsang), for Dirichlet samples.
@@ -396,7 +396,7 @@ function addDraws(count) {
 }
 
 function stepBound() {
-  addDraws(6);
+  addDraws(10);
   drawBound();
   boundState.frame = boundState.draws.length < boundDraws ? requestAnimationFrame(stepBound) : 0;
 }
