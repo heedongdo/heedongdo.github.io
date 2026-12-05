@@ -70,20 +70,6 @@ button { cursor: pointer; }
 .cv-section h2 { margin-bottom: 1.05rem; }
 .cv-section h3 { margin-block: 1.45rem .25rem; }
 .cv-section h2 + h3 { margin-top: 0; }
-.cv-pan-toggle:not([hidden]) {
-  display: grid;
-  place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--accent);
-  font-size: 1.25rem;
-  line-height: 1;
-}
-.cv-pan-toggle:hover { border-color: var(--accent); background: #e7f0eb; }
 .cv-papers, .record-list { margin: 0; padding: 0; list-style: none; }
 .cv-papers { --explore-width: 3.35rem; --explore-gap: .35rem; }
 .cv-supplement .cv-papers { padding-inline-start: 0; }
@@ -118,6 +104,18 @@ button { cursor: pointer; }
     overflow: hidden;
   }
   .cv-panning .site-header { flex-shrink: 0; }
+  .cv-pan-shortcut {
+    position: absolute;
+    inset: .7rem auto auto .7rem;
+    z-index: 3;
+    padding: .5rem;
+    border: 1px solid var(--accent);
+    border-radius: .25rem;
+    background: var(--panel);
+    color: var(--accent);
+    clip-path: inset(50%);
+  }
+  .cv-pan-shortcut:focus-visible { clip-path: none; }
   .cv-panning .cv-viewport {
     container-type: inline-size;
     flex: 1;
@@ -131,8 +129,9 @@ button { cursor: pointer; }
   .cv-panning .cv-viewport:focus-visible { outline-offset: -2px; }
   .cv-panning .cv-canvas {
     --cv-primary-width: calc(100cqw - clamp(3.75rem, 16cqw, 14rem));
-    --cv-supplement-width: min(100cqw, clamp(22rem, 58cqw, 44rem));
+    --cv-supplement-width: min(calc(100cqw - 2.75rem), clamp(22rem, 58cqw, 44rem));
     --cv-gutter: max(1.5rem, calc((var(--cv-primary-width) - 1120px) / 2));
+    position: relative;
     width: calc(var(--cv-primary-width) + var(--cv-supplement-width));
     min-height: 100%;
   }
@@ -148,6 +147,16 @@ button { cursor: pointer; }
     min-width: 0;
     margin-inline-start: clamp(.625rem, 1.65vw, 1.5rem);
     margin-inline-end: clamp(1rem, 4vw, 3rem);
+  }
+  .cv-panning .cv-preview-hitbox {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--cv-primary-width) 0;
+    z-index: 1;
+    cursor: pointer;
+  }
+  .cv-panning.cv-show-supplement .cv-preview-hitbox {
+    inset-inline: 0 var(--cv-supplement-width);
   }
   .cv-panning:not(.cv-show-supplement) .cv-supplement:not(:focus-within),
   .cv-panning.cv-show-supplement :is(.cv-page > h1, .page-lede, .cv-nav, .cv-section:not(.cv-supplement), .site-footer):not(:focus-within) {
