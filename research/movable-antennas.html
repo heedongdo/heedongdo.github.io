@@ -6,8 +6,8 @@
   <meta name="description" content="Why orthogonal user channels matter, how eight movable antennas make five users orthogonal, and how the minimum antenna count becomes a graph-covering number.">
   <title>Channel orthogonalization via movable antennas · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/movable-antennas.css?v=2">
-  <script defer src="../assets/movable-antennas.js?v=2"></script>
+  <link rel="stylesheet" href="../assets/movable-antennas.css?v=3">
+  <script defer src="../assets/movable-antennas.js?v=3"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
@@ -38,30 +38,45 @@
         \[
           \Delta = \frac{1}{K}\sum_{k=1}^{K} 10\log_{10}\!\bigl([\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}\bigr)\ \text{dB}.
         \]
-        <p>Hadamard’s inequality bounds a determinant by the product of the diagonal entries, \(\det\mathbf G\le\prod_k[\mathbf G]_{kk}\), and likewise for \(\mathbf G^{-1}\). Hence</p>
+        <p>Two users make this concrete. Normalize each channel to gain \(N\) and let \(\rho = \mathbf h_1^{\mathsf H}\mathbf h_2/N\) be the correlation between them. Then</p>
+        \[
+          \mathbf G = N\begin{bmatrix}1 & \rho\\ \rho^* & 1\end{bmatrix},
+          \qquad
+          \mathbf G^{-1} = \frac{1}{N(1-|\rho|^2)}\begin{bmatrix}1 & -\rho\\ -\rho^* & 1\end{bmatrix},
+        \]
+        <p>so \([\mathbf G]_{kk}[\mathbf G^{-1}]_{kk} = 1/(1-|\rho|^2)\) for both users, and</p>
+        \[
+          \Delta = 10\log_{10}\frac{1}{1-|\rho|^2}\ \text{dB}.
+        \]
+        <p>The offset vanishes only at \(\rho=0\) and grows without bound as the two channels align. A correlation of 0.9 already costs 7.2&nbsp;dB.</p>
+      </div>
+      <figure class="ma-figure">
+        <canvas id="ma-offset-plot" class="ma-plot" data-w="600" data-h="400" role="img" aria-label="Sum rate versus SNR for two orthogonal users and for zero-forcing with two correlated users, with the power offset marked as the horizontal gap"></canvas>
+        <div class="ma-controls">
+          <div class="ma-gram-wrap">
+            <p class="ma-panel-title">Power offset \(\Delta\) [dB] versus \(|\rho|\)</p>
+            <canvas id="ma-offset-curve" class="ma-gram" data-w="300" data-h="220" role="img" aria-label="The power offset as a function of the correlation, with the current value marked"></canvas>
+          </div>
+          <div class="ma-control-stack">
+            <p class="ma-readout-label">Zero-forcing power offset</p>
+            <p class="ma-readout" id="ma-offset-value" aria-live="polite">—</p>
+            <div class="ma-control">
+              <label for="ma-offset-slider">Correlation \(|\rho|\)</label>
+              <input id="ma-offset-slider" type="range" min="0" max="0.99" step="0.01" value="0.9">
+              <div class="ma-scale" aria-hidden="true"><span>Orthogonal</span><span>Aligned</span></div>
+            </div>
+          </div>
+        </div>
+        <figcaption>Two users at equal SNR, with the array gain included in the SNR. At high SNR the two curves are parallel, and the gap between them is the closed-form offset.</figcaption>
+      </figure>
+      <div class="ma-copy">
+        <p>The same holds for any number of users. Hadamard’s inequality bounds a determinant by the product of the diagonal entries, \(\det\mathbf G\le\prod_k[\mathbf G]_{kk}\), and likewise for \(\mathbf G^{-1}\). Hence</p>
         \[
           \prod_k [\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}
           = \frac{\prod_k[\mathbf G]_{kk}}{\det\mathbf G}\cdot\frac{\prod_k[\mathbf G^{-1}]_{kk}}{\det\mathbf G^{-1}} \ge 1,
         \]
         <p>with equality if and only if \(\mathbf G\) is diagonal. The offset is never negative, and it vanishes exactly when the channels are orthogonal. Then zero-forcing is optimal, and it needs no matrix inversion, which matters when \(N\) and \(K\) are large.</p>
       </div>
-      <figure class="ma-figure">
-        <canvas id="ma-offset-plot" class="ma-plot" data-w="600" data-h="400" role="img" aria-label="Sum rate versus SNR for orthogonal users and for zero-forcing with correlated users, with the power offset marked as the horizontal gap"></canvas>
-        <div class="ma-controls">
-          <div class="ma-gram-wrap">
-            <p class="ma-panel-title">Correlation between users \(|[\mathbf G]_{k\ell}|/N\)</p>
-            <canvas id="ma-offset-gram" class="ma-gram" data-w="250" data-h="250" role="img" aria-label="Five-by-five matrix of correlations between users"></canvas>
-          </div>
-          <div class="ma-control-stack">
-            <div class="ma-control">
-              <label for="ma-offset-slider">Correlation</label>
-              <input id="ma-offset-slider" type="range" min="0" max="1" step="0.002" value="0">
-              <div class="ma-scale" aria-hidden="true"><span>Half-wavelength array</span><span>Orthogonal</span></div>
-            </div>
-          </div>
-        </div>
-        <figcaption>Five users seen by an eight-antenna half-wavelength array. Fade the correlations to zero and the zero-forcing curve closes the 11.3&nbsp;dB gap.</figcaption>
-      </figure>
       <div class="ma-copy">
         <p>How close do fixed arrays get? The paper draws five users uniformly within \(\pm45^\circ\) of broadside, a hundred thousand times, for eight antennas. Spreading the antennas out helps, and a minimum-redundancy array helps more, but neither removes the offset.</p>
       </div>
@@ -143,22 +158,21 @@
         <figcaption>Each dot is a difference vector \(\mathbf e_{k\ell}\), labeled by its user pair. Each generator nulls the dots on its stack of parallel planes and colors its 4-cycle in the graph. All three together null all ten pairs with eight antennas. Drag to rotate.</figcaption>
       </figure>
       <div class="ma-copy">
-        <p>For directions in general position, which holds with probability one, the admissible subgraphs depend only on the dimension of the array. A linear array’s generator nulls a single edge, a planar array’s at most two, and a volumetric array’s up to a 4-cycle. The covering numbers follow in closed form:</p>
+        <p>For directions in general position, which holds with probability one, a generator of a three-dimensional array nulls at most four user pairs, and four only around a 4-cycle. The covering numbers then follow in closed form:</p>
       </div>
       <div class="ma-table-wrap">
         <table class="ma-table">
-          <caption>Fewest antennas \(2^M\) for \(K\) users, with \(M\) the covering number</caption>
+          <caption>Fewest antennas for \(K\) users</caption>
           <thead>
             <tr><th scope="col">Users \(K\)</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Linear</th><td>\(2^1\)</td><td>\(2^3\)</td><td>\(2^6\)</td><td>\(2^{10}\)</td><td>\(2^{15}\)</td><td>\(2^{21}\)</td><td>\(2^{28}\)</td></tr>
-            <tr><th scope="row">Planar</th><td>\(2^1\)</td><td>\(2^2\)</td><td>\(2^3\)</td><td>\(2^5\)</td><td>\(2^8\)</td><td>\(2^{11}\)</td><td>\(2^{14}\)</td></tr>
-            <tr class="ma-row-strong"><th scope="row">Volumetric</th><td>\(2^1\)</td><td>\(2^2\)</td><td>\(2^2\)</td><td>\(2^3\)</td><td>\(2^4\)</td><td>\(2^6\)</td><td>\(2^8\)</td></tr>
+            <tr><th scope="row">Covering number \(M\)</th><td>1</td><td>2</td><td>2</td><td>3</td><td>4</td><td>6</td><td>8</td></tr>
+            <tr class="ma-row-strong"><th scope="row">Antennas \(2^M\)</th><td>2</td><td>4</td><td>4</td><td>8</td><td>16</td><td>64</td><td>256</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="ma-copy ma-after">The higher the array’s dimension, the fewer antennas: five users need 1024 antennas on a line, 32 on a plane, and 8 in a volume. The same framework handles null steering, multipath, and minimum antenna spacings.</p>
+      <p class="ma-copy ma-after">Four users need only four antennas, as many as there are users, and five need eight. The same framework handles null steering, multipath, and minimum antenna spacings.</p>
     </section>
   </main>
 </body>

@@ -235,50 +235,55 @@ function frame(now) {
 /* ---------- 1. power offset ---------- */
 
 function offsetWidget() {
-  const gramCanvas = $('#ma-offset-gram');
   const plotCanvas = $('#ma-offset-plot');
+  const curveCanvas = $('#ma-offset-curve');
   const slider = $('#ma-offset-slider');
-  const gg = prep(gramCanvas); const gp = prep(plotCanvas);
-  const K = 5;
-  const G0r = [[1.0, 0.1235, 0.0624, 0.1365, -0.0006], [0.1235, 1.0, -0.0758, -0.1253, 0.1287], [0.0624, -0.0758, 1.0, 0.7815, -0.1127], [0.1365, -0.1253, 0.7815, 1.0, -0.0981], [-0.0006, 0.1287, -0.1127, -0.0981, 1.0]];
-  const G0i = [[0.0, 0.1876, -0.0278, 0.0213, 0.0015], [-0.1876, 0.0, 0.4614, 0.1381, 0.1855], [0.0278, -0.4614, 0.0, 0.5056, 0.1091], [-0.0213, -0.1381, -0.5056, 0.0, 0.4243], [-0.0015, -0.1855, -0.1091, -0.4243, 0.0]];
+  const readout = $('#ma-offset-value');
+  const gp = prep(plotCanvas); const gc = prep(curveCanvas);
+  const delta = (r) => -10 * Math.log10(1 - r * r);
 
   const draw = () => {
-    const u = Number(slider.value);
-    const fade = 1 - u * u * (3 - 2 * u);
-    const Gr = G0r.map((row, i) => row.map((v, j) => (i === j ? v : v * fade)));
-    const Gi = G0i.map((row, i) => row.map((v, j) => (i === j ? v : v * fade)));
-    drawGram(gg, Gr, Gi);
-    const { offset, dI } = powerOffset(Gr, Gi);
-    slider.setAttribute('aria-valuetext', `power offset ${offset.toFixed(1)} decibels`);
+    const r = Number(slider.value);
+    const offset = delta(r);
+    const keep = 1 - r * r;
+    readout.textContent = `${offset < 0.05 ? '0.0' : offset.toFixed(1)} dB`;
+    slider.setAttribute('aria-valuetext', `correlation ${r.toFixed(2)}, power offset ${offset.toFixed(1)} decibels`);
 
-    const orth = (db) => { const x = 10 ** (db / 10); let r = 0; for (let i = 0; i < K; i += 1) r += Math.log2(1 + Gr[i][i] * x); return r; };
-    const zf = (db) => { const x = 10 ** (db / 10); let r = 0; for (let i = 0; i < K; i += 1) r += Math.log2(1 + x / Math.max(dI[i], 1 / Gr[i][i])); return r; };
+    // Two users at equal SNR (array gain included): sum rates with and without correlation.
+    const orth = (db) => 2 * Math.log2(1 + 10 ** (db / 10));
+    const zf = (db) => 2 * Math.log2(1 + keep * 10 ** (db / 10));
     gp.clearRect(0, 0, gp.W, gp.H);
     const A = -10; const B = 40;
-    const ax = axes(gp, { x0: 74, y0: 342, w: 500, h: 320, xr: [A, B], yr: [0, 70], xt: [-10, 0, 10, 20, 30, 40], yt: [0, 20, 40, 60], fx: minus, xl: 'SNR [dB]', yl: 'Sum rate [bit/s/Hz]' });
+    const ax = axes(gp, { x0: 74, y0: 342, w: 500, h: 320, xr: [A, B], yr: [0, 30], xt: [-10, 0, 10, 20, 30, 40], yt: [0, 10, 20, 30], fx: minus, xl: 'SNR [dB]', yl: 'Sum rate [bit/s/Hz]' });
     curve(gp, ax, orth, A, B, 200, C.fg, 2.4);
     curve(gp, ax, zf, A, B, 200, C.acc, 2.4);
-    text(gp, 'Orthogonal users', ax.X(13), ax.Y(orth(13)) - 22, { size: 14, al: 'right' });
-    text(gp, 'Zero-forcing, correlated users', ax.X(23), ax.Y(zf(23)) + 22, { size: 14, col: C.acc, al: 'left' });
+    text(gp, 'Orthogonal users', ax.X(6), ax.Y(orth(6)) - 20, { size: 14, al: 'right' });
+    if (offset > 0.05) text(gp, 'Zero-forcing, correlated users', ax.X(24), ax.Y(zf(24)) + 24, { size: 14, col: C.acc, al: 'left' });
     if (offset > 0.05) {
-      const d1 = 35; const R = zf(d1);
-      let lo = A; let hi = d1;
-      for (let k = 0; k < 60; k += 1) { const m = (lo + hi) / 2; if (orth(m) < R) lo = m; else hi = m; }
-      const y = ax.Y(R); const x0 = ax.X(lo); const x1 = ax.X(d1);
+      const d1 = 36; const y = ax.Y(zf(d1));
+      const x0 = ax.X(d1 - offset); const x1 = ax.X(d1);
       line(gp, [x0, y], [x1, y], C.acc, 1.5);
-      for (const [x, s] of [[x0, 1], [x1, -1]]) {
-        path(gp, [[x, y], [x + 8 * s, y - 4.5], [x + 8 * s, y + 4.5]], true);
-        gp.fillStyle = C.acc;
-        gp.fill();
+      if (x1 - x0 > 18) {
+        for (const [x, s] of [[x0, 1], [x1, -1]]) {
+          path(gp, [[x, y], [x + 8 * s, y - 4.5], [x + 8 * s, y + 4.5]], true);
+          gp.fillStyle = C.acc;
+          gp.fill();
+        }
       }
       text(gp, `${offset.toFixed(1)} dB`, x0 - 12, y, { size: 18, col: C.acc, w: '650', al: 'right' });
     } else {
-      text(gp, '0 dB: the users are orthogonal', ax.X(-8), ax.Y(63), { size: 16, col: C.acc, w: '650', al: 'left' });
+      text(gp, '0 dB: the users are orthogonal', ax.X(-8), ax.Y(27), { size: 16, col: C.acc, w: '650', al: 'left' });
     }
+
+    // The closed form, with the current correlation marked.
+    gc.clearRect(0, 0, gc.W, gc.H);
+    const bx = axes(gc, { x0: 46, y0: 186, w: 236, h: 166, xr: [0, 1], yr: [0, 20], xt: [0, 0.5, 1], yt: [0, 10, 20] });
+    curve(gc, bx, delta, 0, 0.995, 200, C.acc, 2.2);
+    line(gc, [bx.X(r), bx.Y(0)], [bx.X(r), bx.Y(offset)], C.acc, 1, [3, 4]);
+    dot(gc, [bx.X(r), bx.Y(offset)], 6, '#fff', C.acc, 2.4);
   };
   slider.addEventListener('input', draw);
-  return { draw, canvases: [gg, gp] };
+  return { draw, canvases: [gp, gc] };
 }
 
 /* ---------- 1b. fixed arrays (Fig. 1 of the paper) ---------- */
@@ -345,8 +350,9 @@ function moveWidget() {
   }));
   let anim = 0;
   let lastValue = -1;
+  let touched = false;
   button.addEventListener('click', () => { anim = Number(slider.value) > 0.5 ? -1 : 1; });
-  slider.addEventListener('input', () => { anim = 0; });
+  slider.addEventListener('input', () => { anim = 0; touched = true; });
 
   const draw = (dt) => {
     if (anim) {
@@ -404,8 +410,9 @@ function moveWidget() {
       slider.setAttribute('aria-valuetext', `power offset ${offset.toFixed(1)} decibels`);
     }
   };
-  const animated = () => anim !== 0 || v.dragging || v.changed || !reduceMotion;
-  return { draw: (dt) => { v.changed = false; draw(dt); }, animated, element: canvas, canvases: [g, gg], reset: () => { lastValue = -1; } };
+  // The slider must redraw on its own: with reduced motion there is no running animation.
+  const animated = () => anim !== 0 || touched || v.dragging || v.changed || !reduceMotion;
+  return { draw: (dt) => { v.changed = false; touched = false; draw(dt); }, animated, element: canvas.closest('figure'), canvases: [g, gg], reset: () => { lastValue = -1; } };
 }
 
 /* ---------- 3. generators and graph covering ---------- */
@@ -524,7 +531,7 @@ function coverWidget() {
     if (changed) { changed = false; graph(); }
   };
   const animated = () => v.dragging || v.changed || !reduceMotion || changed;
-  return { draw: (dt) => { v.changed = false; draw(dt); }, animated, element: canvas, canvases: [g, gk, gx], redrawAll: () => { changed = true; } };
+  return { draw: (dt) => { v.changed = false; draw(dt); }, animated, element: canvas.closest('figure'), canvases: [g, gk, gx], redrawAll: () => { changed = true; } };
 }
 
 /* ---------- start ---------- */
