@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An interactive explanation of how bandwidth, aperture, and steering direction determine the RF-chain requirement for wideband beamforming.">
+  <meta name="description" content="Why analog beams squint over a wide band, and why a hybrid array needs only as many RF chains as there are symbols on the array.">
   <title>How many RF chains prevent beam squint? · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/beam-squint.css">
-  <script defer src="../assets/beam-squint.js"></script>
+  <link rel="stylesheet" href="../assets/beam-squint.css?v=2">
+  <script defer src="../assets/beam-squint.js?v=2"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
@@ -22,69 +22,175 @@
     </div>
   </header>
 
-  <main class="wrap paper-page squint-page" id="main">
+  <main class="wrap paper-page sq-page" id="main">
     <a class="back-link" href="../cv.html#paper-beam-squint">← Back to publications</a>
-    <h1>How many RF chains prevent beam squint?</h1>
-    <p class="squint-reference">Heedong Do, Namyoon Lee, Robert W. Heath Jr., and Angel Lozano<br>
-      “Hybrid arrays: How many RF chains are required to prevent beam squint?” <cite>IEEE Trans. Wireless Commun.</cite>, 2024</p>
-    <p class="squint-lead">A phase shifter steers the beam correctly at the center frequency. At other frequencies the same setting can steer it away from the receiver. A bank of analog beams lets a hybrid array recover most of that lost gain.</p>
+    <header class="sq-intro">
+      <h1>How many RF chains prevent beam squint?</h1>
+      <p class="sq-citation">Heedong Do, Namyoon Lee, Robert W. Heath Jr., and Angel Lozano<br>
+        “Hybrid arrays: How many RF chains are required to prevent beam squint?,” <cite>IEEE Trans. Wireless Commun.</cite>, 2024</p>
+      <p class="sq-lede">Wide bands come with large arrays, and large arrays are built with analog phase shifters, since one RF chain per antenna is too costly. A phase shifter is right at one frequency only, so over a wide band the beam squints away from the receiver. A hybrid array fixes this with a few RF chains. How many? As many as there are symbols on the array.</p>
+    </header>
 
-    <section class="squint-demo" aria-labelledby="squint-demo-title">
-      <figure class="squint-figure">
-        <h2 id="squint-demo-title">Gain toward the receiver</h2>
-        <div class="squint-legend" aria-hidden="true">
-          <span><i class="squint-hybrid-key"></i>Hybrid beamspace</span>
-          <span><i class="squint-analog-key"></i>Center-tuned analog</span>
-          <span><i class="squint-digital-key"></i>Fully digital</span>
-        </div>
-        <canvas id="squint-plot" width="640" height="320" role="img" aria-label="Power gain at the receiver across the band for a hybrid beam bank, one center-tuned analog beam, and fully digital beamforming." aria-describedby="squint-caption">A fully digital array maintains full gain across the band. The one-beam analog array loses gain away from the center when steering away from broadside.</canvas>
-        <figcaption id="squint-caption">Gain is normalized to the fully digital array. Change the RF-chain count to see how added beams cover more of the band.</figcaption>
-      </figure>
-
-      <div class="squint-controls">
-        <h2>Set the array and bandwidth</h2>
-        <p>Half-wavelength element spacing at 28 GHz. Steering angle is measured from broadside.</p>
-        <div class="squint-control">
-          <label for="squint-bandwidth">Bandwidth</label>
-          <output id="squint-bandwidth-value" for="squint-bandwidth" aria-hidden="true">4.0 GHz</output>
-          <input type="range" id="squint-bandwidth" min="0.2" max="12" step="0.2" value="4">
-        </div>
-        <div class="squint-control">
-          <label for="squint-elements">Antenna elements</label>
-          <output id="squint-elements-value" for="squint-elements" aria-hidden="true">96</output>
-          <input type="range" id="squint-elements" min="16" max="256" step="8" value="96">
-        </div>
-        <div class="squint-control">
-          <label for="squint-angle">Steering angle</label>
-          <output id="squint-angle-value" for="squint-angle" aria-hidden="true">50°</output>
-          <input type="range" id="squint-angle" min="0" max="75" step="1" value="50">
-        </div>
-        <div class="squint-control">
-          <label for="squint-chains">Hybrid RF chains</label>
-          <output id="squint-chains-value" for="squint-chains" aria-hidden="true">6</output>
-          <input type="range" id="squint-chains" min="1" max="96" step="1" value="6">
-        </div>
-        <button type="button" class="squint-reset" id="squint-reset">Reset</button>
-        <p id="squint-announcement" class="squint-visually-hidden" role="status"></p>
+    <section class="sq-section" aria-labelledby="why-title">
+      <h2 id="why-title">Why the beam squints</h2>
+      <div class="sq-copy">
+        <p>An array steers its beam toward a receiver at angle \(\theta\) from broadside. The wave from the array reaches the receiver from each antenna at a slightly different time: from two neighboring antennas, \(d\) apart, the paths differ by \(d\sin\theta\), a delay of \(d\sin\theta/c\). At a single frequency \(f\), a delay is just a phase, \(2\pi f d\sin\theta/c\), and a phase shifter at each antenna can undo it.</p>
+        <p>But the phase of a delay grows with frequency, while a phase shifter applies the same phase at every frequency. Set for the carrier \(f_c\), it is right only there. Above \(f_c\), the beam swings toward broadside; below, away from it. This is beam squint, and broadside, with no delay at all, is the only direction immune to it.</p>
       </div>
-
-      <dl class="squint-readouts">
-        <div><dt>Dispersion factor \(\alpha\)</dt><dd id="squint-alpha">–</dd></div>
-        <div><dt>Rounded chain estimate</dt><dd id="squint-threshold">–</dd></div>
-        <div><dt>Analog mean gain</dt><dd id="squint-analog-average">–</dd></div>
-        <div><dt>Hybrid mean gain</dt><dd id="squint-hybrid-average">–</dd></div>
-      </dl>
-      <noscript><p>Enable JavaScript to adjust the array and see the resulting gain curves.</p></noscript>
+      <figure class="sq-figure">
+        <div class="sq-overlay">
+          <canvas id="sq-pattern" data-w="720" data-h="300" data-nw="460" data-nh="560" role="img" aria-label="Beam pattern of a 16-element array at the center and both edges of the band, and the gain toward the receiver across the band"></canvas>
+        </div>
+        <div class="sq-controls">
+          <div class="sq-control">
+            <label for="sq-pattern-bw">Bandwidth \(W/f_c\) <output id="sq-pattern-bw-value">25%</output></label>
+            <input type="range" id="sq-pattern-bw" min="0" max="40" step="1" value="25">
+          </div>
+          <div class="sq-control">
+            <label for="sq-pattern-dir">Direction \(\theta\) <output id="sq-pattern-dir-value">40°</output></label>
+            <input type="range" id="sq-pattern-dir" min="-75" max="75" step="1" value="40">
+          </div>
+        </div>
+        <figcaption>The polar plot shows the beam of a 16-element array, set at \(f_c\) toward the receiver (triangle), at the center and at both edges of the band. The other plot shows the gain toward the receiver across frequency, relative to its peak, with the band shaded. A small array and a wide band keep the beams easy to see.</figcaption>
+      </figure>
     </section>
 
-    <section class="squint-explanation" aria-labelledby="squint-threshold-title">
-      <h2 id="squint-threshold-title">Bandwidth times delay</h2>
-      <p>For a linear array with aperture length \(L\) and steering angle \(\theta\), the projected aperture is \(L\lvert\sin\theta\rvert\). Dividing by the speed of light \(c\) gives the delay span across the aperture. The bandwidth \(W\) times that delay gives the dispersion factor.</p>
-      \[
-        \alpha = \frac{WL\lvert\sin\theta\rvert}{c}
-      \]
-      <p>One symbol occupies about \(c/W\) meters along its path, so \(\alpha\) counts how many symbol lengths fit across the projected aperture. A larger \(\alpha\) means more distinct spatial response patterns across the band. The paper shows that the number of RF chains needed to approach fully digital gain scales as \(\alpha\). The rounded estimate uses \(\lceil\alpha\rceil\) and at least one chain. For a finite array, compare the gain curves and mean gain as you add chains around that estimate.</p>
-      <p>The demo uses a single far-field path to one receiver and a fully connected uniform linear array. Each hybrid RF chain drives a fixed analog beam. The regular beam bank includes a center-tuned beam, and the digital weights combine the beams independently at each frequency.</p>
+    <section class="sq-section" aria-labelledby="symbols-title">
+      <h2 id="symbols-title">Symbols on the array</h2>
+      <div class="sq-copy">
+        <p>How strong is the squint? Picture the signal in space rather than in time. A symbol lasts about \(1/W\) seconds, so as it travels it stretches over \(c/W\) meters. Seen along the direction of the beam, an array of length \(L\) is only \(L\sin\theta\) long. The number of symbols that fit on it is the <em>dispersion factor</em></p>
+        \[
+          \alpha=\frac{L\sin\theta}{c/W}=\frac{W}{f_c}\cdot\frac{L\sin\theta}{\lambda}.
+        \]
+      </div>
+      <figure class="sq-figure">
+        <div class="sq-overlay">
+          <canvas id="sq-symbols" data-w="720" data-h="300" data-nw="460" data-nh="400" role="img" aria-label="A train of symbols, each c over W long, sweeping across a 16-element array from direction theta, with the number of symbols on the projected array"></canvas>
+        </div>
+        <div class="sq-controls">
+          <div class="sq-control">
+            <label for="sq-symbols-bw">Bandwidth \(W/f_c\) <output id="sq-symbols-bw-value">25%</output></label>
+            <input type="range" id="sq-symbols-bw" min="10" max="40" step="1" value="25">
+          </div>
+          <div class="sq-control">
+            <label for="sq-symbols-dir">Direction \(\theta\) <output id="sq-symbols-dir-value">40°</output></label>
+            <input type="range" id="sq-symbols-dir" min="-75" max="75" step="1" value="40">
+          </div>
+        </div>
+        <figcaption>The array of the figure above, receiving a wave from direction \(\theta\). Each band is one symbol, and each antenna takes the shade of the symbol it is receiving. The dashed lines are the wavefronts through the two end antennas, \(L\sin\theta\) apart along the wave.</figcaption>
+      </figure>
+      <div class="sq-copy">
+        <p>With a fraction of a symbol on the array, every antenna sees the same symbol at once, and a phase is as good as a delay. With several symbols on it, the antennas see different symbols, and no one phase per antenna lines them all up. A single analog beam loses 3&nbsp;dB at the band edges once \(\alpha\approx0.886\), close to one symbol, for practically any number of antennas.</p>
+        <p>Only the product matters: the bandwidth as a fraction of the carrier, times the projected length of the array in wavelengths. Steering away from broadside, widening the band, and enlarging the array all add symbols.</p>
+      </div>
+    </section>
+
+    <section class="sq-section" aria-labelledby="chains-title">
+      <h2 id="chains-title">How many RF chains?</h2>
+      <div class="sq-copy">
+        <p>A fully digital array, with one RF chain per antenna, applies a different beamformer at every frequency and never squints. A hybrid array has \(N_{\mathrm{RF}}\) chains: an analog network of phase shifters forms \(N_{\mathrm{RF}}\) beams, and the digital stage combines them, frequency by frequency. How few beams will do?</p>
+        <p>Collect the channel of the array at every frequency in the band. At broadside, it is the same at every frequency, and one beam captures all of it. Away from broadside, the channels differ from one frequency to the next, yet they stay within about \(\alpha\) directions. The best analog network points its \(N_{\mathrm{RF}}\) beams in the strongest of these directions, and keeps their share of the gain.</p>
+      </div>
+      <figure class="sq-figure">
+        <div class="sq-overlay">
+          <canvas id="sq-eigen" data-w="720" data-h="300" data-nw="460" data-nh="560" role="img" aria-label="Share of the gain carried by each direction, strongest first, and the gain of the best hybrid array versus the number of RF chains"></canvas>
+        </div>
+        <div class="sq-controls">
+          <div class="sq-control">
+            <label for="sq-eigen-alpha">Symbols on the array \(\alpha\) <output id="sq-eigen-alpha-value">3.3</output></label>
+            <input type="range" id="sq-eigen-alpha" min="0.5" max="8" step="0.1" value="3.3">
+          </div>
+          <div class="sq-control">
+            <label for="sq-eigen-nrf">RF chains \(N_{\mathrm{RF}}\) <output id="sq-eigen-nrf-value">2</output></label>
+            <input type="range" id="sq-eigen-nrf" min="1" max="12" step="1" value="2">
+          </div>
+        </div>
+        <figcaption>A 128-element array. The bars show the share of the gain carried by each direction, strongest first; the \(N_{\mathrm{RF}}\) beams capture the ones in color. The curve shows the gain of the best hybrid array relative to a fully digital one, versus the number of RF chains. Dashed: the limit for large arrays.</figcaption>
+      </figure>
+      <div class="sq-copy">
+        <p>The shares form a staircase: about \(\alpha\) directions of share \(1/\alpha\) each, and next to nothing beyond. As the array grows, the staircase sharpens, and the gain relative to a fully digital array tends to</p>
+        \[
+          \min\Bigl(\frac{N_{\mathrm{RF}}}{\alpha},\,1\Bigr).
+        \]
+        <p>Past \(\alpha\) RF chains, a hybrid array beamforms as well as a fully digital one: no squint. The limit is reached early, for any \(\alpha\): \(\lceil\alpha\rceil+1\) chains already keep about 99% of the gain.</p>
+      </div>
+    </section>
+
+    <section class="sq-section" aria-labelledby="bank-title">
+      <h2 id="bank-title">A bank of beams is enough</h2>
+      <div class="sq-copy">
+        <p>The best beams depend on \(\alpha\) and need amplitude control at each antenna. A much simpler network does as well for large arrays. Squint turns frequency into direction, so a beam tilted slightly off the receiver is right at some other frequency in the band. A bank of \(N_{\mathrm{RF}}\) beams, each one beamwidth from the next, splits the band into slices of width \(W/\alpha\), one per beam, and the digital stage picks the right beams at each frequency.</p>
+      </div>
+      <figure class="sq-figure">
+        <div class="sq-overlay">
+          <canvas id="sq-bank" data-w="720" data-h="300" data-nw="460" data-nh="340" role="img" aria-label="Gain across the band of a hybrid array with a bank of beams, each beam covering a slice of the band"></canvas>
+        </div>
+        <div class="sq-controls">
+          <div class="sq-control">
+            <label for="sq-bank-alpha">Symbols on the array \(\alpha\) <output id="sq-bank-alpha-value">3.3</output></label>
+            <input type="range" id="sq-bank-alpha" min="0.5" max="8" step="0.1" value="3.3">
+          </div>
+          <div class="sq-control">
+            <label for="sq-bank-nrf">RF chains \(N_{\mathrm{RF}}\) <output id="sq-bank-nrf-value">1</output></label>
+            <input type="range" id="sq-bank-nrf" min="1" max="10" step="1" value="1">
+          </div>
+        </div>
+        <figcaption>Gain across the band of a 128-element array with a bank of \(N_{\mathrm{RF}}\) beams, relative to a fully digital array. Thin: what each beam delivers alone. Thick: the total, after the digital stage combines the beams. Dotted: the average over the band. With one RF chain, this is a plain analog array.</figcaption>
+      </figure>
+      <div class="sq-copy">
+        <p>With about \(\alpha\) beams, the slices cover the band, and the bank is as good as the best network, asymptotically, using phase shifters alone. The gain dips between slices, by at most 3.92&nbsp;dB for \(\alpha=1\), where the next beam takes over. Each RF chain also needs only its own part of the band: processing twice its slice costs 0.45&nbsp;dB.</p>
+      </div>
+    </section>
+
+    <section class="sq-section" aria-labelledby="planar-title">
+      <h2 id="planar-title">Planar arrays</h2>
+      <div class="sq-copy">
+        <p>For a planar array, the length that counts is the shadow of the array along the beam direction, the longest segment it projects onto that direction. With \(\alpha_x\) and \(\alpha_y\) the dispersion factors of a row and of a column,</p>
+        \[
+          \alpha=|\alpha_x|+|\alpha_y|,
+        \]
+        <p>and again about \(\alpha\) RF chains prevent the squint. The shadow is longest along the diagonal, so an array meant to beamform in every direction counts the symbols on its diagonal. Steering rows and columns separately, a common design, would instead need \(\alpha_x\alpha_y\) chains, which grows with the square of the bandwidth.</p>
+      </div>
+      <figure class="sq-figure">
+        <div class="sq-overlay">
+          <canvas id="sq-planar" data-w="720" data-h="300" data-nw="460" data-nh="380" role="img" aria-label="A square array seen from above with symbols sweeping across it, and the shadow of the array along the wave, longest along the diagonal"></canvas>
+        </div>
+        <div class="sq-controls">
+          <div class="sq-control">
+            <label for="sq-planar-az">Azimuth <output id="sq-planar-az-value">20°</output></label>
+            <input type="range" id="sq-planar-az" min="0" max="90" step="1" value="20">
+          </div>
+        </div>
+        <figcaption>A 16×16 array seen from above, receiving a wave along its plane with \(W=0.2f_c\). The arrow segment is the shadow of the array along the wave, between the wavefronts through the two outermost corners. It is shortest along a side and longest along the diagonal.</figcaption>
+      </figure>
+      <div class="sq-copy">
+        <p>Two examples, for beams in any direction. Since only the product of the relative bandwidth and the size in wavelengths matters, both are read from the same table in the paper.</p>
+      </div>
+      <div class="sq-table-wrap">
+        <table class="sq-table">
+          <thead>
+            <tr><th scope="col"></th><th scope="col">5G</th><th scope="col">Sub-THz</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Array</th><td>16×16 at 30&nbsp;GHz, 8&nbsp;cm wide</td><td>128×128 at 300&nbsp;GHz, 6.4&nbsp;cm wide</td></tr>
+            <tr><th scope="row">Bandwidth</th><td>800&nbsp;MHz</td><td>10&nbsp;GHz</td></tr>
+            <tr><th scope="row">Symbols on the diagonal \(\alpha\)</th><td>0.30</td><td>3.02</td></tr>
+            <tr class="sq-row-strong"><th scope="row">RF chains for 99%, \(\lceil\alpha\rceil+1\)</th><td>2</td><td>5</td></tr>
+            <tr><th scope="row">RF chains, fully digital</th><td>256</td><td>16,384</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sq-section" aria-labelledby="carrier-title">
+      <h2 id="carrier-title">Bandwidth, not the carrier</h2>
+      <div class="sq-copy">
+        <p>Take a linear array of length \(L\) that must beamform in every direction. A fully digital array needs a chain per antenna, and a hybrid array one per symbol on the array:</p>
+        \[
+          \underbrace{\frac{2f_cL}{c}}_{\text{fully digital}}\qquad\text{versus}\qquad\underbrace{\frac{WL}{c}}_{\text{hybrid}}.
+        \]
+        <p>The carrier sets how many antennas fit on the array; the bandwidth sets how many RF chains they need. With that many chains, the hybrid array takes one digital sample per symbol on the array. Planar arrays widen the gap further, because the antennas grow with the area and the chains only with the diagonal. The same count holds when each chain of a linear array connects to just one subarray, which saves phase shifters too.</p>
+      </div>
     </section>
   </main>
 </body>
