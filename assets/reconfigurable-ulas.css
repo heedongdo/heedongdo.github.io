@@ -399,3 +399,22 @@ fieldset.ula-size {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.ula-text-button {
+  padding: .2rem 0;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  font-size: .92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ula-text-button:hover {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.ula-text-button-icon {
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: .4em;
+  vertical-align: -.17em;
+}
