@@ -7,7 +7,7 @@
   <title>Beamforming with nonideal phase shifters · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
   <link rel="stylesheet" href="../assets/phase-shifters.css?v=3">
-  <script defer src="../assets/phase-shifters.js?v=3"></script>
+  <script defer src="../assets/phase-shifters.js?v=4"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
@@ -154,7 +154,31 @@
 
       <h3 class="ps-subhead">The loss hardens</h3>
       <div class="ps-copy">
-        <p>Arrays in satellites, and soon in 6G base stations, carry over a thousand antennas. In that regime, the loss does more than respect the bound: for any stationary and ergodic fading, correlated or not, both the optimum and rounding converge to it as the array grows. The optimum gets there much more slowly, so at practical array sizes it still pays off, especially for coarse phase shifters. With eight on/off antennas and uncorrelated fading, the optimum loses 5.1&nbsp;dB and rounding 7.9&nbsp;dB, against the bound of 9.9&nbsp;dB. With strong correlation, convergence is slower still: with on/off phase shifters, rounding switches every antenna off for more than one channel in ten up to 16 antennas, and the optimum still loses only 8.0&nbsp;dB at 1,024. The limit is the same.</p>
+        <p>Arrays in satellites, and soon in 6G base stations, carry over a thousand antennas. In that regime, the loss does more than respect the bound: for any stationary and ergodic fading, correlated or not, both the optimum and rounding converge to it as the array grows.</p>
+        <p>The polygon shows why. In a direction \(\phi\), the sum of the polygons \(h_n\operatorname{conv}\mathcal W\) reaches \(\sum_n|h_n|\,r(\phi-\theta_n)\), with \(r\) the reach of \(\operatorname{conv}\mathcal W\) as above. When the channel phases are spread uniformly, the copies of \(\operatorname{conv}\mathcal W\) point every which way, and the sum evens out across directions, toward \(g_{\mathrm{ideal}}\) times the average reach. The polygon rounds out into a circle of radius \(g_{\mathrm{ideal}}\) times the perimeter over \(2\pi\), and every corner ends up on it: the farthest one, which is the optimum, and the one that rounding at any \(\phi\) finds.</p>
+      </div>
+      <figure class="ps-figure">
+        <canvas id="ps-round" class="ps-plot" data-w="560" data-h="400" role="img" aria-label="The Minkowski sum of the polygons h_n conv W, scaled by the ideal gain, rounding out into a circle of radius perimeter over 2 pi as the number of antennas grows"></canvas>
+        <div class="ps-controls">
+          <div class="ps-control">
+            <label for="ps-round-set">Phase shifter</label>
+            <select id="ps-round-set">
+              <option value="onoff" selected>On/off</option>
+              <option value="twobit">2-bit phases</option>
+              <option value="fig2">3-bit, uneven</option>
+            </select>
+          </div>
+          <div class="ps-control">
+            <label for="ps-round-n">Antennas <output id="ps-round-n-value">16</output></label>
+            <input type="range" id="ps-round-n" min="2" max="10" step="1" value="4" aria-valuetext="16 antennas">
+          </div>
+          <button type="button" class="ps-button" id="ps-round-new">New channel</button>
+        </div>
+        <p class="ps-count" id="ps-round-count" aria-live="polite">—</p>
+        <figcaption>The hull of all received signals, scaled by \(g_{\mathrm{ideal}}\), for an i.i.d. Rayleigh channel; adding antennas keeps the earlier ones. The dashed circle has radius equal to the perimeter of \(\operatorname{conv}\mathcal W\) over \(2\pi\). Blue: the optimum, the farthest corner. Red: rounding at \(\phi=0\). As the array grows, the polygon rounds out onto the circle and both points with it.</figcaption>
+      </figure>
+      <div class="ps-copy">
+        <p>The optimum gets there much more slowly, so at practical array sizes it still pays off, especially for coarse phase shifters. With eight on/off antennas and uncorrelated fading, the optimum loses 5.1&nbsp;dB and rounding 7.9&nbsp;dB, against the bound of 9.9&nbsp;dB. With strong correlation, convergence is slower still: with on/off phase shifters, rounding switches every antenna off for more than one channel in ten up to 16 antennas, and the optimum still loses only 8.0&nbsp;dB at 1,024. The limit is the same.</p>
       </div>
       <figure class="ps-figure">
         <div class="ps-toggles ps-fading" role="group" aria-label="Fading">

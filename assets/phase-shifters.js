@@ -492,6 +492,61 @@ function geoWidget() {
   return { draw, canvases: [g], element: $('#ps-geo').closest('figure'), animated: () => dirty };
 }
 
+/* ---------- 7b. the Minkowski sum rounds out into a circle ---------- */
+
+function roundWidget() {
+  const canvas = $('#ps-round');
+  const g = prep(canvas);
+  const select = $('#ps-round-set');
+  const slider = $('#ps-round-n');
+  const nOut = $('#ps-round-n-value');
+  const count = $('#ps-round-count');
+  const CX = 280; const CY = 200;
+  let seed = 11; let H = []; let dirty = true;
+  const perimeter = (P) => (P.length === 2 ? 2 * abs([P[1][0] - P[0][0], P[1][1] - P[0][1]]) : P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + abs([q[0] - p[0], q[1] - p[1]]); }, 0));
+  const draw1024 = () => { const R = rng(seed); H = Array.from({ length: 1024 }, () => gauss(R)); };
+  draw1024();
+  select.addEventListener('change', () => { dirty = true; });
+  slider.addEventListener('input', () => { dirty = true; });
+  $('#ps-round-new').addEventListener('click', () => { seed += 1; draw1024(); dirty = true; });
+  const db = (x) => (-20 * Math.log10(x)).toFixed(1);
+
+  const draw = () => {
+    dirty = false;
+    const d = PS.harden[select.value];
+    const N = 2 ** Number(slider.value);
+    nOut.textContent = String(N);
+    slider.setAttribute('aria-valuetext', `${N} antennas`);
+    const h = H.slice(0, N);
+    const gi = h.reduce((s, x) => s + abs(x), 0);
+    const V = minkowski(h.map((x) => d.hull.map((w) => mul(w, x)))).V.map((p) => [p[0] / gi, p[1] / gi]);
+    const bound = perimeter(d.hull) / TAU;
+    const best = farthest(V);
+    // Rounding at phi = 0: the corner that reaches farthest along the real axis.
+    const round = V.reduce((b, p) => (p[0] > b[0] + 1e-12 ? p : b));
+    const sc = 165 / Math.max(1.12 * bound, abs(best));
+    const P = (p) => [CX + sc * p[0], CY - sc * p[1]];
+    g.clearRect(0, 0, g.W, g.H);
+    line(g, [20, CY], [g.W - 20, CY], '#bcc3bd', 1);
+    line(g, [CX, 8], [CX, g.H - 8], '#bcc3bd', 1);
+    path(g, V.map(P), true);
+    g.fillStyle = 'rgba(156, 116, 16, 0.22)';
+    g.fill();
+    g.strokeStyle = C.gold;
+    g.lineWidth = 1.8;
+    g.stroke();
+    dot(g, [CX, CY], bound * sc, null, C.fg, 1.5, [6, 5]);
+    text(g, 'perimeter / 2π', CX + bound * sc * 0.72 + 8, CY - bound * sc * 0.72 - 10, { size: 13, col: C.mut, al: 'left' });
+    line(g, [CX, CY], P(round), C.red, 2);
+    dot(g, P(round), 6, C.red, '#fff', 1.4);
+    line(g, [CX, CY], P(best), C.blu, 2.4);
+    dot(g, P(best), 6.5, C.blu, '#fff', 1.5);
+    const r0 = abs(round) < 1e-9 ? 'rounding at φ = 0 switches every antenna off' : `rounding at φ = 0 loses ${db(abs(round))} dB`;
+    count.textContent = `${N} antennas: the optimum loses ${db(abs(best))} dB and ${r0}; the circle is at ${db(bound)} dB.`;
+  };
+  return { draw, canvases: [g], element: canvas.closest('figure'), animated: () => dirty };
+}
+
 /* ---------- 8. the loss hardens to the bound ---------- */
 
 function hardenWidget() {
@@ -560,7 +615,7 @@ function hardenWidget() {
 
 /* ---------- start ---------- */
 
-const all = [gallery('#ps-sets', false), priorWidget(), msumWidget(), bfmWidget(), minkWidget(), geoWidget(), gallery('#ps-hulls', true), hardenWidget()];
+const all = [gallery('#ps-sets', false), priorWidget(), msumWidget(), bfmWidget(), minkWidget(), geoWidget(), gallery('#ps-hulls', true), roundWidget(), hardenWidget()];
 all.forEach((w) => register(w.element, w.draw, w.animated));
 let resizeTimer = 0;
 window.addEventListener('resize', () => {
