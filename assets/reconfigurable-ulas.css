@@ -378,7 +378,7 @@ fieldset.ula-size {
 #ula-sum-plot {
   display: block;
   width: 100%;
-  aspect-ratio: 720 / 330;
+  aspect-ratio: 720 / 300;
 }
 .ula-grab {
   cursor: grab;

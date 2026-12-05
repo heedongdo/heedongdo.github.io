@@ -445,35 +445,27 @@ function drawBound() {
 for (const input of document.querySelectorAll('input[name="ula-bound-size"]')) input.addEventListener('change', resetBound);
 document.querySelector('#ula-bound-redraw').addEventListener('click', resetBound);
 
-/* ---------- random 3x3 geometries: the eigenvalues always add up to 9 ---------- */
+/* ---------- random 2x2 geometries: the two gains always add up to 4 ---------- */
 
 const sumPlot = document.querySelector('#ula-sum-plot');
 const sumReadout = document.querySelector('#ula-sum-readout');
-const SUM_W = 720;
-const SUM_H = 330;
-const sumState = { history: [], geometry: null, yaw: 0.75, pitch: 0.42, count: 0 };
-const antennaColors = ['#005f59', '#994519', '#2f5f86'];
+const sumState = { history: [], geometry: null, count: 0 };
+const antennaColors = ['#005f59', '#994519'];
 
 function randomGeometry() {
   // Units of wavelength: antennas within an S-by-S square on each plane, planes 12 apart. The
-  // aperture S varies from draw to draw (1.5 to 8.5): small apertures give nearly one stream.
-  const S = 1.5 * 2 ** (2.5 * Math.random());
+  // aperture S varies from draw to draw (4 to 10): small apertures give nearly one stream.
+  const S = 4 * 2.5 ** Math.random();
   const spot = (z) => [S * (Math.random() - 0.5), S * (Math.random() - 0.5), z];
-  const tx = [0, 1, 2].map(() => spot(0));
-  const rx = [0, 1, 2].map(() => spot(12));
+  const tx = [spot(0), spot(0)];
+  const rx = [spot(12), spot(12)];
   // h_ij = exp(-j 2 pi r_ij), unit magnitude for every pair.
   const phase = rx.map((r) => tx.map((t) => -2 * Math.PI * Math.hypot(r[0] - t[0], r[1] - t[1], r[2] - t[2])));
-  // Eigenvalues of the Hermitian H^H H through its real 6x6 embedding (each appears twice).
-  const re = (i, j) => [0, 1, 2].reduce((sum, k) => sum + Math.cos(phase[k][j] - phase[k][i]), 0);
-  const im = (i, j) => [0, 1, 2].reduce((sum, k) => sum + Math.sin(phase[k][j] - phase[k][i]), 0);
-  const big = Array.from({ length: 6 }, (_, r) => Array.from({ length: 6 }, (_, c) => {
-    const i = r % 3; const j = c % 3;
-    if ((r < 3) === (c < 3)) return re(i, j);
-    return r < 3 ? -im(i, j) : im(i, j);
-  }));
-  const eig = symmetricEigenvalues(big).sort((x, y) => y - x);
-  const gains = [eig[0], eig[2], eig[4]].map((g) => Math.max(0, g));
-  return { tx, rx, phase, gains };
+  // H^H H = [[2, z], [conj z, 2]] with z = h_1^H h_2, so the gains are 2 +- |z|.
+  const zr = Math.cos(phase[0][1] - phase[0][0]) + Math.cos(phase[1][1] - phase[1][0]);
+  const zi = Math.sin(phase[0][1] - phase[0][0]) + Math.sin(phase[1][1] - phase[1][0]);
+  const m = Math.hypot(zr, zi);
+  return { tx, rx, phase, gains: [2 + m, Math.max(0, 2 - m)] };
 }
 
 function newGeometry() {
@@ -482,7 +474,7 @@ function newGeometry() {
   if (sumState.history.length > 400) sumState.history.shift();
   sumState.count += 1;
   const g = sumState.geometry.gains;
-  sumReadout.textContent = `Geometry ${sumState.count}: λ = (${g.map((x) => x.toFixed(2)).join(', ')}), which add up to ${(g[0] + g[1] + g[2]).toFixed(2)}.`;
+  sumReadout.textContent = `Geometry ${sumState.count}: λ₁ = ${g[0].toFixed(2)} and λ₂ = ${g[1].toFixed(2)}, which add up to ${(g[0] + g[1]).toFixed(2)}.`;
   drawSum();
 }
 
@@ -491,23 +483,27 @@ function drawSum() {
   const width = sumPlot.clientWidth;
   if (!context || !width || !sumState.geometry) return;
   const density = window.devicePixelRatio || 1;
-  const scale = width / SUM_W;
+  // Wide screens: one row. Narrow screens: geometry and clocks on top, the gains below.
+  const narrow = width < 560;
+  const W = narrow ? 460 : 720;
+  const H = narrow ? 570 : 300;
+  sumPlot.style.aspectRatio = `${W} / ${H}`;
+  const scale = width / W;
   sumPlot.width = Math.round(width * density);
-  sumPlot.height = Math.round(width * SUM_H / SUM_W * density);
+  sumPlot.height = Math.round(width * H / W * density);
   context.setTransform(density * scale, 0, 0, density * scale, 0, 0);
   context.lineCap = 'round';
   const { tx, rx, phase, gains } = sumState.geometry;
-  const font = (size, weight = '') => `${weight} ${size}px system-ui, sans-serif`;
-  const label = (value, x, y, color = ink, size = 13, align = 'center') => {
+  const label = (value, x, y, color = ink, size = 15, align = 'center', weight = '600') => {
     context.fillStyle = color;
-    context.font = font(size, '600');
+    context.font = `${weight} ${size}px system-ui, sans-serif`;
     context.textAlign = align;
     context.textBaseline = 'middle';
     context.fillText(value, x, y);
   };
-  const seg = (a, b, color, w = 1, dash = []) => {
+  const seg = (p, q, color, w = 1, dash = []) => {
     context.strokeStyle = color; context.lineWidth = w; context.setLineDash(dash);
-    context.beginPath(); context.moveTo(a[0], a[1]); context.lineTo(b[0], b[1]); context.stroke(); context.setLineDash([]);
+    context.beginPath(); context.moveTo(p[0], p[1]); context.lineTo(q[0], q[1]); context.stroke(); context.setLineDash([]);
   };
   const disc = (c, r, fill, stroke, w = 1) => {
     context.beginPath(); context.arc(c[0], c[1], r, 0, 2 * Math.PI);
@@ -515,94 +511,61 @@ function drawSum() {
     if (stroke) { context.strokeStyle = stroke; context.lineWidth = w; context.stroke(); }
   };
 
-  // Left: an oblique view of the two planes and the nine links.
-  const P = ([x, y, z]) => [44 + z * 13 + y * 5.5, 165 - x * 13 + y * 4.5];
+  // Left: an oblique view of the two planes and the four links.
+  const P = ([x, y, z]) => [40 + z * 13.5 + y * 4.5, 140 - x * 10.5 + y * 3.7];
   for (const z of [0, 12]) {
-    const corners = [[-4.4, -4.4], [4.4, -4.4], [4.4, 4.4], [-4.4, 4.4]].map(([x, y]) => P([x, y, z]));
+    const corners = [[-5.4, -5.4], [5.4, -5.4], [5.4, 5.4], [-5.4, 5.4]].map(([x, y]) => P([x, y, z]));
     context.beginPath(); corners.forEach((c, i) => (i ? context.lineTo(c[0], c[1]) : context.moveTo(c[0], c[1]))); context.closePath();
     context.fillStyle = 'rgba(0, 95, 89, 0.05)'; context.fill(); context.strokeStyle = grid; context.lineWidth = 1; context.stroke();
   }
-  rx.forEach((r) => tx.forEach((t, j) => seg(P(t), P(r), 'rgba(80, 94, 89, 0.28)', 1)));
-  tx.forEach((t, j) => { disc(P(t), 5.5, antennaColors[j], '#fff', 1.2); label(`T${j + 1}`, P(t)[0] - 12, P(t)[1] - 10, antennaColors[j], 12); });
-  rx.forEach((r, i) => { disc(P(r), 5.5, '#fff', ink, 1.8); label(`R${i + 1}`, P(r)[0] + 13, P(r)[1] - 10, ink, 12); });
-  label('Transmit', P([0, 0, 0])[0], 300, ink, 13);
-  label('Receive', P([0, 0, 12])[0], 300, ink, 13);
+  rx.forEach((r) => tx.forEach((t, j) => seg(P(t), P(r), antennaColors[j], 1.3)));
+  // Each label goes on the side away from its partner, so close pairs stay readable.
+  const away = (pts, k) => (P(pts[k])[1] <= P(pts[1 - k])[1] ? -12 : 13);
+  tx.forEach((t, j) => { disc(P(t), 6.5, antennaColors[j], '#fff', 1.4); label(`T${j + 1}`, P(t)[0] - 14, P(t)[1] + away(tx, j), antennaColors[j]); });
+  rx.forEach((r, i) => { disc(P(r), 6.5, '#fff', ink, 2); label(`R${i + 1}`, P(r)[0] + 15, P(r)[1] + away(rx, i)); });
+  label('Transmit', P([0, 0, 0])[0], 278, ink, 15, 'center', '500');
+  label('Receive', P([0, 0, 12])[0], 278, ink, 15, 'center', '500');
 
-  // Middle: the nine entries as clocks, row R_i, column T_j.
-  const cx0 = 312; const cy0 = 92; const step = 66; const rad = 25;
-  for (let j = 0; j < 3; j += 1) label(`T${j + 1}`, cx0 + j * step, 36, antennaColors[j], 13);
-  for (let i = 0; i < 3; i += 1) {
-    label(`R${i + 1}`, cx0 - 50, cy0 + i * step, ink, 13);
-    for (let j = 0; j < 3; j += 1) {
+  // Middle: the four entries as clocks, row R_i, column T_j.
+  const cx0 = narrow ? 312 : 330; const cy0 = 110; const step = 88; const rad = 34;
+  for (let j = 0; j < 2; j += 1) label(`T${j + 1}`, cx0 + j * step, 50, antennaColors[j]);
+  for (let i = 0; i < 2; i += 1) {
+    label(`R${i + 1}`, cx0 - 58, cy0 + i * step);
+    for (let j = 0; j < 2; j += 1) {
       const c = [cx0 + j * step, cy0 + i * step];
-      disc(c, rad, '#fff', grid, 1.2);
+      disc(c, rad, '#fff', grid, 1.3);
       for (let k = 0; k < 12; k += 1) {
-        const a = k * Math.PI / 6;
-        seg([c[0] + 0.82 * rad * Math.cos(a), c[1] + 0.82 * rad * Math.sin(a)], [c[0] + 0.95 * rad * Math.cos(a), c[1] + 0.95 * rad * Math.sin(a)], grid, 1);
+        const t = k * Math.PI / 6;
+        seg([c[0] + 0.82 * rad * Math.cos(t), c[1] + 0.82 * rad * Math.sin(t)], [c[0] + 0.95 * rad * Math.cos(t), c[1] + 0.95 * rad * Math.sin(t)], grid, 1);
       }
-      const a = phase[i][j];
-      seg(c, [c[0] + 0.8 * rad * Math.cos(a), c[1] - 0.8 * rad * Math.sin(a)], antennaColors[j], 2.6);
-      disc(c, 2.4, ink);
+      const t = phase[i][j];
+      seg(c, [c[0] + 0.8 * rad * Math.cos(t), c[1] - 0.8 * rad * Math.sin(t)], antennaColors[j], 3);
+      disc(c, 3, ink);
     }
   }
 
-  // Right: the eigenvalue triplet in 3D, on the triangle where the gains add up to 9.
-  const { yaw, pitch } = sumState;
-  const s3 = 12.5; const ox = 594; const oy = 214;
-  const Q = ([a, b, c]) => {
-    const x1 = a * Math.cos(yaw) - b * Math.sin(yaw);
-    const y1 = a * Math.sin(yaw) + b * Math.cos(yaw);
-    return [ox + s3 * x1, oy - s3 * (c * Math.cos(pitch) - y1 * Math.sin(pitch))];
-  };
-  const axisEnd = 10;
-  [[axisEnd, 0, 0], [0, axisEnd, 0], [0, 0, axisEnd]].forEach((e, k) => {
-    seg(Q([0, 0, 0]), Q(e), ink, 1.2);
-    const q = Q(e.map((v) => v * 1.1));
-    label(`λ${'₁₂₃'[k]}`, q[0], q[1], ink, 13);
-  });
-  const tri = [[9, 0, 0], [0, 9, 0], [0, 0, 9]].map(Q);
-  context.beginPath(); tri.forEach((c, i) => (i ? context.lineTo(c[0], c[1]) : context.moveTo(c[0], c[1]))); context.closePath();
-  context.fillStyle = 'rgba(0, 95, 89, 0.10)'; context.fill(); context.strokeStyle = 'rgba(0, 95, 89, 0.55)'; context.lineWidth = 1.2; context.stroke();
-  [[9, 0, 0], [0, 9, 0], [0, 0, 9]].forEach((v) => { const q = Q(v); label('9', q[0] + (q[0] < ox ? -8 : 8), q[1] + 9, C_MUTED, 11); });
-  sumState.history.slice(0, -1).forEach((g) => disc(Q(g), 2.6, 'rgba(0, 95, 89, 0.5)'));
-  const q = Q(gains);
-  seg(Q([gains[0], gains[1], 0]), q, 'rgba(153, 69, 25, 0.5)', 1, [3, 3]);
-  seg(Q([gains[0], 0, 0]), Q([gains[0], gains[1], 0]), 'rgba(153, 69, 25, 0.5)', 1, [3, 3]);
-  disc(q, 5.5, ochre, '#fff', 1.4);
+  // Right: the gains (lambda_1, lambda_2) on the line where they add up to 4.
+  const x0 = narrow ? 140 : 492; const y0 = narrow ? 530 : 250; const unit = 46;
+  const X = (v) => x0 + unit * v;
+  const Y = (v) => y0 - unit * v;
+  context.font = '500 13px system-ui, sans-serif';
+  for (let v = 0; v <= 4; v += 1) {
+    seg([X(v), Y(0)], [X(v), Y(4.4)], v ? grid : ink, 1);
+    seg([X(0), Y(v)], [X(4.4), Y(v)], v ? grid : ink, 1);
+    if (v) { label(String(v), X(v), y0 + 14, ink, 13, 'center', '500'); label(String(v), x0 - 10, Y(v), ink, 13, 'right', '500'); }
+  }
+  label('λ₁', X(4.4) + 12, y0, ink, 15);
+  label('λ₂', x0, Y(4.4) - 14, ink, 15);
+  seg([X(4), Y(0)], [X(2), Y(2)], 'rgba(0, 95, 89, 0.7)', 2.4);
+  seg([X(2), Y(2)], [X(0), Y(4)], 'rgba(0, 95, 89, 0.45)', 1.6, [5, 5]);
+  label('λ₁ + λ₂ = 4', X(2.25) + 6, Y(2.25) - 12, teal, 13, 'left');
+  label('4 + 0', X(4) + 6, Y(0) - 14, ink, 12, 'left', '500');
+  label('2 + 2', X(2) - 8, Y(2) + 2, ink, 12, 'right', '500');
+  sumState.history.slice(0, -1).forEach((g) => disc([X(g[0]), Y(g[1])], 3, 'rgba(0, 95, 89, 0.45)'));
+  disc([X(gains[0]), Y(gains[1])], 6.5, ochre, '#fff', 1.6);
 }
 
-const C_MUTED = '#5d6964';
-{
-  let last = null;
-  sumPlot.addEventListener('pointerdown', (event) => { last = [event.clientX, event.clientY]; sumPlot.setPointerCapture(event.pointerId); });
-  sumPlot.addEventListener('pointermove', (event) => {
-    if (!last) return;
-    const k = SUM_W / sumPlot.clientWidth * 0.01;
-    sumState.yaw += (event.clientX - last[0]) * k;
-    sumState.pitch = Math.max(-0.2, Math.min(1.4, sumState.pitch + (event.clientY - last[1]) * k));
-    last = [event.clientX, event.clientY];
-    drawSum();
-  });
-  const up = () => { last = null; };
-  sumPlot.addEventListener('pointerup', up);
-  sumPlot.addEventListener('pointercancel', up);
-}
 document.querySelector('#ula-sum-new').addEventListener('click', newGeometry);
-// Turn the 3D view slowly while the figure is on screen, until the reader drags it.
-{
-  let visible = false; let dragged = false; let before = 0;
-  sumPlot.addEventListener('pointerdown', () => { dragged = true; });
-  const spin = (now) => {
-    if (visible && !dragged && !reduceMotion) {
-      sumState.yaw += Math.min(0.05, (now - before) / 1000) * 0.25;
-      drawSum();
-    }
-    before = now;
-    requestAnimationFrame(spin);
-  };
-  if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(sumPlot);
-  requestAnimationFrame(spin);
-}
 
 function drawCharts() {
   drawSnrComparison();
