@@ -452,7 +452,7 @@ const sumReadout = document.querySelector('#ula-sum-readout');
 const sumState = { history: [], geometry: null, count: 0 };
 // The line lambda_1 + lambda_2 = 4 appears once this many geometries are on the plot.
 const SUM_REVEAL = 10;
-const antennaColors = ['#005f59', '#994519'];
+const linkGrey = '#a3ada8';
 
 function randomGeometry() {
   // Units of wavelength: antennas within an S-by-S square on each plane, planes 12 apart. The
@@ -524,17 +524,17 @@ function drawSum() {
     context.beginPath(); corners.forEach((c, i) => (i ? context.lineTo(c[0], c[1]) : context.moveTo(c[0], c[1]))); context.closePath();
     context.fillStyle = 'rgba(0, 95, 89, 0.05)'; context.fill(); context.strokeStyle = grid; context.lineWidth = 1; context.stroke();
   }
-  rx.forEach((r) => tx.forEach((t, j) => seg(P(t), P(r), antennaColors[j], 1.3)));
+  rx.forEach((r) => tx.forEach((t) => seg(P(t), P(r), linkGrey, 1.3)));
   // Each label goes on the side away from its partner, so close pairs stay readable.
   const away = (pts, k) => (P(pts[k])[1] <= P(pts[1 - k])[1] ? -12 : 13);
-  tx.forEach((t, j) => { disc(P(t), 6.5, antennaColors[j], '#fff', 1.4); label(`T${j + 1}`, P(t)[0] - 14, P(t)[1] + away(tx, j), antennaColors[j]); });
+  tx.forEach((t, j) => { disc(P(t), 6.5, ink, '#fff', 1.4); label(`T${j + 1}`, P(t)[0] - 14, P(t)[1] + away(tx, j)); });
   rx.forEach((r, i) => { disc(P(r), 6.5, '#fff', ink, 2); label(`R${i + 1}`, P(r)[0] + 15, P(r)[1] + away(rx, i)); });
   label('Transmit', P([0, 0, 0])[0], 278, ink, 15, 'center', '500');
   label('Receive', P([0, 0, 12])[0], 278, ink, 15, 'center', '500');
 
   // Middle: the four entries as clocks, row R_i, column T_j.
   const cx0 = narrow ? 312 : 330; const cy0 = 110; const step = 88; const rad = 34;
-  for (let j = 0; j < 2; j += 1) label(`T${j + 1}`, cx0 + j * step, 50, antennaColors[j]);
+  for (let j = 0; j < 2; j += 1) label(`T${j + 1}`, cx0 + j * step, 50);
   for (let i = 0; i < 2; i += 1) {
     label(`R${i + 1}`, cx0 - 58, cy0 + i * step);
     for (let j = 0; j < 2; j += 1) {
@@ -545,7 +545,7 @@ function drawSum() {
         seg([c[0] + 0.82 * rad * Math.cos(t), c[1] + 0.82 * rad * Math.sin(t)], [c[0] + 0.95 * rad * Math.cos(t), c[1] + 0.95 * rad * Math.sin(t)], grid, 1);
       }
       const t = phase[i][j];
-      seg(c, [c[0] + 0.8 * rad * Math.cos(t), c[1] - 0.8 * rad * Math.sin(t)], antennaColors[j], 3);
+      seg(c, [c[0] + 0.8 * rad * Math.cos(t), c[1] - 0.8 * rad * Math.sin(t)], ink, 3);
       disc(c, 3, ink);
     }
   }
