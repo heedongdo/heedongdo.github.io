@@ -6,7 +6,7 @@
   <meta name="description" content="Why orthogonal user channels matter, how eight movable antennas make five users orthogonal, and how the minimum antenna count becomes a graph-covering number.">
   <title>Channel orthogonalization via movable antennas · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/movable-antennas.css?v=8">
+  <link rel="stylesheet" href="../assets/movable-antennas.css?v=9">
   <script defer src="../assets/movable-antennas.js?v=7"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
@@ -138,21 +138,17 @@
         \]
         <p>So users \(k\) and \(\ell\) are orthogonal as soon as <em>one</em> of the cosines vanishes: \(\langle\mathbf e_{k\ell},\mathbf t_m\rangle\) is a half-integer for some \(m\). The nulls can be placed one generator at a time.</p>
         <h3 class="ma-subhead">Users as vertices, user pairs as edges</h3>
-        <p>Draw each user as a vertex and each user pair as an edge, which gives the complete graph \(\mathcal K_K\) on \(K\) vertices. Generator \(\mathbf t_m\) nulls the pairs \(\{k,\ell\}\) with \(\langle\mathbf e_{k\ell},\mathbf t_m\rangle\) a half-integer; call this subgraph \(G_m\). With \(\mathcal E=\{\mathbf e_{k\ell} : k&lt;\ell\}\) the set of difference vectors, the factorization of \(f_X\) gives the whole correspondence:</p>
-      </div>
-      <aside class="ma-result" aria-labelledby="result-title">
-        <p class="ma-result-label" id="result-title">Main result</p>
+        <p>Draw each user as a vertex and each user pair as an edge, which gives the complete graph \(\mathcal K_K\) on \(K\) vertices. Generator \(\mathbf t_m\) nulls the pairs \(\{k,\ell\}\) with \(\langle\mathbf e_{k\ell},\mathbf t_m\rangle\) a half-integer; call this subgraph \(G_m\). The factorization of \(f_X\) then turns orthogonalization into covering, which is the main result of the paper:</p>
         \[
           \begin{aligned}
-            &amp;\underbrace{\forall\,\mathbf e\in\mathcal E:\ f_X(\mathbf e)=0}_{\text{channel orthogonalization}}\\[.4em]
-            \Longleftrightarrow\ &amp;\forall\,\mathbf e\in\mathcal E\ \ \exists\,m:\ \langle\mathbf e,\mathbf t_m\rangle\in\mathbb Z+\tfrac12\\[.4em]
+            &amp;\underbrace{f_X(\mathbf e_{k\ell})=0 \text{ for every pair } \{k,\ell\}}_{\text{channel orthogonalization}}\\[.3em]
+            \Longleftrightarrow\ &amp;\text{every pair } \{k,\ell\} \text{ has some } m \text{ with } \langle\mathbf e_{k\ell},\mathbf t_m\rangle\in\mathbb Z+\tfrac12\\[.3em]
             \Longleftrightarrow\ &amp;\underbrace{G_1\cup\cdots\cup G_M=\mathcal K_K}_{\text{graph covering}}
           \end{aligned}
         \]
-        <p>The first step is the factorization; the second is the definition of \(G_m\). The fewest antennas are therefore \(2^{M^\star}\), where \(M^\star\) is the fewest subgraphs that a single generator can null and that together cover \(\mathcal K_K\): a <em>graph-covering number</em>.</p>
-      </aside>
-      <div class="ma-copy">
-        <p>Which subgraphs can a single generator null? In three dimensions a generator has three coordinates, so it can meet three half-integer conditions. A fourth comes for free around a 4-cycle: its four difference vectors add up to zero, and four half-integers can add up to an integer. So one generator can null the four edges of a 4-cycle. For five users, three 4-cycles cover all ten edges, and two cannot (eight edges are not enough), so \(M^\star=3\) and eight antennas suffice.</p>
+        <p>The first step is the factorization, and the second is the definition of \(G_m\).</p>
+        <p>Which subgraphs can a single generator null? Call this family \(\mathcal G\): a subgraph belongs to \(\mathcal G\) if some generator nulls exactly its edges. In three dimensions a generator has three coordinates, so it can meet three half-integer conditions. A fourth comes for free around a 4-cycle: its four difference vectors add up to zero, and four half-integers can add up to an integer. So \(\mathcal G\) contains every 4-cycle.</p>
+        <p>The fewest antennas are therefore \(2^{M^\star}\), where \(M^\star\) is the fewest members of \(\mathcal G\) that together cover \(\mathcal K_K\): the <em>\(\mathcal G\)-covering number</em>. For five users, three 4-cycles cover all ten edges, and two cannot (eight edges are not enough), so \(M^\star=3\) and eight antennas suffice.</p>
       </div>
       <figure class="ma-figure">
         <canvas id="ma-cover-3d" class="ma-plot ma-grab" data-w="620" data-h="460" role="img" aria-label="Three-dimensional view of the ten difference vectors between five users and the null planes of the selected generators; drag to rotate"></canvas>
