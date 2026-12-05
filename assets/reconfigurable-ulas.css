@@ -71,7 +71,7 @@
   font-family: var(--sans);
 }
 
-#ula-snr-plot, #ula-plot {
+#ula-snr-plot, #ula-plot, #ula-bound-plot {
   display: block;
   width: 100%;
   min-height: 16rem;
@@ -340,4 +340,37 @@ fieldset.ula-size {
 }
 .ula-label-vertical {
   transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.ula-bound-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .8rem 1.4rem;
+  margin-top: 1rem;
+  padding: 1rem 0;
+  border-block: 1px solid var(--line);
+}
+.ula-bound-controls fieldset.ula-size {
+  margin: 0;
+}
+.ula-button {
+  min-height: 2.4rem;
+  padding: .35rem .85rem;
+  color: var(--accent);
+  background: var(--background);
+  border: 1px solid #85908a;
+  border-radius: .3rem;
+  font-size: .86rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.ula-button:hover {
+  background: #e7f0eb;
+}
+.ula-bound-readout {
+  flex: 1 1 14rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: .86rem;
 }

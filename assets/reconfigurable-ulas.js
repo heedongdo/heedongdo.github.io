@@ -17,11 +17,19 @@ const grid = '#d7dcd3';
 const snrInLinearUnits = (db) => 10 ** (db / 10);
 const log2OnePlus = (value) => Math.log1p(value) / Math.LN2;
 const rankRate = (size, rank, snr) => rank * log2OnePlus(size ** 2 * snr / rank ** 2);
+const snrSamplesPerDb = 4;
+const snrGrid = (min, max) => Array.from({ length: (max - min) * snrSamplesPerDb + 1 }, (_, index) => min + index / snrSamplesPerDb);
 const snrMin = -15;
 const snrMax = 20;
-const snrSamplesPerDb = 4;
-const snrSamples = Array.from({ length: (snrMax - snrMin) * snrSamplesPerDb + 1 }, (_, index) => snrMin + index / snrSamplesPerDb);
-const linearSnrSamples = snrSamples.map(snrInLinearUnits);
+const snrSamples = snrGrid(snrMin, snrMax);
+const rotMin = -20;
+const rotMax = 10;
+const rotSamples = snrGrid(rotMin, rotMax);
+const linearRotSamples = rotSamples.map(snrInLinearUnits);
+const boundMin = -10;
+const boundMax = 20;
+const boundSamples = snrGrid(boundMin, boundMax);
+const linearBoundSamples = boundSamples.map(snrInLinearUnits);
 const angleSamplesPerDegree = 2;
 const comparisonCache = new Map();
 
@@ -99,9 +107,9 @@ function comparisonFor(size) {
 
   const ratesByAngle = Array.from({ length: 90 * angleSamplesPerDegree + 1 }, (_, index) => {
     const gains = squaredGains(size, index / angleSamplesPerDegree);
-    return Float64Array.from(linearSnrSamples, (snr) => capacity(gains, snr));
+    return Float64Array.from(linearRotSamples, (snr) => capacity(gains, snr));
   });
-  const bounds = linearSnrSamples.map((snr) => upperBound(size, snr));
+  const bounds = linearRotSamples.map((snr) => upperBound(size, snr));
   const comparison = { ratesByAngle, bounds };
   comparisonCache.set(size, comparison);
   return comparison;
@@ -184,6 +192,8 @@ function drawMarker(chart, horizontal, vertical, radius, color) {
 }
 
 const snrTicks = (canvas) => (canvas.clientWidth < 400 ? [-15, -5, 5, 15] : [-15, -10, -5, 0, 5, 10, 15, 20]);
+const rotTicks = (canvas) => (canvas.clientWidth < 400 ? [-20, -10, 0, 10] : [-20, -15, -10, -5, 0, 5, 10]);
+const boundTicks = (canvas) => (canvas.clientWidth < 400 ? [-10, 0, 10, 20] : [-10, -5, 0, 5, 10, 15, 20]);
 const formatDb = (db) => `${db < 0 ? '−' : ''}${Math.abs(db)}`;
 
 function drawSnrComparison() {
@@ -207,10 +217,10 @@ let state;
 function drawRotation() {
   if (!state) return;
   const { comparison, angleIndex } = state;
-  const chart = drawAxes(rotationPlot, snrMin, snrMax, snrTicks(rotationPlot), 'SNR [dB]', comparison.bounds.at(-1), formatDb);
+  const chart = drawAxes(rotationPlot, rotMin, rotMax, rotTicks(rotationPlot), 'SNR [dB]', comparison.bounds.at(-1), formatDb);
   if (!chart) return;
 
-  const curve = (rates) => snrSamples.map((sample, index) => [sample, rates[index]]);
+  const curve = (rates) => rotSamples.map((sample, index) => [sample, rates[index]]);
   // Faint curves for every few degrees; their upper envelope is the best angle at each SNR.
   for (let index = 0; index < comparison.ratesByAngle.length; index += familyStep * angleSamplesPerDegree) {
     strokeCurve(chart, curve(comparison.ratesByAngle[index]), familyColor, [], 1);
@@ -326,17 +336,138 @@ angleInput.addEventListener('input', () => update());
 angleInput.addEventListener('change', () => update(true));
 for (const input of sizeInputs) input.addEventListener('change', () => update(true));
 
+/* ---------- random splits under the ceiling ---------- */
+
+const boundPlot = document.querySelector('#ula-bound-plot');
+const boundReadout = document.querySelector('#ula-bound-readout');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const boundDraws = 600;
+const boundState = { size: 4, draws: [], envelope: null, bound: null, frame: 0 };
+
+// Gamma(a) for a >= 1 (Marsaglia and Tsang), for Dirichlet samples.
+function gammaSample(a) {
+  const d = a - 1 / 3;
+  const c = 1 / Math.sqrt(9 * d);
+  for (;;) {
+    let x;
+    let v;
+    do {
+      const u1 = Math.random() || 1e-12;
+      x = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * Math.random());
+      v = 1 + c * x;
+    } while (v <= 0);
+    v = v * v * v;
+    const u = Math.random();
+    if (Math.log(u) < 0.5 * x * x + d - d * v + d * Math.log(v)) return d * v;
+  }
+}
+function dirichlet(count, alpha) {
+  const g = Array.from({ length: count }, () => gammaSample(alpha));
+  const total = g.reduce((a, b) => a + b, 0);
+  return g.map((value) => value / total);
+}
+
+// One random split: r streams, gains summing to N^2 and powers summing to P, each Dirichlet(2).
+function randomSplit(size) {
+  const r = 1 + Math.floor(Math.random() * size);
+  const gains = dirichlet(r, 2).map((x) => x * size * size);
+  const powers = dirichlet(r, 2);
+  return Float64Array.from(linearBoundSamples, (snr) => gains.reduce((rate, gain, n) => rate + log2OnePlus(gain * powers[n] * snr), 0));
+}
+
+function resetBound() {
+  const size = Number(document.querySelector('input[name="ula-bound-size"]:checked').value);
+  boundState.size = size;
+  boundState.draws = [];
+  boundState.envelope = new Float64Array(boundSamples.length);
+  boundState.bound = linearBoundSamples.map((snr) => upperBound(size, snr));
+  if (reduceMotion) addDraws(boundDraws);
+  else if (!boundState.frame) boundState.frame = requestAnimationFrame(stepBound);
+  drawBound();
+}
+
+function addDraws(count) {
+  for (let k = 0; k < count && boundState.draws.length < boundDraws; k += 1) {
+    const rates = randomSplit(boundState.size);
+    boundState.draws.push(rates);
+    rates.forEach((rate, index) => { if (rate > boundState.envelope[index]) boundState.envelope[index] = rate; });
+  }
+}
+
+function stepBound() {
+  addDraws(6);
+  drawBound();
+  boundState.frame = boundState.draws.length < boundDraws ? requestAnimationFrame(stepBound) : 0;
+}
+
+function drawBound() {
+  const { draws, envelope, bound, size } = boundState;
+  if (!bound) return;
+  const chart = drawAxes(boundPlot, boundMin, boundMax, boundTicks(boundPlot), 'SNR [dB]', bound.at(-1), formatDb);
+  if (!chart) return;
+  const { context, x, y } = chart;
+  // All random curves in one faint path.
+  context.strokeStyle = 'rgba(0, 95, 89, 0.09)';
+  context.lineWidth = 1;
+  context.beginPath();
+  for (const rates of draws) {
+    rates.forEach((rate, index) => (index ? context.lineTo(x(boundSamples[index]), y(rate)) : context.moveTo(x(boundSamples[index]), y(rate))));
+  }
+  context.stroke();
+  const curve = (rates) => boundSamples.map((sample, index) => [sample, rates[index]]);
+  if (draws.length) strokeCurve(chart, curve(envelope), teal, [], 2.6);
+  strokeCurve(chart, curve(bound), ochre, [7, 4], 1.75);
+  // Where the bound switches to one more stream.
+  context.fillStyle = ink;
+  context.textAlign = 'center';
+  let start = 0;
+  const best = linearBoundSamples.map((snr) => {
+    let r = 1;
+    for (let k = 2; k <= size; k += 1) if (rankRate(size, k, snr) > rankRate(size, r, snr)) r = k;
+    return r;
+  });
+  for (let index = 1; index <= best.length; index += 1) {
+    if (index < best.length && best[index] === best[start]) continue;
+    const mid = Math.floor((start + index - 1) / 2);
+    const label = `${best[start]} stream${best[start] > 1 ? 's' : ''}`;
+    // Up and to the left of the rising curve, so the label never crosses it.
+    context.textAlign = 'right';
+    if (index - start > 4) context.fillText(label, x(boundSamples[mid]) - 6, y(bound[mid]) - 8);
+    start = index;
+  }
+  if (draws.length) {
+    const worst = Math.min(...Array.from(envelope, (rate, index) => rate / bound[index]));
+    boundReadout.textContent = `${draws.length} random splits. None exceeds the bound, and their envelope stays within ${Math.ceil(100 * (1 - worst))}% of it at every SNR.`;
+  }
+}
+
+for (const input of document.querySelectorAll('input[name="ula-bound-size"]')) input.addEventListener('change', resetBound);
+document.querySelector('#ula-bound-redraw').addEventListener('click', resetBound);
+
 function drawCharts() {
   drawSnrComparison();
   drawRotation();
+  drawBound();
 }
 
 if ('ResizeObserver' in window) {
   const observer = new ResizeObserver(drawCharts);
   observer.observe(snrPlot);
   observer.observe(rotationPlot);
+  observer.observe(boundPlot);
 } else {
   window.addEventListener('resize', drawCharts);
 }
 drawSnrComparison();
 update();
+// Start drawing random splits when the figure first comes into view.
+if ('IntersectionObserver' in window && !reduceMotion) {
+  boundState.bound = linearBoundSamples.map((snr) => upperBound(boundState.size, snr));
+  drawBound();
+  const startObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    startObserver.disconnect();
+    resetBound();
+  }, { threshold: 0.3 });
+  startObserver.observe(boundPlot);
+} else resetBound();
