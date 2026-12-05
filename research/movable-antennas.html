@@ -34,10 +34,12 @@
       <h2 id="why-title">Why orthogonal channels?</h2>
       <div class="ma-copy">
         <p>An array of \(N\) antennas serves \(K\) single-antenna users. Stack their channels into \(\mathbf H = [\mathbf h_1 \cdots \mathbf h_K]\) and let \(\mathbf G = \mathbf H^{\mathsf H}\mathbf H\). A zero-forcing receiver removes the interference between users, and user \(k\) is left with an SNR of \(\mathsf{SNR}_k/[\mathbf G^{-1}]_{kk}\). Without any interference to remove, it would get \(\mathsf{SNR}_k\,[\mathbf G]_{kk}\), and zero-forcing would then reach the sum-capacity.</p>
-        <p>At high SNR, \(\log_2(1+x)\approx\log_2 x\), so both sum rates grow by \(K\) bits for every 3&nbsp;dB, as parallel lines. Zero-forcing needs \([\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}\) times more power for user \(k\) to keep up. Averaged over users, geometrically, this is the horizontal gap between the lines, the <em>power offset</em> of zero-forcing:</p>
+        <p>At high SNR, \(\log_2(1+x)\approx\log_2 x\), so both sum rates grow by \(K\) bits for every 3&nbsp;dB, as parallel lines. Zero-forcing needs \([\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}\) times more power for user \(k\) to keep up. Averaged over users, geometrically, this is the horizontal gap between the lines, the <em>power offset</em> of zero-forcing. Hadamard’s inequality bounds a determinant by the product of the diagonal entries, \(\det\mathbf G\le\prod_k[\mathbf G]_{kk}\), and likewise for \(\mathbf G^{-1}\). Hence the offset is never below one:</p>
         \[
-          \Bigl(\prod_{k=1}^{K} [\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}\Bigr)^{1/K}.
+          \Bigl(\prod_{k=1}^{K} [\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}\Bigr)^{1/K}
+          = \left(\frac{\prod_k[\mathbf G]_{kk}}{\det\mathbf G}\cdot\frac{\prod_k[\mathbf G^{-1}]_{kk}}{\det\mathbf G^{-1}}\right)^{1/K} \ge 1,
         \]
+        <p>with equality if and only if \(\mathbf G\) is diagonal, that is, when the channels are orthogonal. Then zero-forcing is optimal, and it needs no matrix inversion, which matters when \(N\) and \(K\) are large.</p>
         <p>Two users make this concrete. Normalize each channel to gain \(N\) and let \(\rho = \mathbf h_1^{\mathsf H}\mathbf h_2/N\) be the correlation between them. Then</p>
         \[
           \mathbf G = N\begin{bmatrix}1 & \rho\\ \rho^* & 1\end{bmatrix},
@@ -55,12 +57,6 @@
         <figcaption>Two users at equal SNR, with the array gain included in the SNR. The inset shows the power offset in decibels; drag its dot along the curve to change the correlation, and the gap between the rate curves follows.</figcaption>
       </figure>
       <div class="ma-copy">
-        <p>The same holds for any number of users. Hadamard’s inequality bounds a determinant by the product of the diagonal entries, \(\det\mathbf G\le\prod_k[\mathbf G]_{kk}\), and likewise for \(\mathbf G^{-1}\). Hence</p>
-        \[
-          \prod_k [\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}
-          = \frac{\prod_k[\mathbf G]_{kk}}{\det\mathbf G}\cdot\frac{\prod_k[\mathbf G^{-1}]_{kk}}{\det\mathbf G^{-1}} \ge 1,
-        \]
-        <p>with equality if and only if \(\mathbf G\) is diagonal. The power offset is never below one, and it equals one exactly when the channels are orthogonal. Then zero-forcing is optimal, and it needs no matrix inversion, which matters when \(N\) and \(K\) are large.</p>
         <p>A fixed array can be orthogonal for some user positions, but not for all of them. Movable antennas, positioned by actuators, metasurfaces, or swarms of drones, can instead adapt the array to the users. How many antennas does that take?</p>
         <h3 class="ma-subhead">The line-of-sight channel</h3>
         <p>Throughout, the users are in the far field with a line of sight to the array. Place antenna \(n\) at \(\mathbf x_n\), measured in wavelengths, and let the unit vector \(\hat{\mathbf r}_k\) point toward user \(k\). The wave from user \(k\) reaches each antenna with the same strength but a phase set by the antenna’s position along \(\hat{\mathbf r}_k\):</p>
