@@ -569,12 +569,33 @@ function parallelogram(m) {
 function coverWidget() {
   const canvas = $('#ma-cover-3d');
   const g = prep(canvas);
-  const v = view(canvas, { yaw: 0.6, pitch: 0.32, s: 140, cy: 200 });
+  const v = view(canvas, { yaw: 0.6, pitch: 0.32, s: 132, cy: 200 });
   const gx = prep($('#ma-cover-array'));
   const toggles = $$('.ma-toggle');
   const count = $('#ma-cover-count');
   const antennas = $('#ma-cover-antennas');
-  const L = 1.1;
+  // Half-extents of the box, fitted to the difference vectors with some margin.
+  const BOX = [1.05, 1.8, 0.75];
+  // Clip a convex 3D polygon to the box (Sutherland-Hodgman, one face at a time).
+  const clip = (poly) => {
+    for (let r = 0; r < 3; r += 1) {
+      for (const sg of [1, -1]) {
+        const inside = (q) => sg * q[r] <= BOX[r];
+        const out = [];
+        poly.forEach((a, i) => {
+          const b = poly[(i + 1) % poly.length];
+          if (inside(a)) out.push(a);
+          if (inside(a) !== inside(b)) {
+            const u = (sg * BOX[r] - a[r]) / (b[r] - a[r]);
+            out.push(a.map((x, k) => x + u * (b[k] - x)));
+          }
+        });
+        poly = out;
+        if (!poly.length) return poly;
+      }
+    }
+    return poly;
+  };
   const on = [true, false, false];
   let changed = true;
   toggles.forEach((button, m) => {
@@ -592,7 +613,7 @@ function coverWidget() {
 
   function cube() {
     const corners = [];
-    for (const x of [-L, L]) for (const y of [-L, L]) for (const z of [-L, L]) corners.push([x, y, z]);
+    for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) corners.push([x * BOX[0], y * BOX[1], z * BOX[2]]);
     for (let i = 0; i < 8; i += 1) {
       for (let j = i + 1; j < 8; j += 1) {
         let d = 0;
@@ -656,8 +677,9 @@ function coverWidget() {
         const ctr = [0, 1, 2].map((r) => pts.reduce((s, e) => s + e[r], 0) / pts.length);
         const off = key / 2 / nt - zdot(ctr, n);
         const c = ctr.map((x, r) => x + off * n[r]);
-        const S = 0.85;
-        const quad = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) => v.p(c.map((x, r) => x + S * (i * A[r] + j * B[r]))));
+        const S = 0.95;
+        const quad = clip([[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) => c.map((x, r) => x + S * (i * A[r] + j * B[r])))).map((q) => v.p(q));
+        if (quad.length < 3) return;
         shapes.push([v.p(c)[2], () => {
           path(g, quad, true);
           g.fillStyle = ZCOL[m]; g.globalAlpha = 0.07; g.fill();
