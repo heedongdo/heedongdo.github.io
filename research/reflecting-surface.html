@@ -105,11 +105,33 @@
     <section class="irs-section" aria-labelledby="lens-title">
       <h2 id="lens-title">The surface as a lens</h2>
       <div class="irs-copy">
-        <p>Line the arrays up on one axis, as in the second figure, and these phases make the surface a thin lens, with the transmitter as the object and the receiver in the image plane:</p>
+        <p>To see what these phases do, write out the length of each path. Line the arrays up on one axis, as in the second figure, and mark each point by its offset from the axis: \(\mathbf t\) for a transmit antenna, \(\mathbf x\) for an element, and \(\mathbf r\) for a receive antenna. Over a distance \(D\), an offset \(\rho\) lengthens a path only slightly: by Pythagoras, \(\sqrt{D^2+\rho^2}\approx D+\rho^2/(2D)\). So the path from \(\mathbf t\) through \(\mathbf x\) to \(\mathbf r\) has length</p>
         \[
-          \frac{1}{D_1}+\frac{1}{D_2}=\frac{1}{f},
+          \ell\approx D_1+\frac{\lVert\mathbf x-\mathbf t\rVert^2}{2D_1}+D_2+\frac{\lVert\mathbf r-\mathbf x\rVert^2}{2D_2}.
         \]
-        <p>with \(f\) the focal length. The receiver sees an image of the transmit aperture, inverted and magnified by \(D_2/D_1\). Its sharpness is now set by the surface: the spot on the transmit aperture is \(\lambda D_1/L_{\mathrm i}\), for a surface of side \(L_{\mathrm i}\). Grow the surface and the spots shrink, so the streams grow with its area, as in the formula above, up to the number of antennas at the ends.</p>
+        <p>Expand the squares and sort the terms by what they depend on:</p>
+        \[
+          \begin{aligned}
+            \ell\approx{}&\underbrace{D_1+D_2+\frac{\lVert\mathbf x\rVert^2}{2f}}_{\text{surface}}
+            +\underbrace{\frac{\lVert\mathbf t\rVert^2}{2D_1}+\frac{\lVert\mathbf r\rVert^2}{2D_2}}_{\text{ends}}\\
+            &-\underbrace{\mathbf x\cdot\Bigl(\frac{\mathbf t}{D_1}+\frac{\mathbf r}{D_2}\Bigr)}_{\text{cross}},
+          \end{aligned}
+        \]
+        <p>with \(1/f=1/D_1+1/D_2\). The surface term is the path through the two centers, where \(\mathbf t=\mathbf r=\mathbf 0\), and the phases of the last section cancel it. Beyond a constant, it grows with the square of the distance from the center of the surface, as the phase of a thin lens of focal length \(f\) does. So these phases make the surface a thin lens, and \(1/D_1+1/D_2=1/f\) is the thin-lens equation: the transmitter is the object, and the receiver sits in the image plane.</p>
+        <p>The end terms depend on one antenna only. They add a fixed phase to each antenna, which the precoder and the combiner undo, and which changes no stream. That leaves the cross term. Through the surface, the receive antenna at \(\mathbf r\) picks up the transmit antenna at \(\mathbf t\) with a strength proportional to</p>
+        \[
+          \biggl|\sum_{\mathbf x}\exp\biggl(j\frac{2\pi}{\lambda}\,\mathbf x\cdot\Bigl(\frac{\mathbf t}{D_1}+\frac{\mathbf r}{D_2}\Bigr)\biggr)\biggr|.
+        \]
+        <p>The contributions of all the elements add up in phase where \(\mathbf t/D_1+\mathbf r/D_2=\mathbf 0\), that is, at \(\mathbf r=-(D_2/D_1)\,\mathbf t\). Each transmit antenna lands on one point of the receive aperture: the receiver sees an image of the transmit aperture, inverted and magnified by \(D_2/D_1\). Move \(\mathbf t\) off that point by \(\delta\), and across a surface of side \(L_{\mathrm i}\) the phase drifts by \(2\pi L_{\mathrm i}\delta/(\lambda D_1)\). Once it drifts by a full turn, the contributions cancel. So the spot on the transmit aperture is \(\lambda D_1/L_{\mathrm i}\): the spot of the first figure, with the surface in place of the receive array.</p>
+        <p>Grow the surface and the spots shrink on both sides: \(\lambda D_1/L_{\mathrm i}\) on the transmit aperture and, magnified, \(\lambda D_2/L_{\mathrm i}\) on its image. Each spot of the transmit aperture whose image lands on the receive aperture can carry a stream. If the image covers the receive aperture, these are the \(A_{\mathrm r}A_{\mathrm i}/(\lambda D_2)^2\) spots of the receive aperture; if the receive aperture covers the image, the \(A_{\mathrm t}A_{\mathrm i}/(\lambda D_1)^2\) spots of the transmit aperture. Either way, the count is the smaller of the two, as in the formula of the second section, up to the number of antennas at the ends. If neither covers the other, only the overlap counts, as the last section shows.</p>
+        <p>The same expansion explains the mirror. On the axis, the mirror applies no phase at all, since lining the arrays up has used its steering. The surface term then stays, and the contributions of the elements add up in phase only near the element where the path from \(\mathbf t\) to \(\mathbf r\) is shortest: there, its length barely changes from one element to the next. That is where a ray from \(\mathbf t\) would reflect toward \(\mathbf r\), and there the offsets lengthen the path by</p>
+        \[
+          \begin{aligned}
+            &\min_{\mathbf x}\Bigl(\frac{\lVert\mathbf x-\mathbf t\rVert^2}{2D_1}+\frac{\lVert\mathbf r-\mathbf x\rVert^2}{2D_2}\Bigr)\\
+            &\qquad=\frac{\lVert\mathbf r-\mathbf t\rVert^2}{2(D_1+D_2)},
+          \end{aligned}
+        \]
+        <p>just what an offset of \(\lVert\mathbf r-\mathbf t\rVert\) adds to a direct path \(D_1+D_2\) long, by Pythagoras again. As long as the reflection point lies on the surface, the surface is only a window: the receiver resolves spots of \(\lambda(D_1+D_2)/L_{\mathrm r}\), as over a direct link of that length, however large the surface.</p>
       </div>
       <figure class="irs-figure">
         <div class="irs-overlay">
