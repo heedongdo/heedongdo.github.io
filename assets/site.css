@@ -127,7 +127,8 @@ button { cursor: pointer; }
     container-type: inline-size;
     flex: 1;
     min-height: 0;
-    overflow: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
     scroll-behavior: smooth;
     scroll-padding-top: 1.5rem;
     scrollbar-width: thin;
@@ -165,6 +166,9 @@ button { cursor: pointer; }
   .cv-panning.cv-show-supplement .cv-preview-hitbox {
     inset-inline: 0 var(--cv-supplement-width);
   }
+  .cv-panning :is(.cv-supplement, .cv-page > h1, .page-lede, .cv-nav, #publications > h2, .cv-publication-main, .cv-section) {
+    transition: filter .4s ease, opacity .4s ease;
+  }
   .cv-panning:not(.cv-show-supplement) .cv-supplement:not(:focus-within),
   .cv-panning.cv-show-supplement :is(.cv-page > h1, .page-lede, .cv-nav, #publications > h2, .cv-publication-main, .cv-section:not(.cv-supplement, #publications)):not(:focus-within) {
     filter: blur(1.7px);
@@ -174,6 +178,7 @@ button { cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   .cv-panning .cv-viewport { scroll-behavior: auto; }
+  .cv-panning :is(.cv-supplement, .cv-page > h1, .page-lede, .cv-nav, #publications > h2, .cv-publication-main, .cv-section) { transition: none; }
 }
 
 @media (max-width: 760px) {
