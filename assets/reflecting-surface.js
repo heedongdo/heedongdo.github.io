@@ -792,13 +792,72 @@ function rateWidget() {
   const canvas = $('#irs-rate');
   const g = prep(canvas);
   const widget = register(canvas, draw);
-  const thIn = slider('irs-rate-theta', (v) => `${v}°`, () => { widget.dirty = true; });
-  const lab = labels(canvas, { th: [tex`\(\theta\)`] });
+  const lab = labels(canvas, { th: [tex`\(\theta={}\)<span class="irs-num"></span>`, 'irs-left'] });
+
+  // The transmitter's angle, set by turning the transmitter in the top view, in the steps of the
+  // data. The canvas is the slider: arrow keys, Home, and End work as on a range input.
+  let deg = 45;
+  let drag = null;
+  let pivot = null; // the transmitter's center in the top view, set by draw()
+  let reach = 0;
+  const setDeg = (v) => {
+    const next = Math.min(90, Math.max(15, Math.round(v / 5) * 5));
+    if (next === deg) return;
+    deg = next;
+    canvas.setAttribute('aria-valuenow', String(deg));
+    canvas.setAttribute('aria-valuetext', `${deg}°`);
+    widget.dirty = true;
+  };
+  const logical = (e) => {
+    const box = canvas.getBoundingClientRect();
+    return [((e.clientX - box.left) * g.W) / box.width, ((e.clientY - box.top) * g.H) / box.height];
+  };
+  const near = (p) => Boolean(pivot) && Math.hypot(p[0] - pivot[0], p[1] - pivot[1]) < reach;
+  // The array is a line through its center, so its angle counts modulo 180 degrees; past the
+  // range, it stops at the nearer end.
+  const aim = (p) => {
+    const dx = p[0] - pivot[0];
+    const dy = pivot[1] - p[1];
+    if (Math.hypot(dx, dy) < 4) return;
+    let a = ((Math.atan2(dy, dx) / DEG) % 180 + 180) % 180;
+    if (a > 90) a = a < 142.5 ? 90 : 15;
+    setDeg(a);
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    const p = logical(e);
+    if (!near(p)) return;
+    drag = { id: e.pointerId };
+    canvas.setPointerCapture(e.pointerId);
+    canvas.style.cursor = 'grabbing';
+    e.preventDefault();
+    aim(p);
+    widget.dirty = true;
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (drag && e.pointerId === drag.id) aim(logical(e));
+    else if (e.pointerType === 'mouse') canvas.style.cursor = near(logical(e)) ? 'grab' : '';
+  });
+  const release = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    canvas.style.cursor = '';
+    widget.dirty = true;
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('touchstart', (e) => { if (near(logical(e.touches[0]))) e.preventDefault(); }, { passive: false });
+  canvas.addEventListener('keydown', (e) => {
+    const to = { ArrowRight: deg + 5, ArrowUp: deg + 5, ArrowLeft: deg - 5, ArrowDown: deg - 5, Home: 15, End: 90 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    setDeg(to);
+  });
+  canvas.addEventListener('focus', () => { widget.dirty = true; });
+  canvas.addEventListener('blur', () => { widget.dirty = true; });
 
   function draw() {
     g.fit();
     g.clearRect(0, 0, g.W, g.H);
-    const deg = thIn();
     const th = deg * DEG;
     const psi = PSI * DEG;
     const L = g.narrow
@@ -837,12 +896,28 @@ function rateWidget() {
     // 30 degrees off the normal, facing the surface. Both are 8 cm wide.
     const G = L.geo;
     const A = [G.xs - G.hop, G.yc];
+    pivot = A;
+    reach = G.ha + (g.narrow ? 24 : 16);
     const R = [G.xs - G.hop * Math.cos(psi), G.yc - G.hop * Math.sin(psi)];
     stroke(g, [A, [G.xs, G.yc], R], C.mut, 1.1, [4, 3]);
     band(g, G.xs, G.yc - G.hs, G.yc + G.hs);
     const da = [Math.cos(th), -Math.sin(th)];
     const dr = [-Math.sin(psi), Math.cos(psi)];
-    stroke(g, [[A[0] - G.ha * da[0], A[1] - G.ha * da[1]], [A[0] + G.ha * da[0], A[1] + G.ha * da[1]]], C.fg, 4);
+    // The transmitter turns on a dial: a ring through its ends, dark while held or focused.
+    const active = Boolean(drag) || document.activeElement === canvas;
+    g.save();
+    g.strokeStyle = active ? C.acc : '#aab3ae';
+    g.lineWidth = active ? 1.6 : 1.1;
+    g.setLineDash([3, 3]);
+    g.beginPath();
+    g.arc(A[0], A[1], G.ha, 0, TAU);
+    g.stroke();
+    g.restore();
+    const ta = [A[0] - G.ha * da[0], A[1] - G.ha * da[1]];
+    const tb = [A[0] + G.ha * da[0], A[1] + G.ha * da[1]];
+    stroke(g, [ta, tb], C.fg, 4);
+    dot(g, ta, 3.6, '#fff', active ? C.acc : C.fg, 1.6);
+    dot(g, tb, 3.6, '#fff', active ? C.acc : C.fg, 1.6);
     stroke(g, [[R[0] - G.hr * dr[0], R[1] - G.hr * dr[1]], [R[0] + G.hr * dr[0], R[1] + G.hr * dr[1]]], C.fg, 4);
     const arcR = G.ha + 10;
     line(g, [A[0] + G.ha * da[0], A[1] + G.ha * da[1]], [A[0] + (arcR + 6) * da[0], A[1] + (arcR + 6) * da[1]], C.mut, 1, [2, 2]);
@@ -853,11 +928,14 @@ function rateWidget() {
     g.arc(A[0], A[1], arcR, -th, 0);
     g.stroke();
     g.restore();
-    const la = Math.max(th / 2, 12 * DEG);
-    lab.th.at(g, A[0] + (arcR + 12) * Math.cos(la), A[1] - (arcR + 12) * Math.sin(la));
+    // The value starts just outside the arc, on its bisector, and reads away from the array.
+    const la = Math.max(th / 2, 20 * DEG);
+    lab.th.num.textContent = `${deg}°`;
+    lab.th.at(g, A[0] + (arcR + 5) * Math.cos(la), A[1] - (arcR + 5) * Math.sin(la));
     text(g, 'Tx', A[0], G.yc + G.ha + 15, { size: 13 });
     text(g, 'Rx', R[0] - 20 * Math.cos(psi), R[1] - 20 * Math.sin(psi), { size: 13 });
     text(g, 'top view', (A[0] + G.xs) / 2, G.title, { size: 12, col: C.mut });
+    text(g, 'drag Tx to turn it', (A[0] + G.xs) / 2, G.title + 15, { size: 12, col: active ? C.acc : C.mut });
 
     // The effective apertures on the common axis, face on: the transmitter 8 cm square, the
     // receiver 8 cm wide and 2 cm tall [cm, times k].
