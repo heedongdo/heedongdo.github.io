@@ -7,7 +7,7 @@
   <title>Line-of-sight MIMO via intelligent reflecting surface · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
   <link rel="stylesheet" href="../assets/reflecting-surface.css?v=7">
-  <script defer src="../assets/reflecting-surface.js?v=10"></script>
+  <script defer src="../assets/reflecting-surface.js?v=11"></script>
   <script>window.MathJax = { output: { linebreaks: { inline: false } } };</script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
@@ -188,15 +188,9 @@
           <p>where the columns of \(\mathbf U_1\) are the patterns in which the first hop's streams arrive at the surface, and those of \(\mathbf V_2\) the patterns that launch the second hop's streams. The gain of each stream is then the product of the two hops' gains, and water-filling over these streams gives the bound. The best amplify-and-forward relay pairs its streams the same way.</p>
           <figure class="irs-figure">
             <div class="irs-overlay">
-              <canvas id="irs-modes" data-w="560" data-h="256" data-nw="320" data-nh="250" data-nb="480" role="img" aria-label="Power gains of the six strongest streams of the first hop, of the second hop, and end to end, for the upper bound and for the lens phases, for the chosen transmitter angle"></canvas>
+              <canvas id="irs-modes" class="irs-drag" tabindex="0" data-w="560" data-h="274" data-nw="320" data-nh="268" data-nb="480" role="slider" aria-label="Transmitter angle θ, set by turning the transmitter at the top left of the figure" aria-valuemin="15" aria-valuemax="90" aria-valuenow="15" aria-valuetext="15°" aria-describedby="irs-modes-caption"></canvas>
             </div>
-            <div class="irs-controls">
-              <div class="irs-control">
-                <label for="irs-modes-theta">Transmitter angle \(\theta\) <output id="irs-modes-theta-value">15°</output></label>
-                <input type="range" id="irs-modes-theta" min="15" max="90" step="5" value="15">
-              </div>
-            </div>
-            <figcaption>Power gains of the six strongest streams of each hop, and end to end, paired by strength for the bound and with the lens phases, in the setup of the last figure of the main text. Each hop is scaled to its strongest stream, and the end-to-end gains to the strongest paired one. The small drawings show the effective aperture that limits each hop, the transmitter's in gray and the receiver's in color.</figcaption>
+            <figcaption id="irs-modes-caption">Power gains of the six strongest streams of each hop, and end to end, paired by strength for the bound and with the lens phases, in the setup of the last figure of the main text. Each hop is scaled to its strongest stream, and the end-to-end gains to the strongest paired one. The small drawings show the transmitter from above and the effective aperture that limits each hop, the transmitter's in gray and the receiver's in color. Drag the transmitter to turn it, or use the arrow keys.</figcaption>
           </figure>
           <p>While one end's effective aperture covers the other's, the lens phases come close to the bound, stream by stream. Below \(60^\circ\), neither covers the other: the transmitter's effective aperture is narrower than the receiver's, but taller. At \(15^\circ\), the strong streams of the first hop are stacked up and down, and those of the second side by side. A lens only passes on the image, inverted, so it lines up a single pair. The bound pairs them all, as if the surface turned the image a quarter turn.</p>
           <h4>Connected elements: BD-RIS</h4>

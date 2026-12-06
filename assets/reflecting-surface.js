@@ -788,36 +788,31 @@ function lensWidget() {
 
 /* ---------- 5. the lens phases against the upper bound ---------- */
 
-function rateWidget() {
-  const canvas = $('#irs-rate');
-  const g = prep(canvas);
-  const widget = register(canvas, draw);
-  const lab = labels(canvas, { th: [tex`\(\theta={}\)<span class="irs-num"></span>`, 'irs-left'] });
-
-  // The transmitter's angle, set by turning the transmitter in the top view, in the steps of the
-  // data. The canvas is the slider: arrow keys, Home, and End work as on a range input.
-  let deg = 45;
-  let drag = null;
-  let pivot = null; // the transmitter's center in the top view, set by draw()
-  let reach = 0;
+// The transmitter's angle, 15 to 90 degrees in the steps of the data, set by turning the
+// transmitter where a figure draws it. The canvas is the slider: arrow keys, Home, and End work as
+// on a range input. draw() calls place() with the transmitter's center and grab radius.
+function turner(canvas, g, widget, start) {
+  const t = { deg: start, drag: null, pivot: null, reach: 0 };
+  t.place = (pivot, reach) => { t.pivot = pivot; t.reach = reach; };
+  t.active = () => Boolean(t.drag) || document.activeElement === canvas;
   const setDeg = (v) => {
     const next = Math.min(90, Math.max(15, Math.round(v / 5) * 5));
-    if (next === deg) return;
-    deg = next;
-    canvas.setAttribute('aria-valuenow', String(deg));
-    canvas.setAttribute('aria-valuetext', `${deg}°`);
+    if (next === t.deg) return;
+    t.deg = next;
+    canvas.setAttribute('aria-valuenow', String(next));
+    canvas.setAttribute('aria-valuetext', `${next}°`);
     widget.dirty = true;
   };
   const logical = (e) => {
     const box = canvas.getBoundingClientRect();
     return [((e.clientX - box.left) * g.W) / box.width, ((e.clientY - box.top) * g.H) / box.height];
   };
-  const near = (p) => Boolean(pivot) && Math.hypot(p[0] - pivot[0], p[1] - pivot[1]) < reach;
+  const near = (p) => Boolean(t.pivot) && Math.hypot(p[0] - t.pivot[0], p[1] - t.pivot[1]) < t.reach;
   // The array is a line through its center, so its angle counts modulo 180 degrees; past the
   // range, it stops at the nearer end.
   const aim = (p) => {
-    const dx = p[0] - pivot[0];
-    const dy = pivot[1] - p[1];
+    const dx = p[0] - t.pivot[0];
+    const dy = t.pivot[1] - p[1];
     if (Math.hypot(dx, dy) < 4) return;
     let a = ((Math.atan2(dy, dx) / DEG) % 180 + 180) % 180;
     if (a > 90) a = a < 142.5 ? 90 : 15;
@@ -826,7 +821,7 @@ function rateWidget() {
   canvas.addEventListener('pointerdown', (e) => {
     const p = logical(e);
     if (!near(p)) return;
-    drag = { id: e.pointerId };
+    t.drag = { id: e.pointerId };
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor = 'grabbing';
     e.preventDefault();
@@ -834,12 +829,12 @@ function rateWidget() {
     widget.dirty = true;
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (drag && e.pointerId === drag.id) aim(logical(e));
+    if (t.drag && e.pointerId === t.drag.id) aim(logical(e));
     else if (e.pointerType === 'mouse') canvas.style.cursor = near(logical(e)) ? 'grab' : '';
   });
   const release = (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    drag = null;
+    if (!t.drag || e.pointerId !== t.drag.id) return;
+    t.drag = null;
     canvas.style.cursor = '';
     widget.dirty = true;
   };
@@ -847,17 +842,56 @@ function rateWidget() {
   canvas.addEventListener('pointercancel', release);
   canvas.addEventListener('touchstart', (e) => { if (near(logical(e.touches[0]))) e.preventDefault(); }, { passive: false });
   canvas.addEventListener('keydown', (e) => {
-    const to = { ArrowRight: deg + 5, ArrowUp: deg + 5, ArrowLeft: deg - 5, ArrowDown: deg - 5, Home: 15, End: 90 }[e.key];
+    const to = { ArrowRight: t.deg + 5, ArrowUp: t.deg + 5, ArrowLeft: t.deg - 5, ArrowDown: t.deg - 5, Home: 15, End: 90 }[e.key];
     if (to === undefined) return;
     e.preventDefault();
     setDeg(to);
   });
   canvas.addEventListener('focus', () => { widget.dirty = true; });
   canvas.addEventListener('blur', () => { widget.dirty = true; });
+  return t;
+}
+// The transmitter on its dial, seen from above: a ring through its ends, dark while held or
+// focused, the line toward the surface, and the angle theta between them.
+function dial(g, A, ha, th, active, toward) {
+  g.save();
+  g.strokeStyle = active ? C.acc : '#aab3ae';
+  g.lineWidth = active ? 1.6 : 1.1;
+  g.setLineDash([3, 3]);
+  g.beginPath();
+  g.arc(A[0], A[1], ha, 0, TAU);
+  g.stroke();
+  g.restore();
+  if (toward) stroke(g, [A, [A[0] + toward, A[1]]], C.mut, 1.1, [4, 3]);
+  const da = [Math.cos(th), -Math.sin(th)];
+  const ta = [A[0] - ha * da[0], A[1] - ha * da[1]];
+  const tb = [A[0] + ha * da[0], A[1] + ha * da[1]];
+  stroke(g, [ta, tb], C.fg, 4);
+  dot(g, ta, 3.6, '#fff', active ? C.acc : C.fg, 1.6);
+  dot(g, tb, 3.6, '#fff', active ? C.acc : C.fg, 1.6);
+  const arcR = ha + 10;
+  line(g, tb, [A[0] + (arcR + 6) * da[0], A[1] + (arcR + 6) * da[1]], C.mut, 1, [2, 2]);
+  g.save();
+  g.strokeStyle = C.mut;
+  g.lineWidth = 1.1;
+  g.beginPath();
+  g.arc(A[0], A[1], arcR, -th, 0);
+  g.stroke();
+  g.restore();
+  return arcR;
+}
+
+function rateWidget() {
+  const canvas = $('#irs-rate');
+  const g = prep(canvas);
+  const widget = register(canvas, draw);
+  const lab = labels(canvas, { th: [tex`\(\theta={}\)<span class="irs-num"></span>`, 'irs-left'] });
+  const turn = turner(canvas, g, widget, 45);
 
   function draw() {
     g.fit();
     g.clearRect(0, 0, g.W, g.H);
+    const deg = turn.deg;
     const th = deg * DEG;
     const psi = PSI * DEG;
     const L = g.narrow
@@ -896,38 +930,14 @@ function rateWidget() {
     // 30 degrees off the normal, facing the surface. Both are 8 cm wide.
     const G = L.geo;
     const A = [G.xs - G.hop, G.yc];
-    pivot = A;
-    reach = G.ha + (g.narrow ? 24 : 16);
+    turn.place(A, G.ha + (g.narrow ? 24 : 16));
     const R = [G.xs - G.hop * Math.cos(psi), G.yc - G.hop * Math.sin(psi)];
     stroke(g, [A, [G.xs, G.yc], R], C.mut, 1.1, [4, 3]);
     band(g, G.xs, G.yc - G.hs, G.yc + G.hs);
-    const da = [Math.cos(th), -Math.sin(th)];
     const dr = [-Math.sin(psi), Math.cos(psi)];
-    // The transmitter turns on a dial: a ring through its ends, dark while held or focused.
-    const active = Boolean(drag) || document.activeElement === canvas;
-    g.save();
-    g.strokeStyle = active ? C.acc : '#aab3ae';
-    g.lineWidth = active ? 1.6 : 1.1;
-    g.setLineDash([3, 3]);
-    g.beginPath();
-    g.arc(A[0], A[1], G.ha, 0, TAU);
-    g.stroke();
-    g.restore();
-    const ta = [A[0] - G.ha * da[0], A[1] - G.ha * da[1]];
-    const tb = [A[0] + G.ha * da[0], A[1] + G.ha * da[1]];
-    stroke(g, [ta, tb], C.fg, 4);
-    dot(g, ta, 3.6, '#fff', active ? C.acc : C.fg, 1.6);
-    dot(g, tb, 3.6, '#fff', active ? C.acc : C.fg, 1.6);
+    const active = turn.active();
+    const arcR = dial(g, A, G.ha, th, active);
     stroke(g, [[R[0] - G.hr * dr[0], R[1] - G.hr * dr[1]], [R[0] + G.hr * dr[0], R[1] + G.hr * dr[1]]], C.fg, 4);
-    const arcR = G.ha + 10;
-    line(g, [A[0] + G.ha * da[0], A[1] + G.ha * da[1]], [A[0] + (arcR + 6) * da[0], A[1] + (arcR + 6) * da[1]], C.mut, 1, [2, 2]);
-    g.save();
-    g.strokeStyle = C.mut;
-    g.lineWidth = 1.1;
-    g.beginPath();
-    g.arc(A[0], A[1], arcR, -th, 0);
-    g.stroke();
-    g.restore();
     // The value starts just outside the arc, on its bisector, and reads away from the array.
     const la = Math.max(th / 2, 20 * DEG);
     lab.th.num.textContent = `${deg}°`;
@@ -972,16 +982,17 @@ function modesWidget() {
   const canvas = $('#irs-modes');
   const g = prep(canvas);
   const widget = register(canvas, draw);
-  const thIn = slider('irs-modes-theta', (v) => `${v}°`, () => { widget.dirty = true; });
+  const lab = labels(canvas, { th: [tex`\(\theta={}\)<span class="irs-num"></span>`, 'irs-left'] });
+  const turn = turner(canvas, g, widget, 15);
 
   function draw() {
     g.fit();
     g.clearRect(0, 0, g.W, g.H);
-    const deg = thIn();
+    const deg = turn.deg;
     const d = RISMODES[String(deg)];
     const L = g.narrow
-      ? { x: [30, 128, 226], bw: 82, num: 12, title: 13, icon: 50, k: 3, key: [42, 58], keyText: 11, y0: 92, dy: 28, fs: 12 }
-      : { x: [52, 214, 376], bw: 132, num: 22, title: 16, icon: 52, k: 4, key: [44, 62], keyText: 12.5, y0: 96, dy: 28, fs: 13 };
+      ? { x: [30, 128, 226], bw: 82, num: 12, title: 13, icon: 50, k: 3, key: [42, 58], keyText: 11, y0: 110, dy: 28, fs: 12, ha: 12, dx: 14, bx: 20, lx: 52, ly: 77 }
+      : { x: [52, 214, 376], bw: 132, num: 22, title: 16, icon: 52, k: 4, key: [44, 62], keyText: 12.5, y0: 114, dy: 28, fs: 13, ha: 14, dx: 20, bx: 22, lx: 52, ly: 84 };
     const mid = (i) => L.x[i] + L.bw / 2;
     const bh = 14;
 
@@ -1000,8 +1011,16 @@ function modesWidget() {
       g.lineWidth = 1.4;
       g.strokeRect(cx - w / 2, cy - h / 2, w, h);
     };
-    box(mid(0), L.icon, tw, 8 * k, TX_FILL, TX_EDGE);
-    text(g, 'Tx', mid(0) - 4 * k - 14, L.icon, { size: L.fs - 1, col: TX_EDGE, al: 'right' });
+    // The transmitter, seen from above, turns on its dial; its effective aperture sits beside it.
+    const A = [L.x[0] + L.dx, L.icon];
+    turn.place(A, L.ha + (g.narrow ? 22 : 16));
+    const active = turn.active();
+    dial(g, A, L.ha, deg * DEG, active, L.ha + 14);
+    text(g, 'Tx', A[0] - L.ha - 8, L.icon, { size: L.fs - 1, al: 'right' });
+    box(mid(0) + L.bx, L.icon, tw, 8 * k, TX_FILL, TX_EDGE);
+    lab.th.num.textContent = `${deg}°`;
+    lab.th.at(g, L.lx, L.ly);
+    if (!g.narrow) text(g, 'drag to turn', L.lx + 64, L.ly + 1, { size: 12, al: 'left', col: active ? C.acc : C.mut });
     box(mid(1), L.icon, rw, 2 * k, RX_FILL, C.acc);
     text(g, 'Rx', mid(1) - 4 * k - 14, L.icon, { size: L.fs - 1, col: C.acc, al: 'right' });
 
