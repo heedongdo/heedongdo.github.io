@@ -7,7 +7,7 @@
   <title>Line-of-sight MIMO via intelligent reflecting surface · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
   <link rel="stylesheet" href="../assets/reflecting-surface.css?v=6">
-  <script defer src="../assets/reflecting-surface.js?v=6"></script>
+  <script defer src="../assets/reflecting-surface.js?v=7"></script>
   <script>window.MathJax = { output: { linebreaks: { inline: false } } };</script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
@@ -128,7 +128,7 @@
       <h2 id="bound-title">How close to the best?</h2>
       <div class="irs-copy">
         <p>The lens phases are simple and explicit, but are they the best? No method is known to find the best phases in general. Instead, relax the surface: let it mix the signals of its elements, rather than only shift their phases. The best such surface hands each stream of the first hop to a stream of the second, strongest to strongest, and its rate is an upper bound for any phase setting.</p>
-        <p>The lens phases meet this bound, for large arrays, whenever one end's effective aperture covers the other's on the common axis, flipped as the lens inverts the image. In the figure, the transmitter sits on the surface's normal, at an angle \(\theta\) to the line toward the surface, and the receiver sits 30° off the normal, facing the surface. The transmitter's effective aperture shrinks by \(\sin\theta\) and the receiver's by \(\cos 30^\circ\), so the first covers the second for \(\theta\) above about \(26^\circ\).</p>
+        <p>The lens phases meet this bound, for large arrays, whenever one end's effective aperture covers the other's on the common axis, flipped as the lens inverts the image. In the figure, the transmitter, 8&nbsp;cm square, sits on the surface's normal, at an angle \(\theta\) to the line toward the surface. The receiver, 8&nbsp;cm wide but only 2&nbsp;cm tall, sits 30° off the normal, facing the surface. The transmitter's effective aperture narrows by \(\sin\theta\) and the receiver's by \(\cos 30^\circ\), so the first covers the second only for \(\theta\) of \(60^\circ\) and above.</p>
       </div>
       <figure class="irs-figure">
         <div class="irs-overlay">
@@ -140,11 +140,11 @@
             <input type="range" id="irs-rate-theta" min="15" max="90" step="5" value="45">
           </div>
         </div>
-        <figcaption>Spectral efficiency with the lens phases against the upper bound, at 300&nbsp;GHz with 10&nbsp;m hops, a 40&nbsp;cm surface, an 8&nbsp;cm transmitter with 16 antennas, and a 4&nbsp;cm receiver with 16 antennas; exact spherical wavefronts. The small drawings show the geometry from above and the two effective apertures on the common axis, the transmitter's in gray and the receiver's in color.</figcaption>
+        <figcaption>Spectral efficiency with the lens phases against the upper bound, at 300&nbsp;GHz with 10&nbsp;m hops, a 40&nbsp;cm surface, an 8&nbsp;cm transmitter with 16 antennas, and an 8&nbsp;cm by 2&nbsp;cm receiver with 16 antennas; exact spherical wavefronts. The small drawings show the geometry from above and the two effective apertures on the common axis, the transmitter's in gray and the receiver's in color.</figcaption>
       </figure>
       <div class="irs-copy">
-        <p>While the transmitter's effective aperture covers the receiver's, the lens phases stay within about 1&nbsp;bit/s/Hz of the bound. Below about \(26^\circ\), the surface sees the transmitter at a grazing angle, neither aperture covers the other, and the gap opens up, to 2.2&nbsp;bit/s/Hz at \(15^\circ\). The rate itself rises as \(\theta\) drops: the same 16 antennas are packed into a smaller effective aperture, and each stream gains power.</p>
-        <p>The lens phases still do well at grazing angles, and part of the gap there is the bound being loose: in the paper, an iterative optimizer, far heavier to run, does essentially the same as the lens phases. The phases also hold up with the coarse, lossy elements of a real surface design.</p>
+        <p>While the transmitter's effective aperture covers the receiver's, the lens phases stay within 1.7&nbsp;bit/s/Hz of the bound. Below \(60^\circ\), neither aperture covers the other, and the bound pulls away: at \(15^\circ\) the gap is 6&nbsp;bit/s/Hz.</p>
+        <p>How much of that is the lens phases falling short? Here, a phase optimizer started from the lens phases, far heavier to run, gains only 0.2&nbsp;bit/s/Hz at \(45^\circ\) and 1.9 at \(15^\circ\), so much of the gap is the bound being loose. The paper finds the same with an iterative optimizer in its own setting. The lens phases also hold up with the coarse, lossy elements of a real surface design.</p>
       </div>
     </section>
   </main>
