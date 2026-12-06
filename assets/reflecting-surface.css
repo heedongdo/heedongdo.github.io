@@ -233,3 +233,14 @@
   font-size: .74rem;
   font-weight: 400;
 }
+
+/* A canvas with handles to drag. */
+.irs-drag {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.irs-drag:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

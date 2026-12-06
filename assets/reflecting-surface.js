@@ -176,86 +176,22 @@ function frame(now) {
 }
 window.addEventListener('resize', () => { for (const widget of widgets) widget.dirty = true; });
 
-/* ---------- shared: the test pattern and its blur ---------- */
+/* ---------- shared: two transmit antennas, as the receiver sees them ---------- */
 
-const NP = 96; // pattern samples per side
 const LAM = 1e-3; // wavelength at 300 GHz [m]
 const sinc = (x) => (Math.abs(x) < 1e-12 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x));
-const grid = (L, n = NP) => Array.from({ length: n }, (_, m) => -L / 2 + (L * (m + 0.5)) / n);
+const BLUE = [47, 95, 134];
+const RED = [181, 73, 43];
+const rgb = (c, a = 1) => `rgba(${c.join(', ')}, ${a})`;
+const ANT = [-0.01, 0.01]; // the two transmit antennas, 2 cm apart [m]
+const count = (n) => (n < 1.05 ? '≈ 1 spot' : `≈ ${n >= 10 ? Math.round(n).toLocaleString('en-US') : n.toFixed(1)} spots`);
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease = (x) => x * x * (3 - 2 * x);
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
 
-// A bold letter F, row-major from the top: asymmetric both ways, so a flip would show.
-const PATTERN = (() => {
-  const X = new Float64Array(NP * NP);
-  const u = NP / 12;
-  const rects = [[3, 2, 2.1, 8], [3, 2, 6.2, 1.7], [3, 5.3, 4.7, 1.6]];
-  for (let j = 0; j < NP; j += 1) {
-    for (let i = 0; i < NP; i += 1) {
-      const x = (i + 0.5) / u;
-      const y = (j + 0.5) / u;
-      if (rects.some(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h)) X[j * NP + i] = 1;
-    }
-  }
-  return X;
-})();
-
-// B X B for a symmetric NP x NP kernel B: what matched filtering recovers of the pattern X,
-// one dimension at a time.
-function blur(X, B) {
-  const n = NP;
-  const T = new Float64Array(n * n);
-  const O = new Float64Array(n * n);
-  for (let i = 0; i < n; i += 1) {
-    for (let k = 0; k < n; k += 1) {
-      const x = X[i * n + k];
-      if (!x) continue;
-      for (let j = 0; j < n; j += 1) T[i * n + j] += x * B[k * n + j];
-    }
-  }
-  for (let i = 0; i < n; i += 1) {
-    for (let k = 0; k < n; k += 1) {
-      const b = B[i * n + k];
-      for (let j = 0; j < n; j += 1) O[i * n + j] += b * T[k * n + j];
-    }
-  }
-  return O;
-}
-const kernel = (f) => {
-  const B = new Float64Array(NP * NP);
-  for (let m = 0; m < NP; m += 1) for (let k = 0; k < NP; k += 1) B[m * NP + k] = f(m, k);
-  return B;
-};
-
-// Paint an NP x NP field, dark where large, into a square of side S at (x, y).
-const tile = document.createElement('canvas');
-tile.width = NP;
-tile.height = NP;
-function paint(g, X, x, y, S) {
-  const tg = tile.getContext('2d');
-  const img = tg.createImageData(NP, NP);
-  let top = 0;
-  for (const v of X) top = Math.max(top, v);
-  for (let k = 0; k < NP * NP; k += 1) {
-    const v = Math.max(0, Math.min(1, X[k] / (top || 1)));
-    img.data[4 * k] = 255 - v * (255 - 32);
-    img.data[4 * k + 1] = 255 - v * (255 - 40);
-    img.data[4 * k + 2] = 255 - v * (255 - 37);
-    img.data[4 * k + 3] = 255;
-  }
-  tg.putImageData(img, 0, 0);
-  g.save();
-  g.imageSmoothingEnabled = true;
-  g.drawImage(tile, x, y, S, S);
-  g.restore();
-  g.strokeStyle = C.mut;
-  g.lineWidth = 1;
-  g.strokeRect(x, y, S, S);
-}
 // One grid cell per resolvable spot, if the cells are large enough to see.
 function spots(g, x, y, S, cell) {
   if (cell < 5) return;
-  g.save();
-  g.strokeStyle = 'rgba(0, 95, 89, 0.35)';
-  g.lineWidth = 0.8;
   const n = Math.floor(S / cell / 2);
   for (let k = -n; k <= n; k += 1) {
     const p = S / 2 + k * cell;
@@ -263,9 +199,54 @@ function spots(g, x, y, S, cell) {
     line(g, [x + p, y], [x + p, y + S], 'rgba(0, 95, 89, 0.35)', 0.8);
     line(g, [x, y + p], [x + S, y + p], 'rgba(0, 95, 89, 0.35)', 0.8);
   }
-  g.restore();
 }
-const count = (n) => (n >= 10 ? Math.round(n).toLocaleString('en-US') : Math.max(1, n).toFixed(1));
+
+// The transmit aperture of side L, drawn as a square of side S at (x, y), as the receiver sees
+// it: each antenna smeared over a spot of width del, with one grid cell per spot.
+const NB = 120;
+const tile = document.createElement('canvas');
+tile.width = NB;
+tile.height = NB;
+function aperture(g, x, y, S, L, del) {
+  const tg = tile.getContext('2d');
+  const img = tg.createImageData(NB, NB);
+  const cut = (a) => Array.from({ length: NB }, (_, i) => sinc((-L / 2 + (L * (i + 0.5)) / NB - a) / del) ** 2);
+  const fy = cut(0);
+  const f1 = cut(ANT[0]);
+  const f2 = cut(ANT[1]);
+  for (let j = 0; j < NB; j += 1) {
+    for (let i = 0; i < NB; i += 1) {
+      const a = 0.85 * f1[i] * fy[j];
+      const b = 0.85 * f2[i] * fy[j];
+      const o = 4 * (j * NB + i);
+      for (let c = 0; c < 3; c += 1) img.data[o + c] = 255 * (1 - a * (1 - BLUE[c] / 255)) * (1 - b * (1 - RED[c] / 255));
+      img.data[o + 3] = 255;
+    }
+  }
+  tg.putImageData(img, 0, 0);
+  g.save();
+  g.imageSmoothingEnabled = true;
+  g.drawImage(tile, x, y, S, S);
+  g.restore();
+  spots(g, x, y, S, (del / L) * S);
+  g.strokeStyle = C.mut;
+  g.lineWidth = 1;
+  g.strokeRect(x, y, S, S);
+  ANT.forEach((a, n) => {
+    const p = [x + S / 2 + (a / L) * S, y + S / 2];
+    dot(g, p, 4.5, null, '#fff', 2.6);
+    dot(g, p, 4.5, null, rgb(n ? RED : BLUE), 1.3);
+  });
+}
+
+// The surface, edge on: a thin band.
+function band(g, x, y0, y1) {
+  g.fillStyle = 'rgba(0, 95, 89, 0.16)';
+  g.fillRect(x - 4, y0, 8, y1 - y0);
+  g.strokeStyle = C.acc;
+  g.lineWidth = 1.4;
+  g.strokeRect(x - 4, y0, 8, y1 - y0);
+}
 
 /* ---------- 1. line of sight: the receiver resolves spots of width lambda D / L ---------- */
 
@@ -273,74 +254,284 @@ function dofWidget() {
   const canvas = $('#irs-dof');
   const g = prep(canvas);
   const L = 0.2;
-  const xs = grid(L);
   const widget = register(canvas, draw);
   const dist = (v) => 40 ** (v / 1000);
   const dIn = slider('irs-dof-d', (v) => `${dist(v) < 10 ? dist(v).toFixed(1) : Math.round(dist(v))} m`, () => { widget.dirty = true; });
   const lab = labels(canvas, { spot: [tex`spot \(\lambda D/L_{\mathrm r}={}\)<span class="irs-num"></span>`] });
-  let cache = { D: -1, out: null };
 
   function draw() {
     g.fit();
     g.clearRect(0, 0, g.W, g.H);
     const D = dist(dIn());
-    if (cache.D !== D) {
-      const del = (LAM * D) / L;
-      cache = { D, out: blur(PATTERN, kernel((m, k) => sinc((xs[m] - xs[k]) / del))) };
-    }
     const del = (LAM * D) / L;
-    const P = g.narrow ? { S: 190, a: 25, b: 245, y: 56 } : { S: 200, a: 110, b: 410, y: 44 };
-    paint(g, PATTERN, P.a, P.y, P.S);
-    paint(g, cache.out, P.b, P.y, P.S);
-    spots(g, P.b, P.y, P.S, (del / L) * P.S);
-    if (!g.narrow) {
-      line(g, [P.a + P.S + 26, P.y + P.S / 2], [P.b - 30, P.y + P.S / 2], C.mut, 1.6);
-      arrowHead(g, [P.b - 22, P.y + P.S / 2], [P.a + P.S, P.y + P.S / 2], C.mut, 10);
+    const P = g.narrow ? { x: 120, y: 50, S: 220 } : { x: 46, y: 50, S: 200 };
+    aperture(g, P.x, P.y, P.S, L, del);
+    text(g, count((L / del) ** 2), P.x + P.S / 2, P.y - 22, { size: 15, col: C.acc, w: 650 });
+    text(g, 'transmit aperture, as the receiver sees it', P.x + P.S / 2, P.y + P.S + 22, { size: 14 });
+
+    // How strongly each antenna is picked up, focusing along the line through them.
+    const F = g.narrow ? { x0: 50, x1: 430, y0: 490, y1: 372 } : { x0: 360, x1: 690, y0: 212, y1: 72 };
+    const X = (cm) => F.x0 + ((cm + 5) / 10) * (F.x1 - F.x0);
+    const Y = (v) => F.y0 - v * (F.y0 - F.y1);
+    ANT.forEach((a, n) => {
+      const pts = [];
+      for (let k = 0; k <= 400; k += 1) {
+        const cm = -5 + k / 40;
+        pts.push([X(cm), Y(sinc((cm / 100 - a) / del) ** 2)]);
+      }
+      path(g, [[X(-5), F.y0], ...pts, [X(5), F.y0]], true);
+      g.fillStyle = rgb(n ? RED : BLUE, 0.1);
+      g.fill();
+      stroke(g, pts, rgb(n ? RED : BLUE), 2.2);
+    });
+    line(g, [F.x0, F.y0], [F.x1, F.y0], C.fg, 1);
+    line(g, [F.x0, F.y0], [F.x0, F.y1], C.fg, 1);
+    for (const cm of [-4, -2, 0, 2, 4]) {
+      line(g, [X(cm), F.y0], [X(cm), F.y0 + 5], C.fg, 1);
+      text(g, String(cm), X(cm), F.y0 + 17, { size: 13, col: C.mut });
     }
-    text(g, 'transmitted pattern', P.a + P.S / 2, P.y + P.S + 22, { size: 14 });
-    text(g, 'what the receiver resolves', P.b + P.S / 2, P.y + P.S + 22, { size: 14 });
-    text(g, `≈ ${count((L / del) ** 2)} spots`, P.b + P.S / 2, P.y - 18, { size: 15, col: C.acc, w: 650 });
-    lab.spot.num.textContent = `${(100 * del).toFixed(del < 0.1 ? 2 : 1)} cm`;
-    lab.spot.at(g, P.b + P.S / 2, P.y + P.S + 46);
+    text(g, 'position on the transmit aperture [cm]', (F.x0 + F.x1) / 2, F.y0 + 40, { size: 14 });
+    text(g, 'picked up', F.x0 - 16, (F.y0 + F.y1) / 2, { size: 14, rot: -Math.PI / 2 });
+    const cm = 100 * del;
+    lab.spot.num.textContent = `${cm < 1 ? cm.toFixed(2) : cm.toFixed(1)} cm`;
+    lab.spot.at(g, (F.x0 + F.x1) / 2, F.y1 - 30);
   }
 }
 
-/* ---------- 2. the phase of each element, set by the length of its path ---------- */
+/* ---------- 2. the geometry, lined up on one axis ---------- */
+
+const TX_FILL = '#d5d8dd';
+const TX_EDGE = '#6a707a';
+const RX_FILL = 'rgba(0, 95, 89, 0.3)';
+const PSI = 30; // the receiver's angle off the surface's normal [deg]
+
+const seg = (x1, y1, x2, y2, col, w = 2.4, op = 1) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`;
+const bandSvg = (x) => `<rect x="${x - 2}" y="6" width="4" height="28" fill="rgba(0,95,89,.2)" stroke="${C.acc}" stroke-width="1.2"/>`;
+const raySvg = (d) => `<path d="${d}" fill="none" stroke="${C.mut}" stroke-width="1" stroke-dasharray="2 2"/>`;
+const svg56 = (body) => `<svg width="56" height="40" viewBox="0 0 56 40" aria-hidden="true">${body}</svg>`;
+const GEO_SVG = [
+  svg56(`${raySvg('M9 20L42 20L18 6')}${bandSvg(42)}${seg(4.8, 24.2, 13.2, 15.8, C.fg)}${seg(16, 9.5, 20, 2.5, C.fg)}`),
+  svg56(`${raySvg('M9 20L42 20L18 6')}${bandSvg(42)}${seg(4.8, 24.2, 13.2, 15.8, C.fg, 2.4, 0.25)}${seg(16, 9.5, 20, 2.5, C.fg, 2.4, 0.25)}${seg(9, 15.8, 9, 24.2, TX_EDGE, 3)}${seg(18, 2.5, 18, 9.5, C.acc, 3)}`),
+  svg56(`${raySvg('M6 20L50 20')}${bandSvg(28)}${seg(6, 15.8, 6, 24.2, TX_EDGE, 3)}${seg(50, 16.5, 50, 23.5, C.acc, 3)}`),
+];
+
+function geoWidget() {
+  const canvas = $('#irs-geo');
+  const g = prep(canvas);
+  const steps = ['placed', 'projected', 'axis'];
+  const pick = setPicker('#irs-geo-step', [['placed', 'as placed', GEO_SVG[0]], ['projected', 'projected', GEO_SVG[1]], ['axis', 'on one axis', GEO_SVG[2]]]);
+  let s = steps.indexOf(pick.value);
+  let goal = s;
+  let last = 0;
+  const widget = register(canvas, draw, () => s !== goal);
+  pick.addEventListener('change', () => {
+    goal = steps.indexOf(pick.value);
+    if (REDUCED) s = goal;
+    last = performance.now();
+    widget.dirty = true;
+  });
+  const thIn = slider('irs-geo-theta', (v) => `${v}°`, () => { widget.dirty = true; });
+  const lab = labels(canvas, { th: [tex`\(\theta\)`], d1: [tex`\(D_1\)`], d2: [tex`\(D_2\)`] });
+
+  function draw() {
+    g.fit();
+    g.clearRect(0, 0, g.W, g.H);
+    const now = performance.now();
+    if (s !== goal) {
+      const v = Math.min(0.05, (now - last) / 1000);
+      s = goal > s ? Math.min(goal, s + v) : Math.max(goal, s - v);
+    }
+    last = now;
+    const th = thIn() * DEG;
+    const psi = PSI * DEG;
+    const G = g.narrow
+      ? { xs: 230, yc: 180, hop: 170, hs: 65, ha: 30, hr: 15, ix: 230, iy: 360, k: 8, dx: 32 }
+      : { xs: 255, yc: 180, hop: 195, hs: 75, ha: 36, hr: 18, ix: 610, iy: 165, k: 11, dx: 42 };
+    const proj = ease(clamp01(s));
+    const swing = clamp01(s - 1);
+    const flip = ease(clamp01(2 * swing)); // unfold the reflection
+    const turn = ease(clamp01(2 * swing - 1)); // then steer onto the axis
+    const A = [G.xs - G.hop, G.yc];
+    const S0 = [G.xs, G.yc];
+    const R0 = [G.xs - G.hop * Math.cos(psi), G.yc - G.hop * Math.sin(psi)];
+    const phi = -psi * (1 - turn);
+    const Rc = turn > 0 ? [G.xs + G.hop * Math.cos(phi), G.yc + G.hop * Math.sin(phi)] : [R0[0] + 2 * G.hop * Math.cos(psi) * flip, R0[1]];
+
+    // The path through the center of the surface, and the surface edge on.
+    stroke(g, [A, S0, Rc], C.mut, 1.2, [5, 4]);
+    band(g, G.xs, G.yc - G.hs, G.yc + G.hs);
+    text(g, 'surface', G.xs, G.yc + G.hs + 16, { size: 13, col: C.mut });
+
+    // The arrays as placed, fading once projected. The receiver faces the surface.
+    const ends = (c, d, h) => [[c[0] - h * d[0], c[1] - h * d[1]], [c[0] + h * d[0], c[1] + h * d[1]]];
+    const ea = ends(A, [Math.cos(th), -Math.sin(th)], G.ha);
+    const er = ends(R0, [-Math.sin(psi), Math.cos(psi)], G.hr);
+    g.save();
+    g.globalAlpha = 1 - 0.75 * proj;
+    stroke(g, ea, C.fg, 5);
+    g.globalAlpha = (1 - 0.75 * proj) * (1 - flip);
+    stroke(g, er, C.fg, 5);
+    g.restore();
+    // The angle theta, between the line toward the surface and the transmitter's line.
+    const arcR = G.ha + 14;
+    line(g, ea[1], [A[0] + (arcR + 8) * Math.cos(th), A[1] - (arcR + 8) * Math.sin(th)], C.mut, 1, [3, 3]);
+    g.save();
+    g.strokeStyle = C.mut;
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.arc(A[0], A[1], arcR, -th, 0);
+    g.stroke();
+    g.restore();
+    const la = Math.max(th / 2, 11 * DEG);
+    lab.th.at(g, A[0] + (arcR + 14) * Math.cos(la), A[1] - (arcR + 14) * Math.sin(la));
+
+    // Projections onto planes parallel to the surface, along its normal.
+    const pa = G.ha * Math.sin(th);
+    const pr = G.hr * Math.cos(psi);
+    g.save();
+    g.globalAlpha = proj;
+    for (const p of ea) line(g, p, [A[0], p[1]], C.mut, 1, [3, 3]);
+    g.globalAlpha = proj * (1 - flip);
+    for (const p of er) line(g, p, [R0[0], p[1]], C.mut, 1, [3, 3]);
+    g.globalAlpha = proj;
+    stroke(g, [[A[0], A[1] - pa], [A[0], A[1] + pa]], TX_EDGE, 5);
+    stroke(g, [[Rc[0], Rc[1] - pr], [Rc[0], Rc[1] + pr]], C.acc, 5);
+    g.restore();
+
+    text(g, 'Tx', A[0], G.yc + G.ha + 20, { size: 14 });
+    const lx = Rc[0] - S0[0];
+    const ly = Rc[1] - S0[1];
+    const ln = Math.hypot(lx, ly);
+    text(g, 'Rx', Rc[0] + (30 * lx) / ln, Rc[1] + (30 * ly) / ln, { size: 14 });
+    lab.d1.at(g, (A[0] + S0[0]) / 2, G.yc + 16);
+    lab.d2.at(g, (S0[0] + Rc[0]) / 2 - (16 * ly) / ln, (S0[1] + Rc[1]) / 2 + (16 * lx) / ln);
+
+    // The same apertures face on: side by side, then overlaid along the axis.
+    const k = G.k;
+    const tw = 4 * k * (1 - proj + proj * Math.sin(th));
+    const rw = 2 * k * (1 - proj + proj * Math.cos(psi));
+    const tx = G.ix - G.dx * (1 - turn);
+    const rx = G.ix + G.dx * (1 - turn);
+    g.fillStyle = TX_FILL;
+    g.fillRect(tx - tw, G.iy - 4 * k, 2 * tw, 8 * k);
+    g.strokeStyle = TX_EDGE;
+    g.lineWidth = 1.5;
+    g.strokeRect(tx - tw, G.iy - 4 * k, 2 * tw, 8 * k);
+    g.fillStyle = RX_FILL;
+    g.fillRect(rx - rw, G.iy - 2 * k, 2 * rw, 4 * k);
+    g.strokeStyle = C.acc;
+    g.strokeRect(rx - rw, G.iy - 2 * k, 2 * rw, 4 * k);
+    text(g, 'Tx', tx, G.iy - 4 * k - 12, { size: 12, col: TX_EDGE });
+    text(g, 'Rx', rx, G.iy + 2 * k + 12, { size: 12, col: C.acc });
+    const title = s < 0.5 ? 'arrays, face on' : s < 1.5 ? 'projections, face on' : 'seen along the axis';
+    text(g, title, G.ix, G.iy - 4 * k - 32, { size: 13, col: C.mut });
+    if (turn > 0) {
+      const covers = 4 * Math.sin(th) >= 2 * Math.cos(psi);
+      g.save();
+      g.globalAlpha = turn;
+      text(g, covers ? 'Tx covers Rx' : 'neither covers the other', G.ix, G.iy + 4 * k + 22, { size: 13, col: covers ? C.fg : C.mut, w: covers ? 600 : '' });
+      g.restore();
+    }
+  }
+}
+
+/* ---------- 3. the phase of each element, set by the length of its path ---------- */
 
 function phaseWidget() {
   const canvas = $('#irs-phase');
   const g = prep(canvas);
   const widget = register(canvas, draw);
-  const rxIn = slider('irs-phase-rx', String, () => { widget.dirty = true; });
-  // Units of the drawing: surface on the plane x = 0, y across, z up; wavelength exaggerated.
+  // Units of the drawing: depth u from the surface, v across it, z up; wavelength exaggerated.
   const Y = 1.3;
   const Z = 0.8;
   const lam = 0.2;
-  const t = [2.3, -1.7, -0.6];
-  const PW = 260;
-  const PH = 160;
+  const ends = { t: [2.2, -0.9], r: [1.5, 0.75] };
+  const lim = { u: [0.3, 3], v: [-1.4, 1.4] };
+  const PV = 200;
+  const PZ = 124;
   const off = document.createElement('canvas');
-  off.width = PW;
-  off.height = PH;
-  let shown = -1;
+  off.width = PZ;
+  off.height = PV;
+  let key = '';
+  let drag = null;
+  let moved = false;
+  const view = () => (g.narrow ? { hx: 290, yc: 140, s: 80 } : { hx: 450, yc: 180, s: 110 });
+  const scr = (p, V) => [V.hx - p[0] * V.s, V.yc + p[1] * V.s];
+  const clampTo = (x, [a, b]) => Math.max(a, Math.min(b, x));
+
+  // Drag either end; on touch screens the page scrolls unless the touch starts on one.
+  const logical = (e) => {
+    const box = canvas.getBoundingClientRect();
+    return [((e.clientX - box.left) * g.W) / box.width, ((e.clientY - box.top) * g.H) / box.height];
+  };
+  const handleAt = (p) => {
+    const V = view();
+    let best = null;
+    let bd = g.narrow ? 40 : 30;
+    for (const name of ['t', 'r']) {
+      const q = scr(ends[name], V);
+      const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+      if (d < bd) { bd = d; best = name; }
+    }
+    return best;
+  };
+  const moveTo = (p) => {
+    const V = view();
+    ends[drag.name] = [clampTo((V.hx - p[0]) / V.s, lim.u), clampTo((p[1] - V.yc) / V.s, lim.v)];
+    moved = true;
+    widget.dirty = true;
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    const name = handleAt(logical(e));
+    if (!name) return;
+    drag = { name, id: e.pointerId };
+    canvas.setPointerCapture(e.pointerId);
+    canvas.style.cursor = 'grabbing';
+    e.preventDefault();
+    widget.dirty = true;
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (drag && e.pointerId === drag.id) moveTo(logical(e));
+    else if (e.pointerType === 'mouse') canvas.style.cursor = handleAt(logical(e)) ? 'grab' : '';
+  });
+  const release = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    canvas.style.cursor = '';
+    widget.dirty = true;
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('touchstart', (e) => { if (handleAt(logical(e.touches[0]))) e.preventDefault(); }, { passive: false });
+  // Keys: arrows move the receiver; with Shift, the transmitter.
+  canvas.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: [0.1, 0], ArrowRight: [-0.1, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const name = e.shiftKey ? 't' : 'r';
+    ends[name] = [clampTo(ends[name][0] + step[0], lim.u), clampTo(ends[name][1] + step[1], lim.v)];
+    moved = true;
+    widget.dirty = true;
+  });
 
   function draw() {
     g.fit();
     g.clearRect(0, 0, g.W, g.H);
-    const u = rxIn() / 100;
-    const r = [2.0, -0.5 + 2.1 * u, -0.6];
-    if (shown !== u) {
-      shown = u;
+    const V = view();
+    const t = ends.t;
+    const r = ends.r;
+    if (key !== `${t}|${r}`) {
+      key = `${t}|${r}`;
       const og = off.getContext('2d');
-      const img = og.createImageData(PW, PH);
-      for (let j = 0; j < PH; j += 1) {
-        for (let i = 0; i < PW; i += 1) {
-          const y = -Y + (2 * Y * (i + 0.5)) / PW;
-          const z = Z - (2 * Z * (j + 0.5)) / PH;
-          const len = Math.hypot(t[0], y - t[1], z - t[2]) + Math.hypot(r[0], y - r[1], z - r[2]);
+      const img = og.createImageData(PZ, PV);
+      for (let j = 0; j < PV; j += 1) {
+        const v = -Y + (2 * Y * (j + 0.5)) / PV;
+        for (let i = 0; i < PZ; i += 1) {
+          const z = Z - (2 * Z * (i + 0.5)) / PZ;
+          const len = Math.hypot(t[0], v - t[1], z) + Math.hypot(r[0], v - r[1], z);
           const c = (1 + Math.cos((TAU * len) / lam)) / 2;
-          const o = 4 * (j * PW + i);
-          img.data[o] = 255 - c * (255 - 0);
+          const o = 4 * (j * PZ + i);
+          img.data[o] = 255 - c * 255;
           img.data[o + 1] = 255 - c * (255 - 95);
           img.data[o + 2] = 255 - c * (255 - 89);
           img.data[o + 3] = 255;
@@ -349,36 +540,43 @@ function phaseWidget() {
       og.putImageData(img, 0, 0);
     }
 
-    // Top view: the surface along the top edge, the two ends below it.
-    const T = g.narrow ? { x0: 20, w: 420, y0: 46 } : { x0: 20, w: 320, y0: 46 };
-    const s = T.w / 3.8;
-    const top = (p) => [T.x0 + T.w / 2 + p[1] * s, T.y0 + p[0] * s];
-    line(g, top([0, -Y]), top([0, Y]), C.acc, 5);
-    text(g, 'surface', top([0, Y])[0] + 8, T.y0, { size: 13, col: C.mut, al: 'left' });
-    for (const y of [-0.75, 0.2, 0.95]) {
-      line(g, top(t), top([0, y]), C.mut, 1.2, [5, 4]);
-      line(g, top([0, y]), top(r), C.mut, 1.2, [5, 4]);
-      dot(g, top([0, y]), 3.5, '#fff', C.fg, 1.2);
+    // Top view: the surface edge on, with three of the paths.
+    const marks = [-0.85, 0.05, 0.9];
+    for (const v of marks) {
+      const q = scr([0, v], V);
+      line(g, scr(t, V), q, C.mut, 1.2, [5, 4]);
+      line(g, q, scr(r, V), C.mut, 1.2, [5, 4]);
     }
-    for (const [p, name] of [[t, 'Tx'], [r, 'Rx']]) {
-      const q = top(p);
-      g.fillStyle = C.fg;
-      g.fillRect(q[0] - 7, q[1] - 7, 14, 14);
-      text(g, name, q[0], q[1] + 22, { size: 14 });
-    }
+    band(g, V.hx, V.yc - Y * V.s, V.yc + Y * V.s);
+    for (const v of marks) dot(g, scr([0, v], V), 3.5, '#fff', C.fg, 1.2);
 
-    // The surface face on, shaded by phase.
-    const F = g.narrow ? { x: 40, y: 380, w: 380 } : { x: 380, y: 52, w: 320 };
-    const h = (F.w * Z) / Y;
-    g.drawImage(off, F.x, F.y, F.w, h);
+    // The surface face on, swung open about its edge, shaded by phase.
+    const px = V.hx + 10;
+    const pw = 2 * Z * V.s;
+    const py = V.yc - Y * V.s;
+    const ph = 2 * Y * V.s;
+    g.drawImage(off, px, py, pw, ph);
     g.strokeStyle = C.acc;
     g.lineWidth = 2;
-    g.strokeRect(F.x, F.y, F.w, h);
-    text(g, 'surface, face on', F.x + F.w / 2, F.y - 16, { size: 13, col: C.mut });
+    g.strokeRect(px, py, pw, ph);
+    text(g, 'surface, face on', px + pw / 2, py - 15, { size: 13, col: C.mut });
+
+    // The two ends, with a ring that marks them as draggable.
+    for (const [name, label] of [['t', 'Tx'], ['r', 'Rx']]) {
+      const q = scr(ends[name], V);
+      g.save();
+      g.setLineDash([3, 3]);
+      dot(g, q, 17, null, drag && drag.name === name ? C.acc : C.mut, 1.2);
+      g.restore();
+      g.fillStyle = C.fg;
+      g.fillRect(q[0] - 7, q[1] - 7, 14, 14);
+      text(g, label, q[0] - 24, q[1], { size: 14, al: 'right' });
+    }
+    if (!moved) text(g, 'drag Tx or Rx', 18, 18, { size: 13, col: C.mut, al: 'left' });
   }
 }
 
-/* ---------- 3. mirror or lens: what the receiver resolves ---------- */
+/* ---------- 4. mirror or lens: what the receiver resolves ---------- */
 
 function setPicker(selector, options) {
   const el = $(selector);
@@ -420,32 +618,11 @@ function lensWidget() {
   const D2 = 6;
   const Lt = 0.2;
   const Lr = 0.3;
-  const xt = grid(Lt);
-  const xr = grid(Lr);
   const widget = register(canvas, draw);
   const mode = setPicker('#irs-lens-mode', [['mirror', 'mirror', MIRROR_SVG], ['lens', 'lens', LENS_SVG]]);
   mode.addEventListener('change', () => { widget.dirty = true; });
   const sideIn = slider('irs-lens-side', (v) => `${v} cm`, () => { widget.dirty = true; });
   const lab = labels(canvas, { d1: [tex`\(D_1\)`], d2: [tex`\(D_2\)`] });
-  const cache = new Map();
-
-  // What the receiver resolves, on the transmit aperture: the pattern seen through B = A^T A.
-  function resolved(key, Li) {
-    if (cache.has(key)) return cache.get(key);
-    let B;
-    if (key === 'mirror') {
-      // A plain mirror: the link to the mirror image of the receiver, D1 + D2 away.
-      B = kernel((m, k) => sinc((Lr * (xt[m] - xt[k])) / (LAM * (D1 + D2))));
-    } else {
-      // The lens phases: the surface integral leaves sinc(L_i (x_r / D2 + x_t / D1) / lambda).
-      const A = xr.map((a) => xt.map((b) => sinc((Li * (a / D2 + b / D1)) / LAM)));
-      B = kernel((m, k) => A.reduce((sum, row) => sum + row[m] * row[k], 0));
-    }
-    const out = blur(PATTERN, B);
-    if (cache.size > 40) cache.clear();
-    cache.set(key, out);
-    return out;
-  }
 
   function draw() {
     g.fit();
@@ -453,7 +630,7 @@ function lensWidget() {
     const Li = sideIn() / 100;
     const lens = mode.value === 'lens';
 
-    // Ray diagram, unfolded: transmitter, surface, receiver.
+    // Ray diagram on one axis: transmitter, surface, receiver.
     const R = g.narrow ? { x0: 40, x1: 420, yc: 150 } : { x0: 40, x1: 380, yc: 150 };
     const k = 290; // pixels per meter, across the link
     const xs = R.x0 + ((R.x1 - R.x0) * D1) / (D1 + D2);
@@ -503,26 +680,24 @@ function lensWidget() {
     lab.d1.at(g, (R.x0 + xs) / 2, yb + 16);
     lab.d2.at(g, (xs + R.x1) / 2, yb + 16);
 
-    // What the receiver resolves.
+    // The two antennas of the first figure, as the receiver sees them.
     const O = g.narrow ? { x: 100, y: 330, S: 260 } : { x: 470, y: 46, S: 220 };
-    const key = lens ? `lens${Li.toFixed(2)}` : 'mirror';
-    paint(g, resolved(key, Li), O.x, O.y, O.S);
     const del = lens ? (LAM * D1) / Li : (LAM * (D1 + D2)) / Lr;
-    spots(g, O.x, O.y, O.S, (del / Lt) * O.S);
-    text(g, `≈ ${count((Lt / del) ** 2)} spots`, O.x + O.S / 2, O.y - 18, { size: 15, col: C.acc, w: 650 });
-    text(g, 'what the receiver resolves', O.x + O.S / 2, O.y + O.S + 22, { size: 14 });
+    aperture(g, O.x, O.y, O.S, Lt, del);
+    text(g, count((Lt / del) ** 2), O.x + O.S / 2, O.y - 20, { size: 15, col: C.acc, w: 650 });
+    text(g, 'transmit aperture, as the receiver sees it', O.x + O.S / 2, O.y + O.S + 22, { size: 14 });
   }
 }
 
-/* ---------- 4. the lens phases against the upper bound ---------- */
+/* ---------- 5. the lens phases against the upper bound ---------- */
 
 function apertureSvg(theta) {
   const k = 60;
   const c = 32;
   const T = [0.4 * Math.sin(theta * DEG) * k, 0.4 * k];
-  const Rr = [0.2 * Math.cos(30 * DEG) * k, 0.2 * k];
+  const Rr = [0.2 * Math.cos(PSI * DEG) * k, 0.2 * k];
   const rect = ([hx, hy], fill, edge) => `<rect x="${(c - hx).toFixed(1)}" y="${(c - hy).toFixed(1)}" width="${(2 * hx).toFixed(1)}" height="${(2 * hy).toFixed(1)}" fill="${fill}" stroke="${edge}" stroke-width="1.5"/>`;
-  return `<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">${rect(T, '#d5d8dd', '#6a707a')}${rect(Rr, 'rgba(0,95,89,.3)', C.acc)}</svg>`;
+  return `<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">${rect(T, TX_FILL, TX_EDGE)}${rect(Rr, 'rgba(0,95,89,.3)', C.acc)}</svg>`;
 }
 
 function rateWidget() {
@@ -530,8 +705,8 @@ function rateWidget() {
   const g = prep(canvas);
   const widget = register(canvas, draw);
   const pick = setPicker('#irs-rate-angle', [
-    ['45', tex`\(\theta=45^\circ\)<small>covered</small>`, apertureSvg(45)],
-    ['15', tex`\(\theta=15^\circ\)<small>not covered</small>`, apertureSvg(15)],
+    ['45', tex`\(\theta=45^\circ\)<small>Tx covers Rx</small>`, apertureSvg(45)],
+    ['15', tex`\(\theta=15^\circ\)<small>neither covers</small>`, apertureSvg(15)],
   ]);
   pick.addEventListener('change', () => { widget.dirty = true; });
 
@@ -560,6 +735,7 @@ function rateWidget() {
 /* ---------- start ---------- */
 
 dofWidget();
+geoWidget();
 phaseWidget();
 lensWidget();
 rateWidget();
