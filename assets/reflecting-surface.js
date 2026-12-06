@@ -29,7 +29,7 @@ function prep(canvas) {
     const now = canvas.clientWidth;
     if (now === width) return;
     width = now;
-    g.narrow = Boolean(canvas.dataset.nw) && now > 0 && now < 560;
+    g.narrow = Boolean(canvas.dataset.nw) && now > 0 && now < Number(canvas.dataset.nb || 560);
     g.W = Number(g.narrow ? canvas.dataset.nw : canvas.dataset.w);
     g.H = Number(g.narrow ? canvas.dataset.nh : canvas.dataset.h);
     canvas.style.aspectRatio = `${g.W} / ${g.H}`;
@@ -882,6 +882,157 @@ function rateWidget() {
   }
 }
 
+/* ---------- 6. the side note: streams paired by strength ---------- */
+
+// Data: power gains of the six strongest streams of each hop (squared singular values, each hop
+// scaled to its strongest), and end to end, paired by strength as in the upper bound and with the
+// lens phases (both scaled to the strongest paired stream), for transmitter angles of 15 to 90
+// degrees; same setup as RISRATE. The second hop does not depend on the angle.
+const RISMODES = {"h2":[1.0,0.955,0.64,0.166,0.138,0.132],"15":{"h1":[1.0,0.997,0.888,0.314,0.175,0.174],"up":[1.0,0.952,0.568,0.052,0.024,0.023],"lens":[0.912,0.138,0.1,0.015,0.003,0.0]},"20":{"h1":[1.0,0.997,0.888,0.314,0.3,0.299],"up":[1.0,0.953,0.568,0.052,0.042,0.039],"lens":[0.925,0.241,0.101,0.026,0.009,0.001]},"25":{"h1":[1.0,0.997,0.888,0.441,0.44,0.392],"up":[1.0,0.953,0.568,0.073,0.061,0.052],"lens":[0.937,0.364,0.103,0.04,0.024,0.003]},"30":{"h1":[1.0,0.997,0.888,0.583,0.581,0.517],"up":[1.0,0.953,0.568,0.097,0.08,0.068],"lens":[0.948,0.494,0.104,0.054,0.052,0.006]},"35":{"h1":[1.0,0.997,0.888,0.708,0.706,0.629],"up":[1.0,0.953,0.568,0.118,0.098,0.083],"lens":[0.956,0.616,0.105,0.094,0.067,0.01]},"40":{"h1":[1.0,0.997,0.888,0.809,0.806,0.718],"up":[1.0,0.953,0.568,0.134,0.112,0.095],"lens":[0.961,0.72,0.151,0.105,0.079,0.017]},"45":{"h1":[1.0,0.997,0.888,0.881,0.879,0.782],"up":[1.0,0.953,0.569,0.146,0.122,0.103],"lens":[0.964,0.798,0.218,0.106,0.087,0.024]},"50":{"h1":[1.0,0.997,0.929,0.926,0.888,0.825],"up":[1.0,0.953,0.595,0.154,0.123,0.109],"lens":[0.965,0.851,0.289,0.106,0.093,0.032]},"55":{"h1":[1.0,0.997,0.958,0.956,0.888,0.851],"up":[1.0,0.953,0.614,0.159,0.123,0.112],"lens":[0.965,0.883,0.357,0.106,0.097,0.039]},"60":{"h1":[1.0,0.997,0.976,0.973,0.888,0.866],"up":[1.0,0.953,0.625,0.161,0.123,0.114],"lens":[0.965,0.9,0.415,0.106,0.099,0.046]},"65":{"h1":[1.0,0.997,0.985,0.983,0.888,0.875],"up":[1.0,0.953,0.631,0.163,0.123,0.116],"lens":[0.965,0.907,0.462,0.106,0.099,0.051]},"70":{"h1":[1.0,0.997,0.991,0.988,0.888,0.88],"up":[1.0,0.953,0.634,0.164,0.123,0.116],"lens":[0.964,0.908,0.496,0.106,0.099,0.054]},"75":{"h1":[1.0,0.997,0.994,0.991,0.888,0.883],"up":[1.0,0.953,0.636,0.164,0.123,0.117],"lens":[0.964,0.907,0.52,0.106,0.099,0.057]},"80":{"h1":[1.0,0.997,0.996,0.993,0.888,0.884],"up":[1.0,0.953,0.637,0.165,0.123,0.117],"lens":[0.964,0.905,0.534,0.106,0.099,0.058]},"85":{"h1":[1.0,0.997,0.997,0.994,0.888,0.885],"up":[1.0,0.953,0.638,0.165,0.123,0.117],"lens":[0.964,0.904,0.542,0.106,0.099,0.059]},"90":{"h1":[1.0,0.997,0.997,0.995,0.888,0.888],"up":[1.0,0.953,0.638,0.165,0.123,0.117],"lens":[0.964,0.904,0.544,0.106,0.099,0.06]}};
+
+function modesWidget() {
+  const canvas = $('#irs-modes');
+  const g = prep(canvas);
+  const widget = register(canvas, draw);
+  const thIn = slider('irs-modes-theta', (v) => `${v}°`, () => { widget.dirty = true; });
+
+  function draw() {
+    g.fit();
+    g.clearRect(0, 0, g.W, g.H);
+    const deg = thIn();
+    const d = RISMODES[String(deg)];
+    const L = g.narrow
+      ? { x: [30, 128, 226], bw: 82, num: 12, title: 13, icon: 50, k: 3, key: [42, 58], keyText: 11, y0: 92, dy: 28, fs: 12 }
+      : { x: [52, 214, 376], bw: 132, num: 22, title: 16, icon: 52, k: 4, key: [44, 62], keyText: 12.5, y0: 96, dy: 28, fs: 13 };
+    const mid = (i) => L.x[i] + L.bw / 2;
+    const bh = 14;
+
+    text(g, 'first hop', mid(0), L.title, { size: L.fs + 0.5, w: 600 });
+    text(g, 'second hop', mid(1), L.title, { size: L.fs + 0.5, w: 600 });
+    text(g, 'end to end', mid(2), L.title, { size: L.fs + 0.5, w: 600 });
+
+    // The effective aperture that limits each hop: the transmitter's narrows with the angle.
+    const k = L.k;
+    const tw = 8 * k * Math.sin(deg * DEG);
+    const rw = 8 * k * Math.cos(PSI * DEG);
+    const box = (cx, cy, w, h, fill, edge) => {
+      g.fillStyle = fill;
+      g.fillRect(cx - w / 2, cy - h / 2, w, h);
+      g.strokeStyle = edge;
+      g.lineWidth = 1.4;
+      g.strokeRect(cx - w / 2, cy - h / 2, w, h);
+    };
+    box(mid(0), L.icon, tw, 8 * k, TX_FILL, TX_EDGE);
+    text(g, 'Tx', mid(0) - 4 * k - 14, L.icon, { size: L.fs - 1, col: TX_EDGE, al: 'right' });
+    box(mid(1), L.icon, rw, 2 * k, RX_FILL, C.acc);
+    text(g, 'Rx', mid(1) - 4 * k - 14, L.icon, { size: L.fs - 1, col: C.acc, al: 'right' });
+
+    // Key for the end-to-end column.
+    g.strokeStyle = C.fg;
+    g.lineWidth = 1.2;
+    g.strokeRect(L.x[2] + 0.5, L.key[0] - 5, 16, 10);
+    text(g, 'bound', L.x[2] + 22, L.key[0], { size: L.keyText, al: 'left' });
+    g.fillStyle = C.acc;
+    g.fillRect(L.x[2], L.key[1] - 3, 17, 6);
+    text(g, 'lens phases', L.x[2] + 22, L.key[1], { size: L.keyText, al: 'left', col: C.acc, w: 600 });
+
+    text(g, 'stream', L.num, L.y0 - 24, { size: L.fs - 1, col: C.mut, al: g.narrow ? 'left' : 'center' });
+    for (let n = 0; n < 6; n += 1) {
+      const y = L.y0 + n * L.dy;
+      text(g, String(n + 1), L.num, y, { size: L.fs, col: C.mut, al: g.narrow ? 'left' : 'center' });
+      for (let i = 0; i < 3; i += 1) {
+        g.fillStyle = 'rgba(215, 220, 211, 0.55)';
+        g.fillRect(L.x[i], y - bh / 2, L.bw, bh);
+      }
+      const bar = (i, v) => {
+        g.fillStyle = '#b4bbbf';
+        g.fillRect(L.x[i], y - bh / 2, L.bw * v, bh);
+      };
+      bar(0, d.h1[n]);
+      bar(1, RISMODES.h2[n]);
+      text(g, '×', (L.x[0] + L.bw + L.x[1]) / 2, y, { size: L.fs + 1, col: C.mut });
+      text(g, '→', (L.x[1] + L.bw + L.x[2]) / 2, y, { size: L.fs + 1, col: C.mut });
+      g.strokeStyle = C.fg;
+      g.lineWidth = 1.2;
+      g.strokeRect(L.x[2] + 0.5, y - bh / 2 + 0.5, Math.max(1, L.bw * d.up[n] - 1), bh - 1);
+      g.fillStyle = C.acc;
+      g.fillRect(L.x[2], y - 3, L.bw * d.lens[n], 6);
+    }
+  }
+}
+
+/* ---------- 7. side notes that slide in from the right ---------- */
+
+function sideNote(section) {
+  const track = $('.irs-track', section);
+  const main = $('.irs-main', section);
+  const lead = $('.irs-lead', section);
+  const aside = $('.irs-aside', section);
+  const body = $('.irs-aside-body', aside);
+  const tab = $('.irs-aside-tab', aside);
+  const title = $('h3', body);
+  let open = false;
+
+  function layout() {
+    const vw = document.documentElement.clientWidth;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const box = section.getBoundingClientRect();
+    const colRight = box.left + Math.min(45 * rem, box.width);
+    const slim = vw < 700;
+    const gap = slim ? rem : 3 * rem;
+    const width = slim ? vw - 3.75 * rem : Math.min(36 * rem, vw - 6 * rem);
+    const left = Math.min(colRight + gap, vw - 3.5 * rem); // keep a strip of the note in view
+    const openLeft = slim ? 2.75 * rem : Math.min(left, vw - 3 * rem - width);
+    // Where the note's strip overlaps the text column, the section's opening makes room for it,
+    // and the closed note shows only beside it; elsewhere it can show more.
+    const pad = Math.max(0, colRight + gap - left);
+    lead.style.paddingRight = `${pad}px`;
+    section.style.setProperty('--irs-aside-left', `${left - box.left}px`);
+    section.style.setProperty('--irs-aside-width', `${width}px`);
+    section.style.setProperty('--irs-shift', `${left - openLeft}px`);
+    aside.classList.toggle('is-slim', vw - left < 9 * rem);
+    const peek = pad > 0 ? lead.offsetHeight : Math.max(lead.offsetHeight, Math.min(aside.scrollHeight, 26 * rem));
+    section.style.setProperty('--irs-peek-h', `${peek}px`);
+    section.style.setProperty('--irs-open-h', `${aside.scrollHeight}px`);
+    track.style.minHeight = open ? `${aside.scrollHeight}px` : '';
+  }
+
+  function toggle(show) {
+    if (show === open) return;
+    open = show;
+    section.classList.toggle('is-open', open);
+    tab.setAttribute('aria-expanded', String(open));
+    body.inert = !open;
+    track.style.minHeight = open ? `${aside.scrollHeight}px` : '';
+    if (open) {
+      const top = aside.getBoundingClientRect().top;
+      if (top < 0) window.scrollBy({ top: top - 24, behavior: REDUCED ? 'auto' : 'smooth' });
+      title.focus({ preventScroll: true });
+    } else if (aside.contains(document.activeElement)) tab.focus({ preventScroll: true });
+  }
+
+  body.inert = true;
+  section.classList.add('is-ready');
+  layout();
+  window.addEventListener('resize', layout);
+  // The note's height changes once MathJax has typeset it and the fonts are in.
+  if ('ResizeObserver' in window) new ResizeObserver(layout).observe(body);
+
+  tab.addEventListener('click', (e) => { e.stopPropagation(); toggle(!open); });
+  aside.addEventListener('click', () => { if (!open) toggle(true); });
+  for (const link of section.querySelectorAll('.irs-note-link')) {
+    link.addEventListener('click', (e) => { e.stopPropagation(); toggle(true); });
+  }
+  track.addEventListener('click', (e) => { if (open && !aside.contains(e.target)) toggle(false); });
+  main.addEventListener('focusin', () => toggle(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && open) {
+      toggle(false);
+      tab.focus({ preventScroll: true });
+    }
+  });
+}
+
 /* ---------- start ---------- */
 
 dofWidget();
@@ -889,4 +1040,6 @@ geoWidget();
 phaseWidget();
 lensWidget();
 rateWidget();
+modesWidget();
+for (const section of document.querySelectorAll('.irs-has-aside')) sideNote(section);
 requestAnimationFrame(frame);
