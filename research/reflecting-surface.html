@@ -6,8 +6,8 @@
   <meta name="description" content="Why a reflecting surface set as a lens, rather than a mirror, lets a line-of-sight MIMO link carry a number of streams that grows with the surface.">
   <title>Line-of-sight MIMO via intelligent reflecting surface · Heedong Do</title>
   <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/reflecting-surface.css?v=5">
-  <script defer src="../assets/reflecting-surface.js?v=5"></script>
+  <link rel="stylesheet" href="../assets/reflecting-surface.css?v=6">
+  <script defer src="../assets/reflecting-surface.js?v=6"></script>
   <script>window.MathJax = { output: { linebreaks: { inline: false } } };</script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
@@ -60,29 +60,25 @@
       <h2 id="surface-title">A surface in the way</h2>
       <div class="irs-copy">
         <p>Now block the direct path and put a reflecting surface where both ends can see it. The surface has no radios: each of its elements only re-radiates the incoming wave with a phase shift of its own.</p>
-        <p>The geometry looks messy. In the figure below, the transmitter sits on the surface's normal, at an angle \(\theta\) to the line toward the surface, so that \(\theta=90^\circ\) faces the surface squarely. The receiver sits off to the side, facing the surface. Two steps line the three arrays up on one axis.</p>
-        <p>First, each end array counts only through its projection onto a plane parallel to the surface. The transmitter's shrinks by \(\sin\theta\). The receiver's shrinks too, by the cosine of its angle off the normal, even though it faces the surface.</p>
-        <p>Second, the surface can steer: a phase ramp across it sends the reflected wave in any direction, like a mirror turned at will. So the receiver's direction does not matter by itself. Unfold the reflection, and swing the receiver's projection onto the axis, behind the surface, as if the surface were a window.</p>
+        <p>In general, the two ends sit at different angles and distances from the surface, as in the figure below. Two steps line the three arrays up on one axis.</p>
+        <p>First, each hop is a link like the one in the first figure, and its streams depend on the product of the apparent areas of its two ends, each foreshortened as seen from the other. The surface takes part in both hops, so leave it whole and hand its foreshortening, hop by hop, to the end array. What remains of each end array is its effective aperture. For an array that faces the surface from off the normal, as here, this is its projection onto a plane parallel to the surface.</p>
+        <p>Second, the surface can steer: a phase ramp across it takes the wave arriving from one direction and sends it out in another, like a mirror turned at will. So the directions of the ends do not matter by themselves. Swing the transmitter's effective aperture onto the surface's normal, and the receiver's onto the same line behind the surface, unfolding the reflection as if the surface were a window.</p>
       </div>
       <figure class="irs-figure">
         <div class="irs-overlay">
-          <canvas id="irs-geo" data-w="720" data-h="320" data-nw="460" data-nh="430" role="img" aria-label="Top view of a transmitter, a reflecting surface, and a receiver: as placed, replaced by their projections parallel to the surface, and lined up on one axis"></canvas>
+          <canvas id="irs-geo" class="irs-orbit" tabindex="0" data-w="720" data-h="310" data-nw="460" data-nh="210" role="img" aria-label="A transmitter, a reflecting surface, and a receiver in 3D: as placed, replaced by their effective apertures, and lined up on one axis. Drag sideways or use the left and right arrow keys to turn the view."></canvas>
         </div>
         <div class="irs-controls">
           <div class="irs-pick" id="irs-geo-step" role="radiogroup" aria-label="Step" data-value="placed"></div>
-          <div class="irs-control">
-            <label for="irs-geo-theta">Transmitter angle \(\theta\) <output id="irs-geo-theta-value">45°</output></label>
-            <input type="range" id="irs-geo-theta" min="15" max="90" step="1" value="45">
-          </div>
         </div>
-        <figcaption>Top view with equal hops and the arrays drawn enlarged: an 8&nbsp;cm transmitter and a 4&nbsp;cm receiver, 30° off the surface's normal. Projections are gray for the transmitter and colored for the receiver. The rectangles show the same apertures face on, overlaid once they share the axis.</figcaption>
+        <figcaption>The transmitter sits 30° off the surface's normal and the receiver 45° off it, both facing the surface, with the arrays drawn enlarged. Effective apertures are gray for the transmitter and colored for the receiver. Drag sideways to turn the view.</figcaption>
       </figure>
       <div class="irs-copy">
         <p>On one axis, the surface is the receiver of the first hop and the transmitter of the second, and both hops are links like the one in the first figure, whose spots shrink as the surface grows. So the surface could, in principle, support a number of streams that grows with its area \(A_{\mathrm i}\):</p>
         \[
           \text{streams}\approx\frac{A_{\mathrm i}}{\lambda^2}\,\min\Bigl(\frac{A_{\mathrm t}}{D_1^2},\,\frac{A_{\mathrm r}}{D_2^2}\Bigr),
         \]
-        <p>where \(A_{\mathrm t}\) and \(A_{\mathrm r}\) are now the areas of the projections, and \(D_1\) and \(D_2\) the lengths of the two hops. Whether it does depends on how the elements are set.</p>
+        <p>where \(A_{\mathrm t}\) and \(A_{\mathrm r}\) are now the areas of the effective apertures, and \(D_1\) and \(D_2\) the lengths of the two hops. Whether it does depends on how the elements are set.</p>
         <p>The simplest setting only steers: a phase ramp that makes the surface a mirror, tilted to aim the reflection at the receiver. On the axis, the surface is then a window: the receiver sees the transmitter \(D_1+D_2\) away, and the surface only frames the view. However large the surface, the streams are at best those of a direct link of length \(D_1+D_2\).</p>
       </div>
     </section>
@@ -132,17 +128,23 @@
       <h2 id="bound-title">How close to the best?</h2>
       <div class="irs-copy">
         <p>The lens phases are simple and explicit, but are they the best? No method is known to find the best phases in general. Instead, relax the surface: let it mix the signals of its elements, rather than only shift their phases. The best such surface hands each stream of the first hop to a stream of the second, strongest to strongest, and its rate is an upper bound for any phase setting.</p>
-        <p>The lens phases meet this bound, for large arrays, whenever one end's projection covers the other's on the common axis, flipped as the lens inverts the image. In the geometry of the second figure, the transmitter's projection covers the receiver's for \(\theta\) above about \(26^\circ\).</p>
+        <p>The lens phases meet this bound, for large arrays, whenever one end's effective aperture covers the other's on the common axis, flipped as the lens inverts the image. In the figure, the transmitter sits on the surface's normal, at an angle \(\theta\) to the line toward the surface, and the receiver sits 30° off the normal, facing the surface. The transmitter's effective aperture shrinks by \(\sin\theta\) and the receiver's by \(\cos 30^\circ\), so the first covers the second for \(\theta\) above about \(26^\circ\).</p>
       </div>
       <figure class="irs-figure">
-        <div class="irs-pick irs-pick-top" id="irs-rate-angle" role="radiogroup" aria-label="Transmitter angle" data-value="45"></div>
         <div class="irs-overlay">
-          <canvas id="irs-rate" data-w="720" data-h="320" data-nw="460" data-nh="360" role="img" aria-label="Spectral efficiency versus transmit power with the lens phases, against the upper bound"></canvas>
+          <canvas id="irs-rate" data-w="720" data-h="325" data-nw="460" data-nh="505" role="img" aria-label="Spectral efficiency versus transmit power with the lens phases, against the upper bound, with the geometry from above and the two effective apertures for the chosen transmitter angle"></canvas>
         </div>
-        <figcaption>Spectral efficiency with the lens phases against the upper bound, in the geometry of the second figure: 300&nbsp;GHz, 10&nbsp;m hops, a 40&nbsp;cm surface, an 8&nbsp;cm transmitter with 16 antennas, and a 4&nbsp;cm receiver with 16 antennas. Above, each option shows the two projections on the common axis, the transmitter's in gray and the receiver's in color. Exact spherical wavefronts.</figcaption>
+        <div class="irs-controls">
+          <div class="irs-control">
+            <label for="irs-rate-theta">Transmitter angle \(\theta\) <output id="irs-rate-theta-value">45°</output></label>
+            <input type="range" id="irs-rate-theta" min="15" max="90" step="5" value="45">
+          </div>
+        </div>
+        <figcaption>Spectral efficiency with the lens phases against the upper bound, at 300&nbsp;GHz with 10&nbsp;m hops, a 40&nbsp;cm surface, an 8&nbsp;cm transmitter with 16 antennas, and a 4&nbsp;cm receiver with 16 antennas; exact spherical wavefronts. The small drawings show the geometry from above and the two effective apertures on the common axis, the transmitter's in gray and the receiver's in color.</figcaption>
       </figure>
       <div class="irs-copy">
-        <p>At \(\theta=45^\circ\), the transmitter's projection covers the receiver's, and the lens phases come within 0.8&nbsp;bit/s/Hz of the bound. At \(15^\circ\), the surface sees the transmitter at a grazing angle, and neither projection covers the other. The lens phases still do well, and part of the gap is the bound being loose: in the paper, an iterative optimizer, far heavier to run, does essentially the same as the lens phases. The phases also hold up with the coarse, lossy elements of a real surface design.</p>
+        <p>While the transmitter's effective aperture covers the receiver's, the lens phases stay within about 1&nbsp;bit/s/Hz of the bound. Below about \(26^\circ\), the surface sees the transmitter at a grazing angle, neither aperture covers the other, and the gap opens up, to 2.2&nbsp;bit/s/Hz at \(15^\circ\). The rate itself rises as \(\theta\) drops: the same 16 antennas are packed into a smaller effective aperture, and each stream gains power.</p>
+        <p>The lens phases still do well at grazing angles, and part of the gap there is the bound being loose: in the paper, an iterative optimizer, far heavier to run, does essentially the same as the lens phases. The phases also hold up with the coarse, lossy elements of a real surface design.</p>
       </div>
     </section>
   </main>

@@ -244,3 +244,19 @@
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+
+/* A 3D view to turn by dragging sideways; vertical drags still scroll the page. */
+.irs-orbit {
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.irs-orbit.is-grabbing {
+  cursor: grabbing;
+}
+.irs-orbit:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
