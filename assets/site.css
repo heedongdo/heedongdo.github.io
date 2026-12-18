@@ -73,7 +73,7 @@ button { cursor: pointer; }
 .cv-nav { position: sticky; top: 1.4rem; display: grid; gap: .35rem; padding-left: 1rem; border-left: 1px solid var(--line); }
 .cv-nav a { width: fit-content; color: var(--muted); font-size: .9rem; }
 .cv-content { min-width: 0; }
-.cv-section { border-top: 1px solid var(--line); padding-block: 1.6rem 2rem; }
+.cv-section { padding-block: 1.6rem 2rem; }
 .cv-section h2 { margin-bottom: 1.05rem; }
 .cv-section h3 { margin-block: 1.45rem .25rem; }
 .cv-pair h3:first-child { margin-top: 0; }
@@ -82,7 +82,6 @@ button { cursor: pointer; }
 .cv-supplement .cv-papers { padding-inline-start: 0; }
 .cv-papers li, .record-list li { padding: .65rem 0; }
 .cv-papers li { position: relative; }
-.cv-papers li + li, .record-list li + li { border-top: 1px solid var(--line); }
 .cv-papers strong.paper-title { font-weight: 700; }
 .paper-meta, .record-detail { display: block; color: var(--muted); font-size: .92rem; }
 .cv-papers .explore-link {
