@@ -57,7 +57,6 @@ button { cursor: pointer; }
 .home-work { padding-block: 0 clamp(3rem, 7vw, 5.5rem); }
 .home-work-lede { color: var(--muted); margin-top: .6rem; max-width: 37rem; }
 .work-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0 2.2rem; margin: 1.6rem 0 0; padding: 0; list-style: none; }
-.work-list li { border-top: 1px solid var(--line); }
 .work-item { display: block; height: 100%; padding-block: 1.15rem 1.4rem; color: var(--ink); }
 .work-item h3 { color: var(--accent); font-size: 1.32rem; }
 .work-item p { color: var(--muted); font-size: .94rem; line-height: 1.55; margin-top: .55rem; }
