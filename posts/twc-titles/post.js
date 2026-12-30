@@ -63,7 +63,7 @@
     });
   }
 
-  // Shares that add up to 100%, stacked from the top. A row is [name, share, kind of its band]. The names are beside the
+  // Shares that add up to 100%, stacked from the top. A row is [name, share, kind of its band]; a | in a name starts a second line. The names are beside the
   // bands of the first year, and the shares beside those of the year picked, the largest in bold.
   function stack(id, label, year, rows, { tall, unit }) {
     const top = 26, room = 22, swatch = y => `M1 ${(y - 12).toFixed(1)}h13v13h-13Z`; // the shade of a band, beside its name
@@ -84,7 +84,7 @@
         v.forEach((s, i) => { above[i] += s; });
         const lower = edge();
         out += `<path class="${kind}" d="${line([...upper, ...lower.reverse()])}Z"/>` + (j ? path(line(upper)) : '')
-          + `<path class="${kind}" d="${swatch(names[j])}"/>` + path(swatch(names[j]), 'thin') + text(21, names[j], name, 'start', lead || 't') + text(w, shares[j], percent(v[now]), 'end');
+          + `<path class="${kind}" d="${swatch(names[j])}"/>` + path(swatch(names[j]), 'thin') + name.split('|').map((part, k, { length }) => text(21, names[j] + 18 * (k - (length - 1) / 2), part, 'start', lead || 't')).join('') + text(w, shares[j], percent(v[now]), 'end');
       });
       return [top + tall, out + path(`M${x0} ${top}H${x1}V${top + tall}H${x0}Z`, 'thin') + text(x0 - 8, top + 6, '100%', 'end') + text(x0 - 8, top + tall + 5, '0%', 'end')];
     });
@@ -125,8 +125,8 @@
   const joint = of('Cell-free / CoMP'), others = joint.map((all, i) => all - free[i] - comp[i] - coop[i]), joined = quantity(last, { min: 2011, max: last });
   number('joined', joined, { label: 'Year', px: 24, stops: [2011, 2016, 2019, 2020, 2023, 2026] });
   joined.watch(year => { show('free', percent(share(free, joint)(year))); show('comp', percent(share(comp, joint)(year))); });
-  stack('fig-cells', 'The titles on base stations that serve users together, divided into those that say cooperation, CoMP, cell-free, or something else, for every year from 2011 to 2026', joined,
-    [['other names', share(others, joint), 'none'], ['cooperation', share(coop, joint), 'mid'], ['CoMP', share(comp, joint), 'dark'], ['cell-free', share(free, joint), 'gap']], { tall: 190, unit: 'share of these titles' });
+  stack('fig-cells', 'The titles on cooperation among base stations, divided into those that say cooperation or coordination, CoMP, cell-free, or something else, for every year from 2011 to 2026', joined,
+    [['other names', share(others, joint), 'none'], ['cooperation,|coordination', share(coop, joint), 'mid'], ['CoMP', share(comp, joint), 'dark'], ['cell-free', share(free, joint), 'gap']], { tall: 190, unit: 'share of these titles' });
 
   /* ---------- any keyword ---------- */
 
