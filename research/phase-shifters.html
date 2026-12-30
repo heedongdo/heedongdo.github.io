@@ -5,172 +5,91 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How to find the optimum setting of nonideal phase shifters with a Minkowski sum of polygons, and why the perimeter of a polygon bounds the beamforming loss.">
   <title>Beamforming with nonideal phase shifters · Heedong Do</title>
-  <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/phase-shifters.css?v=7">
-  <script defer src="../assets/phase-shifters.js?v=7"></script>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-concrete-500-roman.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-700-roman.woff2">
+  <link rel="stylesheet" href="../assets/book.css?v=1">
+  <script defer src="../assets/book.js?v=1"></script>
+  <script defer src="../assets/phase-shifters.js?v=9"></script>
+  <script src="../assets/math.js?v=1"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <nav class="site-nav" aria-label="Main">
-        <a href="../index.html">Home</a>
-        <a href="../cv.html">CV</a>
-        <a href="../blog.html">Blog</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="wrap paper-page ps-page" id="main">
-    <a class="back-link" href="../cv.html#paper-phase-shifters">← Back to publications</a>
-    <header class="ps-intro">
-      <h1>Beamforming with nonideal phase shifters</h1>
-      <p class="ps-citation">Heedong Do and Angel Lozano<br>
-        “Beamforming gain with nonideal phase shifters,” <cite>IEEE Trans. Wireless Commun.</cite>, 2026<br>
-        “Optimum discrete beamforming via Minkowski sum of polygons,” <cite>IEEE Signal Process. Lett.</cite>, 2026<br>
-        “Large-array beamforming with nonideal phase shifters,” <cite>IEEE SPAWC</cite>, 2026</p>
-      <p class="ps-lede">Arrays with hundreds of antennas cannot afford ideal phase shifters. Real ones offer a few phases, a limited range, or a loss that depends on the phase. That raises two questions: which setting is best, and how much gain is lost? One picture answers both, the Minkowski sum of polygons.</p>
+  <a class="skip" href="#main">Skip to content</a>
+  <nav class="head" aria-label="On this page"><div>
+    <details><summary></summary><ol></ol></details>
+  </div></nav>
+  <div class="page">
+    <header class="run">
+      <nav aria-label="Main"><a href="../index.html">Home</a><a href="../cv.html">CV</a><a href="../blog.html">Blog</a></nav>
     </header>
 
-    <section class="ps-section" aria-labelledby="setup-title">
-      <h2 id="setup-title">Phase shifters are not ideal</h2>
-      <div class="ps-copy">
+    <main id="main">
+      <div class="opening"><p class="numeral" aria-hidden="true">3</p><h1>Nonideal Phase Shifters</h1></div>
+      <article class="text">
+        <p><small class="ref">H. Do and A. Lozano, “<a href="https://doi.org/10.1109/TWC.2026.3754635">Beamforming gain with nonideal phase shifters</a>,” IEEE Trans. Wireless Commun., 2026; “<a href="https://doi.org/10.1109/LSP.2026.3666888">Optimum discrete beamforming via Minkowski sum of polygons</a>,” IEEE Signal Process. Lett., 2026; “Large-array beamforming with nonideal phase shifters,” Proc. IEEE SPAWC, 2026</small><span class="caps">Arrays with hundreds</span> of antennas cannot afford ideal phase shifters. Real ones offer a few phases, a limited range, or a loss that depends on the phase. That raises two questions: which setting is best, and how much gain is lost? One picture answers both, the Minkowski sum of polygons.</p>
+
+        <h2 class="sec" id="setup-title"><span>3.1</span><span>Phase shifters are not ideal</span></h2>
         <p>An array of \(N\) antennas beamforms toward a single antenna. Antenna \(n\) sees the channel \(h_n=|h_n|e^{j\theta_n}\) and applies a coefficient \(w_n\), so the received amplitude is \(\bigl|\sum_n w_n h_n\bigr|\). An ideal phase shifter sets \(w_n=e^{-j\theta_n}\), which lines up every term and gives</p>
         \[
-          g_{\mathrm{ideal}}=\sum_{n=1}^{N}|h_n|.
+          g_{\mathrm{ideal}}=\sum_{n=1}^{N}|h_n|.\tag{3.1}
         \]
         <p>A practical phase shifter can only pick \(w_n\) from a set \(\mathcal W\) of feasible coefficients, such as those below. The best it can do is</p>
         \[
-          g_{\mathcal W}=\max_{w_1,\dots,w_N\in\mathcal W}\ \Bigl|\sum_{n=1}^{N} w_n h_n\Bigr|.
+          g_{\mathcal W}=\max_{w_1,\dots,w_N\in\mathcal W}\ \Bigl|\sum_{n=1}^{N} w_n h_n\Bigr|.\tag{3.2}
         \]
-      </div>
-      <figure class="ps-figure">
-        <canvas id="ps-sets" class="ps-plot" data-w="720" data-h="168" role="img" aria-label="Seven sets of feasible coefficients on the complex plane: ideal, on/off, uniform 3-bit, limited range, Lorentzian, Lorentzian 3-bit, and a response whose amplitude varies with the phase"></canvas>
-        <figcaption>Feasible coefficients \(\mathcal W\) of common phase shifters, on the complex plane. The dotted circle is the ideal phase shifter. The Lorentzian response comes from tunable resonators, as in metasurfaces; in the last set, the loss depends on the phase.</figcaption>
-      </figure>
-      <div class="ps-copy">
-        <p>The usual practice is to design for ideal phase shifters and round each \(w_n\) to the nearest feasible value. How far is that from \(g_{\mathcal W}\), and how far is \(g_{\mathcal W}\) from \(g_{\mathrm{ideal}}\)?</p>
-      </div>
-    </section>
+        <p>Here are the feasible coefficients \(\mathcal W\) of common phase shifters, on the complex plane. The dashed circle is the ideal phase shifter. The Lorentzian response comes from tunable resonators, as in metasurfaces [1]<small class="ref"><span class="no">[1]</span> N. Shlezinger, O. Dicker, Y. C. Eldar, I. Yoo, M. F. Imani, and D. R. Smith, “<a href="https://doi.org/10.1109/TCOMM.2019.2927213">Dynamic metasurface antennas for uplink massive MIMO systems</a>,” IEEE Trans. Commun., 2019</small>; in the last set, the loss depends on the phase [2]<small class="ref"><span class="no">[2]</span> S. Abeywickrama, R. Zhang, Q. Wu, and C. Yuen, “<a href="https://doi.org/10.1109/TCOMM.2020.3001125">Intelligent reflecting surface: Practical phase shift model and beamforming optimization</a>,” IEEE Trans. Commun., 2020</small>.</p>
+        <figure class="fig" id="fig-sets"></figure>
+        <p>The usual practice is to design for ideal phase shifters and round each \(w_n\) to the nearest feasible value [3]<small class="ref"><span class="no">[3]</span> R. Mailloux, “<a href="https://doi.org/10.1109/TAP.1984.1143262">Array grating lobes due to periodic phase, amplitude, and time delay quantization</a>,” IEEE Trans. Antennas Propag., 1984</small>. How far is that from \(g_{\mathcal W}\), and how far is \(g_{\mathcal W}\) from \(g_{\mathrm{ideal}}\)?</p>
 
-    <section class="ps-section" id="optimum" aria-labelledby="optimum-title">
-      <h2 id="optimum-title">Finding the best setting</h2>
-      <div class="ps-copy">
+        <a id="optimum"></a>
+        <h2 class="sec" id="optimum-title"><span>3.2</span><span>Finding the best setting</span></h2>
         <p>Each setting of the \(N\) phase shifters produces one received signal \(\sum_n w_n h_n\), a point on the complex plane. The best setting is the point farthest from the origin. Checking all of them takes \(|\mathcal W|^N\) tries, which explodes with the array size. The quick fixes do not find it.</p>
-      </div>
-      <figure class="ps-figure">
-        <canvas id="ps-prior" class="ps-plot" data-w="720" data-h="296" role="img" aria-label="All 256 received signals of eight antennas with binary phases, and the outputs of exhaustive search, rounding, and coordinate descent"></canvas>
-        <figcaption>Eight antennas with binary phases, \(\mathcal W=\{1,-1\}\). Each dot is one of the \(2^8\) settings, and the dotted circle passes through the best one (blue). Rounding the ideal phases reaches 70% of its amplitude. Coordinate descent, which changes one antenna at a time while that helps, stops at 72%.</figcaption>
-      </figure>
-
-      <h3 class="ps-subhead">Minkowski sum of polygons</h3>
-      <div class="ps-copy">
-        <p>The Minkowski sum of two sets collects every sum of one point from each, \(A+B=\{a+b: a\in A,\ b\in B\}\). Two convex polygons add up in a simple way: sort the edges of both by angle and join them end to end. The corners of the sum are then at most the corners of \(A\) plus the corners of \(B\), although the point pairs multiply.</p>
-      </div>
-      <figure class="ps-figure">
-        <canvas id="ps-msum" class="ps-plot" data-w="720" data-h="250" role="img" aria-label="A pentagon plus a triangle is an octagon whose edges are those of the pentagon and the triangle, sorted by angle"></canvas>
-        <figcaption>A pentagon plus a triangle is an octagon, built from the five edges of one and the three of the other.</figcaption>
-      </figure>
-      <div class="ps-copy">
-        <p>Back to beamforming. Antenna \(n\) contributes a point of \(h_n\mathcal W\), the set \(\mathcal W\) rotated by \(\theta_n\) and scaled by \(|h_n|\). So the received signals are exactly the Minkowski sum \(h_1\mathcal W+\dots+h_N\mathcal W\). Moreover, the farthest point of a set is always a corner of its convex hull, and the hull of this sum is the sum of the polygons \(h_n\operatorname{conv}\mathcal W\). The sum has at most \(N|\mathcal W|\) corners, found by sorting edges, so the optimum takes a single pass rather than \(|\mathcal W|^N\) tries. This works for any discrete \(\mathcal W\).</p>
-      </div>
-      <figure class="ps-figure">
-        <div class="ps-overlay">
-          <canvas id="ps-bfm" class="ps-plot" data-w="720" data-h="262" role="img" aria-label="Three antennas with 2-bit phases: three rotated squares whose Minkowski sum is a 12-gon containing all 64 received signals"></canvas>
-          <span class="ps-label" id="ps-bfm-l1">\(h_1\operatorname{conv}\mathcal W\)</span>
-          <span class="ps-label" id="ps-bfm-l2">\(h_2\operatorname{conv}\mathcal W\)</span>
-          <span class="ps-label" id="ps-bfm-l3">\(h_3\operatorname{conv}\mathcal W\)</span>
-        </div>
-        <figcaption>Three antennas with 2-bit phases. Each antenna contributes a rotated square, and their sum is a 12-gon. The dots are all \(4^3=64\) received signals, and the farthest one is a corner.</figcaption>
-      </figure>
-
-      <h3 class="ps-subhead">Quantization made exact</h3>
-      <div class="ps-copy">
-        <p>There is another way to see the corners. Each corner is the point that reaches farthest in some direction \(\phi\). To get there, every antenna simply picks its own coefficient that reaches farthest in that direction:</p>
+        <p>Here are eight antennas with binary phases, \(\mathcal W=\{1,-1\}\). Each dot is one of the \(2^8\) settings, and the dashed circle passes through the best one. Rounding the ideal phases reaches 70% of its amplitude. Coordinate descent, which changes one antenna at a time while that helps, stops at 72%. Its path is drawn here after <span class="nb"><span id="steps">5</span> steps.</span></p>
+        <figure class="fig" id="fig-tries"></figure>
+        <p><strong>Minkowski sum of polygons.</strong> The Minkowski sum of two sets collects every sum of one point from each, \(A+B\) \({}=\{a+b: a\in A,\ b\in B\}\). Two convex polygons add up in a simple way: sort the edges of both by angle and join them end to end. The corners of the sum are then at most the corners of \(A\) plus the corners of \(B\), although the point pairs multiply [4]<small class="ref"><span class="no">[4]</span> M. de Berg, O. Cheong, M. van Kreveld, and M. Overmars, <a href="https://doi.org/10.1007/978-3-540-77974-2">Computational Geometry: Algorithms and Applications</a>, Springer, 2008, ch. 13</small>.</p>
+        <p>Here a pentagon plus a triangle is an octagon, built from the five edges of one and the three of the other. Drag the corners of the triangle.</p>
+        <figure class="fig" id="fig-sum"></figure>
+        <p>Back to beamforming. Antenna \(n\) contributes a point of \(h_n\mathcal W\), the set \(\mathcal W\) rotated by \(\theta_n\) and scaled by \(|h_n|\). So the received signals are exactly the Minkowski sum \(h_1\mathcal W+\dots+h_N\mathcal W\). Moreover, the farthest point of a set is always a corner of its convex hull, and the hull of this sum is the sum of the polygons \(h_n\operatorname{conv}\mathcal W\). The sum has at most \(N|\mathcal W|\) corners, found by sorting edges, so the optimum takes a single pass rather than \(|\mathcal W|^N\) tries [5]<small class="ref"><span class="no">[5]</span> K. M. Mackenthun, “<a href="https://doi.org/10.1109/TCOMM.1994.582823">A fast algorithm for multiple-symbol differential detection of MPSK</a>,” IEEE Trans. Commun., 1994</small>. This works for any discrete \(\mathcal W\).</p>
+        <p>Here are three antennas with 2-bit phases. Each antenna contributes a rotated square, and their sum is a 12-gon. The dots are all \(4^3=64\) received signals, and the farthest one is a corner. Drag the channels \(h_n\) to turn and stretch the squares.</p>
+        <figure class="fig" id="fig-squares"></figure>
+        <p><strong>Quantization made exact.</strong> There is another way to see the corners. Each corner is the point that reaches farthest in some direction \(\phi\). To get there, every antenna simply picks its own coefficient that reaches farthest in that direction:</p>
         \[
-          w_n=\arg\max_{w\in\mathcal W}\ \operatorname{Re}\bigl\{e^{-j\phi}\,w\,h_n\bigr\}.
+          w_n=\arg\max_{w\in\mathcal W}\ \operatorname{Re}\bigl\{e^{-j\phi}\,w\,h_n\bigr\}.\tag{3.3}
         \]
         <p>This is the ideal beamformer \(e^{j(\phi-\theta_n)}\) rounded to \(\mathcal W\), antenna by antenna. With ideal phase shifters, the common phase \(\phi\) does not matter; with nonideal ones, it does. So the optimum is plain rounding, at the right common phase, and sweeping \(\phi\) over a full turn visits every corner. Only \(N|\mathcal W|\) of the \(|\mathcal W|^N\) settings are ever candidates.</p>
-      </div>
-      <figure class="ps-figure">
-        <canvas id="ps-mink" class="ps-plot ps-grab" data-w="560" data-h="420" tabindex="0" role="slider" aria-label="Received signals, their convex hull, and the point reached by rounding at common phase phi; drag to set phi" aria-valuemin="0" aria-valuemax="360" aria-valuenow="30"></canvas>
-        <div class="ps-controls">
-          <div class="ps-set-pick" id="ps-mink-set" role="radiogroup" aria-label="Phase shifter" data-value="b2"></div>
-          <div class="ps-control">
-            <label for="ps-mink-n">Antennas <output id="ps-mink-n-value">5</output></label>
-            <input type="range" id="ps-mink-n" min="3" max="24" step="1" value="5">
-          </div>
-          <button type="button" class="ps-button" id="ps-mink-new"><svg class="ps-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>New channel</button>
-        </div>
-        <p class="ps-count" id="ps-mink-count" aria-live="polite">—</p>
-        <figcaption>The shaded polygon is the hull of all received signals (dots, drawn up to 4,096 settings). The red point is rounding at common phase \(\phi\), always a corner; drag on the plot to turn \(\phi\). The blue point is the optimum, the farthest corner. The dotted circle has radius \(g_{\mathrm{ideal}}\).</figcaption>
-      </figure>
-    </section>
+        <p>Here are the received signals of <span id="many">5</span> antennas with <span id="kind">2-bit</span> phase shifters over a <span id="draw">random</span> channel, and their hull: <span class="e" id="corner">20</span> corners against <span class="e" id="setting">1,024</span> settings, drawn as dots up to <span class="nb"><span class="e">4,096</span>.</span> Drag \(\phi\) around the dashed circle, whose radius is \(g_{\mathrm{ideal}}\). Rounding at the common phase <span class="nb">\(\phi={}\)<span id="turn">83°</span></span> always lands on a corner, here one with <span class="e" id="share">87%</span> of the best amplitude.</p>
+        <figure class="fig" id="fig-corners"></figure>
 
-    <section class="ps-section" id="loss" aria-labelledby="loss-title">
-      <h2 id="loss-title">How much gain is lost?</h2>
-      <div class="ps-copy">
+        <a id="loss"></a>
+        <h2 class="sec" id="loss-title"><span>3.3</span><span>How much gain is lost?</span></h2>
         <p>The same polygon also bounds the loss. Start with on/off phase shifters, \(\mathcal W=\{0,1\}\), where each antenna is either on or off. Antenna \(n\) then contributes the segment from \(0\) to \(h_n\), and the hull of all received signals is the Minkowski sum of these segments. A segment counts as a polygon with two edges, \(h_n\) and \(-h_n\), so the hull has the edges \(\pm h_1,\dots,\pm h_N\), and its perimeter is \(2\sum_n|h_n|=2g_{\mathrm{ideal}}\).</p>
-        <p>The hull also fits inside the circle of radius \(g_{\mathcal W}\), since no received signal is farther than that. A convex shape inside a circle has a smaller perimeter than the circle, so \(2g_{\mathrm{ideal}}\le 2\pi g_{\mathcal W}\). Whatever the channel, on/off beamforming keeps at least \(1/\pi\) of the ideal amplitude, a loss of at most 9.9&nbsp;dB.</p>
-      </div>
-      <figure class="ps-figure">
-        <canvas id="ps-geo" class="ps-plot" data-w="720" data-h="380" role="img" aria-label="Six channel coefficients, and the 64 received signals of on/off beamforming with their convex hull, whose edges are plus and minus the channel coefficients, inside the circle of radius g_W"></canvas>
-        <div class="ps-step-row">
-          <button type="button" class="ps-button" id="ps-geo-new"><svg class="ps-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>New channel</button>
-          <p class="ps-count" id="ps-geo-count">—</p>
-        </div>
-        <figcaption>Left: six channel coefficients. Right: the \(2^6\) received signals of on/off beamforming and their hull. Every edge of the hull is one of the \(\pm h_n\), in matching color, so the perimeter is \(2g_{\mathrm{ideal}}\). The hull sits inside the dotted circle of radius \(g_{\mathcal W}\).</figcaption>
-      </figure>
-      <div class="ps-copy">
+        <p>The hull also fits inside the circle of radius \(g_{\mathcal W}\), since no received signal is farther than that. A convex shape inside a circle has a smaller perimeter than the circle, so \(2g_{\mathrm{ideal}}\le 2\pi g_{\mathcal W}\). Whatever the channel, on/off beamforming keeps at least \(1/\pi\) of the ideal amplitude, a loss of at most 9.9&nbsp;dB [6]<small class="ref"><span class="no">[6]</span> W. W. Bledsoe, “<a href="https://doi.org/10.1080/00029890.1970.11992451">An inequality about complex numbers</a>,” Amer. Math. Monthly, 1970</small>.</p>
+        <p>Here are six channel coefficients, and the \(2^6\) received signals of on/off beamforming with their hull. Every edge of the hull is one of the \(\pm h_n\), with the same number, so the perimeter is \(2g_{\mathrm{ideal}}\), now <span class="nb"><span class="e" id="around">13.92</span>.</span> The hull sits inside the dashed circle of radius \(g_{\mathcal W}\), whose circumference is <span class="nb"><span class="e" id="circle">18.50</span>.</span> So on/off keeps <span class="e" id="kept">42%</span> of the ideal amplitude here, and at least 32% always. Drag the coefficients to test it.</p>
+        <figure class="fig" id="fig-perimeter"></figure>
         <p>Nothing here is special to on/off. For any \(\mathcal W\), the polygon \(h_n\operatorname{conv}\mathcal W\) has perimeter \(|h_n|\) times that of \(\operatorname{conv}\mathcal W\), and perimeters add up in a Minkowski sum because the edges are just collected. The perimeter of the hull is therefore the perimeter of \(\operatorname{conv}\mathcal W\) times \(g_{\mathrm{ideal}}\), and the circle argument gives</p>
         \[
-          \frac{g_{\mathcal W}}{g_{\mathrm{ideal}}}\ \ge\ \frac{\text{perimeter of }\operatorname{conv}\mathcal W}{2\pi}.
+          \frac{g_{\mathcal W}}{g_{\mathrm{ideal}}}\ \ge\ \frac{\text{perimeter of }\operatorname{conv}\mathcal W}{2\pi}.\tag{3.4}
         \]
         <p>A single number, the perimeter, sets the worst-case loss of any phase shifter, and the bound is tight: some channels come arbitrarily close to it. It holds at the transmitter, at the receiver, and for a reconfigurable intelligent surface.</p>
-      </div>
-      <figure class="ps-figure">
-        <canvas id="ps-hulls" class="ps-plot" data-w="720" data-h="190" role="img" aria-label="The convex hulls of the seven sets of feasible coefficients, with their worst-case losses"></canvas>
-        <figcaption>The convex hulls of the sets above and the worst-case loss relative to ideal phase shifters. On/off: a segment of perimeter 2, so 9.9&nbsp;dB. Uniform 3-bit: 0.2&nbsp;dB. The Lorentzian circle is the unit circle halved and shifted; shifting leaves the perimeter alone, and halving costs 6&nbsp;dB.</figcaption>
-      </figure>
-
-      <h3 class="ps-subhead">What about plain rounding?</h3>
-      <div class="ps-copy">
-        <p>The bound is for the optimum. Rounding at a fixed common phase, say \(\phi=0\), has no such guarantee for a given channel: with on/off phase shifters and every \(h_n=-1\), it switches every antenna off. On average, though, it meets the same bound.</p>
-        <p>Rounding at \(\phi\) gives each antenna the coefficient that reaches farthest in direction \(\phi-\theta_n\), so the received signal extends at least \(\sum_n|h_n|\,r(\phi-\theta_n)\) along the direction \(\phi\), where \(r\) is how far \(\operatorname{conv}\mathcal W\) reaches in a given direction. Averaged over all directions, the reach of a convex shape is its perimeter divided by \(2\pi\). (The unit circle reaches 1 in every direction and has perimeter \(2\pi\).) Averaging over \(\phi\) therefore gives</p>
+        <p>Here are the convex hulls of the sets above and the worst-case loss relative to ideal phase shifters. On/off: a segment of perimeter 2, so 9.9&nbsp;dB. Uniform 3-bit: 0.2&nbsp;dB. The Lorentzian circle is the unit circle halved and shifted; shifting leaves the perimeter alone, and halving costs 6&nbsp;dB. Drag the eight coefficients of the last phase shifter to make your own.</p>
+        <figure class="fig" id="fig-hulls"></figure>
+        <p><strong>What about plain rounding?</strong> The bound is for the optimum. Rounding at a fixed common phase, say \(\phi=0\), has no such guarantee for a given channel: with on/off phase shifters and every \(h_n=-1\), it switches every antenna off. On average, though, it meets the same bound.</p>
+        <p>Rounding at \(\phi\) gives each antenna the coefficient that reaches farthest in direction \(\phi-\theta_n\), so the received signal extends at least \(\sum_n|h_n|\,r(\phi-\theta_n)\) along the direction \(\phi\), where \(r\) is how far \(\operatorname{conv}\mathcal W\) reaches in a given direction. Averaged over all directions, the reach of a convex shape is its perimeter divided by \(2\pi\) [7]<small class="ref"><span class="no">[7]</span> V. Vouk, “<a href="https://doi.org/10.1038/162330a0">Projected area of convex bodies</a>,” Nature, 1948</small>. (The unit circle reaches 1 in every direction and has perimeter \(2\pi\).) Averaging over \(\phi\) therefore gives</p>
         \[
-          \text{average over }\phi\text{ of }\Bigl(\frac{g_\phi}{g_{\mathrm{ideal}}}\Bigr)^{2}\ \ge\ \Bigl(\frac{\text{perimeter of }\operatorname{conv}\mathcal W}{2\pi}\Bigr)^{2},
+          \text{average over }\phi\text{ of }\Bigl(\frac{g_\phi}{g_{\mathrm{ideal}}}\Bigr)^{2}\ \ge\ \Bigl(\frac{\text{perimeter of }\operatorname{conv}\mathcal W}{2\pi}\Bigr)^{2},\tag{3.5}
         \]
-        <p>where \(g_\phi\) is the amplitude that rounding at \(\phi\) achieves. The same averaging also proves the bound for the optimum, which is at least as good as the best \(\phi\). When the fading has no preferred phase, every \(\phi\) is alike, so rounding at \(\phi=0\) keeps this guarantee on average over the fading.</p>
-      </div>
-
-      <h3 class="ps-subhead">The loss hardens</h3>
-      <div class="ps-copy">
-        <p>Arrays in satellites, and soon in 6G base stations, carry over a thousand antennas. In that regime, the loss does more than respect the bound: for any stationary and ergodic fading, correlated or not, both the optimum and rounding converge to it as the array grows.</p>
+        <p class="on">where \(g_\phi\) is the amplitude that rounding at \(\phi\) achieves. The same averaging also proves the bound for the optimum, which is at least as good as the best \(\phi\). When the fading has no preferred phase, every \(\phi\) is alike, so rounding at \(\phi=0\) keeps this guarantee on average over the fading.</p>
+        <p><strong>The loss hardens.</strong> Arrays in satellites, and soon in 6G base stations, carry over a thousand antennas [8]<small class="ref"><span class="no">[8]</span> S. Boumard, I. Moilanen, M. Lasanen, T. Suihko, and M. Höyhtyä, “<a href="https://doi.org/10.1109/WF-IoT58464.2023.10539458">A technical comparison of six satellite systems: Suitability for direct-to-device satellite access</a>,” Proc. IEEE World Forum Internet of Things, 2023</small>. In that regime, the loss does more than respect the bound: for any stationary and ergodic fading, correlated or not, both the optimum and rounding converge to it as the array grows.</p>
         <p>The polygon shows why. In a direction \(\phi\), the sum of the polygons \(h_n\operatorname{conv}\mathcal W\) reaches \(\sum_n|h_n|\,r(\phi-\theta_n)\), with \(r\) the reach of \(\operatorname{conv}\mathcal W\) as above. When the channel phases are spread uniformly, the copies of \(\operatorname{conv}\mathcal W\) point every which way, and the sum evens out across directions, toward \(g_{\mathrm{ideal}}\) times the average reach. The polygon rounds out into a circle of radius \(g_{\mathrm{ideal}}\) times the perimeter over \(2\pi\), and every corner ends up on it: the farthest one, which is the optimum, and the one that rounding at any \(\phi\) finds.</p>
-      </div>
-      <figure class="ps-figure">
-        <canvas id="ps-round" class="ps-plot" data-w="560" data-h="400" role="img" aria-label="The Minkowski sum of the polygons h_n conv W, scaled by the ideal gain, rounding out into a circle of radius perimeter over 2 pi as the number of antennas grows"></canvas>
-        <div class="ps-controls">
-          <div class="ps-set-pick" id="ps-round-set" role="radiogroup" aria-label="Phase shifter" data-value="onoff"></div>
-          <div class="ps-control">
-            <label for="ps-round-n">Antennas <output id="ps-round-n-value">16</output></label>
-            <input type="range" id="ps-round-n" min="2" max="10" step="1" value="4" aria-valuetext="16 antennas">
-          </div>
-          <button type="button" class="ps-button" id="ps-round-new"><svg class="ps-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>New channel</button>
-        </div>
-        <p class="ps-count" id="ps-round-count" aria-live="polite">—</p>
-        <figcaption>The hull of all received signals, scaled by \(g_{\mathrm{ideal}}\), for an i.i.d. Rayleigh channel; adding antennas keeps the earlier ones. The dashed circle has radius equal to the perimeter of \(\operatorname{conv}\mathcal W\) over \(2\pi\). Blue: the optimum, the farthest corner. Red: rounding at \(\phi=0\). As the array grows, the polygon rounds out onto the circle and both points with it.</figcaption>
-      </figure>
-      <div class="ps-copy">
-        <p>The optimum gets there much more slowly, so at practical array sizes it still pays off, especially for coarse phase shifters. With eight on/off antennas and uncorrelated fading, the optimum loses 5.1&nbsp;dB and rounding 7.9&nbsp;dB, against the bound of 9.9&nbsp;dB. How fast the loss hardens depends on how evenly the channel phases spread around the circle, and correlation alone does not settle that. With correlation \(\rho=0.9\) between neighboring antennas, centered at broadside, neighbors see nearly the same phase and the phases bunch together: with on/off phase shifters, rounding switches every antenna off for more than one channel in ten up to 16 antennas, and the optimum still loses only 8.0&nbsp;dB at 1,024. Give the same correlation a phase, \(\rho=0.9e^{j}\), and the phase advances by about a radian from one antenna to the next, which spreads the phases more evenly than independent fading does; the optimum's loss then hardens fastest of the three. The limit is the same.</p>
-      </div>
-      <figure class="ps-figure">
-        <div class="ps-set-pick ps-fading-pick" id="ps-fading" role="radiogroup" aria-label="Correlation between antennas" data-value="iid"></div>
-        <canvas id="ps-harden" class="ps-plot" data-w="720" data-h="320" role="img" aria-label="Average loss versus number of antennas, from 4 to 1024, for the optimum and for rounding, with on/off, 2-bit, and a 3-bit response with uneven amplitudes, approaching the perimeter bound"></canvas>
-        <figcaption>Average loss in Rayleigh fading versus the number of antennas, with the correlation between antennas \(m\ge n\) equal to \(\rho^{m-n}\), for the <span class="ps-key-opt">optimum</span> and for <span class="ps-key-round">rounding</span>, with shading from the 10th to the 90th percentile. Dashed: the perimeter bound, which both average curves respect, rounding included, as the averaging argument guarantees. Left to right: on/off, 2-bit, and a 3-bit response with uneven amplitudes. Above, each option draws one 64-antenna channel as stems at the channel phases, as long as the amplitudes.</figcaption>
-      </figure>
-    </section>
-  </main>
+        <p>Here is the hull of all received signals, scaled by \(g_{\mathrm{ideal}}\), of <span id="size">16</span> antennas with <span id="model">on/off</span> phase shifters over a <span id="channel">random</span> channel, i.i.d. Rayleigh; adding antennas keeps the earlier ones. The dashed circle has radius equal to the perimeter of \(\operatorname{conv}\mathcal W\) over \(2\pi\), a loss of <span class="nb"><span class="e" id="limit">9.9</span> dB</span>. The optimum, the farthest corner, loses <span class="nb"><span class="e" id="best">6.1</span> dB</span>, and rounding at \(\phi=0\) <span id="found">loses 13.3 dB</span>. As the array grows, the polygon rounds out onto the circle and both points with it.</p>
+        <figure class="fig" id="fig-round"></figure>
+        <p>The optimum gets there much more slowly, so at practical array sizes it still pays off, especially for coarse phase shifters. With eight on/off antennas and uncorrelated fading, the optimum loses 5.1&nbsp;dB and rounding 7.9&nbsp;dB, against the bound of 9.9&nbsp;dB. How fast the loss hardens depends on how evenly the channel phases spread around the circle, and correlation alone does not settle that. With correlation \(\rho=0.9\) between neighboring antennas, centered at broadside, neighbors see nearly the same phase and the phases bunch together: with on/off phase shifters, rounding switches every antenna off for more than one channel in ten up to 16 antennas, and the optimum still loses only 8.0&nbsp;dB at 1,024. Give the same correlation a phase, \(\rho=0.9e^{j}\), and the phase advances by about a radian from one antenna to the next, which spreads the phases more evenly than independent fading does; the optimum’s loss then hardens fastest of the three. The limit is the same.</p>
+        <p>Here is the average loss in <span id="fading">uncorrelated</span> Rayleigh fading versus the number of antennas, for the optimum and for rounding, with shading from the 10th to the 90th percentile. The correlation between antennas \(m\ge n\) equals \(\rho^{m-n}\). Both average curves respect the perimeter bound, rounding included, as the averaging argument guarantees. The stems are one channel of 64 antennas, drawn at the channel phases, as long as the amplitudes.</p>
+        <figure class="fig" id="fig-harden"></figure>
+
+        <div class="end"><a href="../index.html">Home</a><a href="#main">Back to the top</a></div>
+      </article>
+    </main>
+  </div>
 </body>
 </html>

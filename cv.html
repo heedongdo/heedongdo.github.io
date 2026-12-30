@@ -5,176 +5,127 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Heedong Do’s curriculum vitae, publications, and interactive research explainers.">
   <title>CV · Heedong Do</title>
-  <link rel="stylesheet" href="assets/site.css?v=12">
-  <script defer src="assets/cv-panels.js?v=6"></script>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-concrete-500-roman.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-700-roman.woff2">
+  <link rel="stylesheet" href="assets/book.css?v=1">
+  <script defer src="assets/book.js?v=1"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <nav class="site-nav" aria-label="Main">
-        <a href="index.html">Home</a>
-        <a href="cv.html" aria-current="page">CV</a>
-        <a href="blog.html">Blog</a>
-      </nav>
-      <button type="button" class="cv-pan-shortcut" aria-controls="main" hidden>View right column</button>
-    </div>
-  </header>
+  <a class="skip" href="#main">Skip to content</a>
+  <nav class="head" aria-label="On this page"><div>
+    <details><summary></summary><ol></ol></details>
+  </div></nav>
+  <div class="page">
+    <header class="run">
+      <nav aria-label="Main"><a href="index.html">Home</a><a href="cv.html" aria-current="page">CV</a><a href="blog.html">Blog</a></nav>
+    </header>
 
-  <main class="cv-viewport" id="main" tabindex="0">
-    <div class="cv-canvas">
-      <div class="cv-primary">
-        <div class="wrap cv-page">
-          <h1 id="cv-title">Curriculum vitae</h1>
-          <p class="page-lede">Heedong Do · heedong.do@upf.edu</p>
+    <main id="main">
+      <div class="opening"><h1>Curriculum Vitae</h1></div>
+      <div class="text cv">
+        <p class="here"><span class="caps">Heedong Do,</span> <a href="mailto:heedong.do@upf.edu">heedong.do@upf.edu</a>. <span class="jump">On this page: <a href="#appointments">employment</a>, <a href="#education">education</a>, <a href="#awards">awards</a>, <a href="#publications">publications</a>, <a href="#conference-papers">conference papers</a>, <a href="#talks">invited talks</a>, and <a href="#service">service</a>.</span></p>
+        <section id="appointments" aria-labelledby="appointments-heading">
+          <h2 class="sec" id="appointments-heading">Employment</h2>
+          <ul>
+            <li><strong>Universitat Pompeu Fabra</strong><span class="more">Postdoctoral researcher, WiSeCom, Barcelona, Spain</span><span class="when">Aug 2025–present</span></li>
+            <li><strong>Korea University</strong><span class="more">Research professor, Seoul, South Korea</span><span class="when">Apr 2024–Mar 2025</span></li>
+            <li><strong>Korea University</strong><span class="more">Postdoctoral researcher, Seoul, South Korea</span><span class="when">Mar 2023–Mar 2024</span></li>
+          </ul>
+        </section>
 
-          <div class="cv-layout">
-            <nav class="cv-nav" aria-label="On this page">
-              <a href="#appointments">Employment</a>
-              <a href="#education">Education</a>
-              <a href="#awards">Awards</a>
-              <a href="#publications">Publications</a>
-              <a href="#talks">Invited talks</a>
-              <a href="#service">Service</a>
-            </nav>
+        <section id="visiting-appointment" aria-labelledby="visiting-appointment-heading">
+          <h2 class="sec" id="visiting-appointment-heading">Visiting appointment</h2>
+          <ul>
+            <li><strong>Universitat Pompeu Fabra</strong><span class="more">Visiting researcher, Barcelona, Spain, hosted by Angel Lozano</span><span class="when">Nov 2021</span></li>
+          </ul>
+        </section>
 
-            <div class="cv-content">
-              <div class="cv-pair">
-                <section class="cv-section" id="appointments" aria-labelledby="appointments-heading">
-                  <h2 id="appointments-heading">Employment</h2>
-                  <ul class="record-list">
-                    <li><div><strong>Universitat Pompeu Fabra</strong><span class="record-detail">Postdoctoral researcher, WiSeCom · Barcelona, Spain</span></div><span class="record-date">Aug 2025–present</span></li>
-                    <li><div><strong>Korea University</strong><span class="record-detail">Research professor · Seoul, South Korea</span></div><span class="record-date">Apr 2024–Mar 2025</span></li>
-                    <li><div><strong>Korea University</strong><span class="record-detail">Postdoctoral researcher · Seoul, South Korea</span></div><span class="record-date">Mar 2023–Mar 2024</span></li>
-                  </ul>
-                </section>
-                <section class="cv-section cv-supplement" id="visiting-appointment" aria-labelledby="visiting-appointment-heading">
-                  <h2 id="visiting-appointment-heading">Visiting appointment</h2>
-                  <ul class="record-list">
-                    <li><div><strong>Universitat Pompeu Fabra</strong><span class="record-detail">Visiting researcher, hosted by Angel Lozano · Barcelona, Spain</span></div><span class="record-date">Nov 2021</span></li>
-                  </ul>
-                </section>
-              </div>
+        <section id="education" aria-labelledby="education-heading">
+          <h2 class="sec" id="education-heading">Education</h2>
+          <ul>
+            <li><strong>Ph.D. in Electrical Engineering, POSTECH</strong><span class="more">Dissertation: <cite>Line-of-Sight MIMO: Factoring in Wavefront Curvature</cite>. <span class="nb">Advisor: Namyoon Lee</span></span><span class="when">2023</span></li>
+            <li><strong>M.S. in Electrical Engineering, POSTECH</strong><span class="more">Advisor: Namyoon Lee</span><span class="when">2020</span></li>
+            <li><strong>B.S. in Mathematics, POSTECH</strong><span class="when">2018</span></li>
+          </ul>
+        </section>
 
-              <section class="cv-section" id="education" aria-labelledby="education-heading">
-                <h2 id="education-heading">Education</h2>
-                <ul class="record-list">
-                  <li><div><strong>Ph.D. in Electrical Engineering, POSTECH</strong><span class="record-detail">Dissertation: <cite>Line-of-Sight MIMO: Factoring in Wavefront Curvature</cite> · Advisor: Namyoon Lee</span></div><span class="record-date">2023</span></li>
-                  <li><div><strong>M.S. in Electrical Engineering, POSTECH</strong><span class="record-detail">Advisor: Namyoon Lee</span></div><span class="record-date">2020</span></li>
-                  <li><strong>B.S. in Mathematics, POSTECH</strong><span class="record-date">2018</span></li>
-                </ul>
-              </section>
+        <section id="awards" aria-labelledby="awards-heading">
+          <h2 class="sec" id="awards-heading">Awards</h2>
+          <ul>
+            <li><strong>Andrea Goldsmith Young Scholar Award</strong><span class="more">For contributions to near-field multiple-input multiple-output communications</span><span class="when">2025</span></li>
+            <li>27th Samsung Humantech Paper Award<span class="more">Silver award in Communication &amp; Networks</span><span class="when">2020</span></li>
+            <li>12th ETNEWS ICT Paper Contest<span class="more">Excellence award</span><span class="when">2020</span></li>
+            <li>25th Samsung Humantech Paper Award<span class="more">Silver award in Communication &amp; Networks</span><span class="when">2018</span></li>
+          </ul>
+        </section>
 
-              <div class="cv-pair">
-                <section class="cv-section" id="awards" aria-labelledby="awards-heading">
-                  <h2 id="awards-heading">Awards</h2>
-                  <ul class="record-list">
-                    <li><div><strong>Andrea Goldsmith Young Scholar Award</strong><span class="record-detail">For contributions to near-field multiple-input multiple-output communications</span></div><span class="record-date">2025</span></li>
-                    <li><div>27th Samsung Humantech Paper Award<span class="record-detail">Silver award in Communication &amp; Networks</span></div><span class="record-date">2020</span></li>
-                    <li><div>12th ETNEWS ICT Paper Contest<span class="record-detail">Excellence award</span></div><span class="record-date">2020</span></li>
-                    <li><div>25th Samsung Humantech Paper Award<span class="record-detail">Silver award in Communication &amp; Networks</span></div><span class="record-date">2018</span></li>
-                  </ul>
-                </section>
-                <section class="cv-section cv-supplement" id="research-proposals" aria-labelledby="research-proposals-heading">
-                  <h2 id="research-proposals-heading">Research proposals</h2>
-                  <p>Marie Skłodowska Curie Postdoctoral Fellowship (reserve list, top 11%)
-                    <span class="record-detail">NEW (Near-field channel Estimation via Wavefront parameterization)</span>
-                  </p>
-                </section>
-              </div>
+        <section id="research-proposals" aria-labelledby="research-proposals-heading">
+          <h2 class="sec" id="research-proposals-heading">Research proposals</h2>
+          <ul>
+            <li>Marie Skłodowska Curie Postdoctoral Fellowship (reserve list, top 11%)<span class="more">NEW (Near-field channel Estimation via Wavefront parameterization)</span></li>
+          </ul>
+        </section>
 
-              <section class="cv-section" id="publications" aria-labelledby="publications-heading">
-                <h2 id="publications-heading">Publications</h2>
-                <div class="cv-pair">
-                  <div class="cv-publication-main">
-                    <h3>Journal articles</h3>
-                    <ul class="cv-papers">
-                      <li id="paper-phase-shifters">
-                        <a class="explore-link" href="research/phase-shifters.html" aria-label="Explore Beamforming gain with nonideal phase shifters">Explore</a>
-                        <strong class="paper-title">Beamforming gain with nonideal phase shifters</strong>
-                        <span class="paper-meta"><strong>H. Do</strong> and A. Lozano · <cite>IEEE Transactions on Wireless Communications</cite>, 2026</span>
-                      </li>
-                      <li id="paper-discrete-beamforming">
-                        <a class="explore-link" href="research/phase-shifters.html#optimum" aria-label="Explore Optimum discrete beamforming via Minkowski sum of polygons">Explore</a>
-                        <strong class="paper-title">Optimum discrete beamforming via Minkowski sum of polygons</strong>
-                        <span class="paper-meta"><strong>H. Do</strong> and A. Lozano · <cite>IEEE Signal Processing Letters</cite>, 2026</span>
-                      </li>
-                      <li><span class="paper-title">Multidimensional polynomial phase estimation</span><span class="paper-meta"><strong>H. Do</strong>, N. Lee, and A. Lozano · <cite>IEEE Open Journal of Signal Processing</cite>, 2025</span></li>
-                      <li><span class="paper-title">Finding globally optimal configuration of active RIS in linear time</span><span class="paper-meta"><strong>H. Do</strong> and N. Lee · <cite>IEEE Transactions on Wireless Communications</cite>, 2024</span></li>
-                      <li id="paper-beam-squint">
-                        <a class="explore-link" href="research/beam-squint.html" aria-label="Explore Hybrid arrays: How many RF chains are required to prevent beam squint?">Explore</a>
-                        <strong class="paper-title">Hybrid arrays: How many RF chains are required to prevent beam squint?</strong>
-                        <span class="paper-meta"><strong>H. Do</strong>, N. Lee, R. W. Heath Jr., and A. Lozano · <cite>IEEE Transactions on Wireless Communications</cite>, 2024</span>
-                      </li>
-                      <li><span class="paper-title">On the learning of digital self-interference cancellation in full-duplex radios</span><span class="paper-meta">J. Kim, H. Lee, <strong>H. Do</strong>, J. Choi, J. Park, W. Shin, Y. C. Eldar, and N. Lee · <cite>IEEE Wireless Communications</cite>, 2024</span></li>
-                      <li><span class="paper-title">Parabolic wavefront model for line-of-sight MIMO channels</span><span class="paper-meta"><strong>H. Do</strong>, N. Lee, and A. Lozano · <cite>IEEE Transactions on Wireless Communications</cite>, 2023</span></li>
-                      <li id="paper-reflecting-surface">
-                        <a class="explore-link" href="research/reflecting-surface.html" aria-label="Explore Line-of-sight MIMO via intelligent reflecting surface">Explore</a>
-                        <strong class="paper-title">Line-of-sight MIMO via intelligent reflecting surface</strong>
-                        <span class="paper-meta"><strong>H. Do</strong>, N. Lee, and A. Lozano · <cite>IEEE Transactions on Wireless Communications</cite>, 2023</span>
-                      </li>
-                      <li><span class="paper-title">Terahertz line-of-sight MIMO communication: Theory and practical challenges</span><span class="paper-meta"><strong>H. Do</strong>, S. Cho, J. Park, H.-J. Song, N. Lee, and A. Lozano · <cite>IEEE Communications Magazine</cite>, 2021</span></li>
-                      <li id="paper-reconfigurable-ulas">
-                        <a class="explore-link" href="research/reconfigurable-ulas.html" aria-label="Explore Reconfigurable ULAs for line-of-sight MIMO transmission">Explore</a>
-                        <strong class="paper-title">Reconfigurable ULAs for line-of-sight MIMO transmission</strong>
-                        <span class="paper-meta"><strong>H. Do</strong>, N. Lee, and A. Lozano · <cite>IEEE Transactions on Wireless Communications</cite>, 2021</span>
-                      </li>
-                      <li><span class="paper-title">Soft-output detection methods for sparse millimeter-wave MIMO systems with low-precision ADCs</span><span class="paper-meta">Y.-S. Jeon, <strong>H. Do</strong>, S.-N. Hong, and N. Lee · <cite>IEEE Transactions on Communications</cite>, 2019</span></li>
-                      <li><span class="paper-title">On the capacity of MISO channels with one-bit ADCs and DACs</span><span class="paper-meta">Y. Nam, <strong>H. Do</strong>, Y.-S. Jeon, and N. Lee · <cite>IEEE Journal on Selected Areas in Communications</cite>, 2019</span></li>
-                    </ul>
+        <section id="publications" aria-labelledby="publications-heading">
+          <h2 class="sec" id="publications-heading">Publications</h2>
+          <p>Linked titles open an interactive page.</p>
+          <h3>Journal articles</h3>
+          <ul>
+            <li id="paper-phase-shifters"><a href="research/phase-shifters.html">Beamforming gain with nonideal phase shifters</a><span class="more"><strong>H. Do</strong> and A. Lozano, <cite>IEEE Transactions on Wireless Communications</cite>, 2026</span><span class="when year" aria-hidden="true">2026</span></li>
+            <li id="paper-discrete-beamforming"><a href="research/phase-shifters.html#optimum">Optimum discrete beamforming via Minkowski sum of polygons</a><span class="more"><strong>H. Do</strong> and A. Lozano, <cite>IEEE Signal Processing Letters</cite>, 2026</span></li>
+            <li>Multidimensional polynomial phase estimation<span class="more"><strong>H. Do</strong>, N. Lee, and A. Lozano, <cite>IEEE Open Journal of Signal Processing</cite>, 2025</span><span class="when year" aria-hidden="true">2025</span></li>
+            <li>Finding globally optimal configuration of active RIS in linear time<span class="more"><strong>H. Do</strong> and N. Lee, <cite>IEEE Transactions on Wireless Communications</cite>, 2024</span><span class="when year" aria-hidden="true">2024</span></li>
+            <li id="paper-beam-squint"><a href="research/beam-squint.html">Hybrid arrays: How many RF chains are required to prevent beam squint?</a><span class="more"><strong>H. Do</strong>, N. Lee, R. W. Heath Jr., and A. Lozano, <cite>IEEE Transactions on Wireless Communications</cite>, 2024</span></li>
+            <li>On the learning of digital self-interference cancellation in full-duplex radios<span class="more">J. Kim, H. Lee, <strong>H. Do</strong>, J. Choi, J. Park, W. Shin, Y. C. Eldar, and N. Lee, <cite>IEEE Wireless Communications</cite>, 2024</span></li>
+            <li>Parabolic wavefront model for line-of-sight MIMO channels<span class="more"><strong>H. Do</strong>, N. Lee, and A. Lozano, <cite>IEEE Transactions on Wireless Communications</cite>, 2023</span><span class="when year" aria-hidden="true">2023</span></li>
+            <li id="paper-reflecting-surface"><a href="research/reflecting-surface.html">Line-of-sight MIMO via intelligent reflecting surface</a><span class="more"><strong>H. Do</strong>, N. Lee, and A. Lozano, <cite>IEEE Transactions on Wireless Communications</cite>, 2023</span></li>
+            <li>Terahertz line-of-sight MIMO communication: Theory and practical challenges<span class="more"><strong>H. Do</strong>, S. Cho, J. Park, H.-J. Song, N. Lee, and A. Lozano, <cite>IEEE Communications Magazine</cite>, 2021</span><span class="when year" aria-hidden="true">2021</span></li>
+            <li id="paper-reconfigurable-ulas"><a href="research/reconfigurable-ulas.html">Reconfigurable ULAs for line-of-sight MIMO transmission</a><span class="more"><strong>H. Do</strong>, N. Lee, and A. Lozano, <cite>IEEE Transactions on Wireless Communications</cite>, 2021</span></li>
+            <li>Soft-output detection methods for sparse millimeter-wave MIMO systems with low-precision ADCs<span class="more">Y.-S. Jeon, <strong>H. Do</strong>, S.-N. Hong, and N. Lee, <cite>IEEE Transactions on Communications</cite>, 2019</span><span class="when year" aria-hidden="true">2019</span></li>
+            <li>On the capacity of MISO channels with one-bit ADCs and DACs<span class="more">Y. Nam, <strong>H. Do</strong>, Y.-S. Jeon, and N. Lee, <cite>IEEE Journal on Selected Areas in Communications</cite>, 2019</span></li>
+          </ul>
+          <h3>Preprints</h3>
+          <ul>
+            <li id="paper-movable-antennas"><a href="research/movable-antennas.html">Channel orthogonalization via movable antennas</a><span class="more"><strong>H. Do</strong> and A. Lozano, arXiv:2610.32606, 2026</span><span class="when year" aria-hidden="true">2026</span></li>
+            <li>Near-field channel estimation via wavefront parameterization<span class="more"><strong>H. Do</strong>, N. Lee, and A. Lozano, arXiv:2605.04238, 2026</span></li>
+            <li>Cramer–Rao bound for arbitrarily constrained sets<span class="more"><strong>H. Do</strong> and A. Lozano, arXiv:2601.19539, 2026</span></li>
+          </ul>
+          <h3 id="conference-papers">Conference papers</h3>
+          <ul>
+            <li>Large-array beamforming with nonideal phase shifters<span class="more"><strong>H. Do</strong> and A. Lozano, SPAWC, 2026 (invited)</span><span class="when year" aria-hidden="true">2026</span></li>
+            <li>Near-field channel interpolation for pilot overhead reduction in XL-MIMO<span class="more"><strong>H. Do</strong>, N. Lee, and A. Lozano, EUSIPCO, 2025 (invited)</span><span class="when year" aria-hidden="true">2025</span></li>
+            <li>Transformer-based nonlinear transform coding for multi-rate CSI compression in MIMO-OFDM systems<span class="more">B. Park, <strong>H. Do</strong>, and N. Lee, ICC, 2025</span></li>
+            <li>Estimation of near-field line-of-sight channels: A multidimensional polynomial phase approach<span class="more"><strong>H. Do</strong>, N. Lee, and A. Lozano, Asilomar, 2024 (invited)</span><span class="when year" aria-hidden="true">2024</span></li>
+            <li>BLUE fusion for multi-point localization<span class="more"><strong>H. Do</strong>, H. Cho, and N. Lee, Asilomar, 2024 (invited)</span></li>
+            <li>Global optimization of active RIS in linear time<span class="more"><strong>H. Do</strong> and N. Lee, ICASSP, 2024</span></li>
+            <li>Multi-rate variable-length CSI compression for FDD massive MIMO<span class="more">B. Park, <strong>H. Do</strong>, and N. Lee, ICASSP, 2024</span></li>
+            <li>Validity of the parabolic wavefront model for near-field MIMO<span class="more"><strong>H. Do</strong>, N. Lee, and A. Lozano, ICC Workshop, 2023</span><span class="when year" aria-hidden="true">2023</span></li>
+            <li>DOF augmentation via IRS for line-of-sight communication<span class="more"><strong>H. Do</strong>, N. Lee, and A. Lozano, Asilomar, 2022 (invited)</span><span class="when year" aria-hidden="true">2022</span></li>
+            <li>Rotatable URAs for line-of-sight MIMO transmission<span class="more"><strong>H. Do</strong>, N. Lee, and A. Lozano, GLOBECOM, 2021</span><span class="when year" aria-hidden="true">2021</span></li>
+            <li>Capacity of line-of-sight MIMO channels<span class="more"><strong>H. Do</strong>, N. Lee, and A. Lozano, ISIT, 2020</span><span class="when year" aria-hidden="true">2020</span></li>
+            <li>Capacity analysis of MISO channels with one-bit transceiver<span class="more">Y. Nam, <strong>H. Do</strong>, Y.-S. Jeon, and N. Lee, ISIT, 2019</span><span class="when year" aria-hidden="true">2019</span></li>
+            <li>Concatenated MMSE estimation for quantized OFDM systems<span class="more">H. Lee, Y.-S. Jeon, <strong>H. Do</strong>, and N. Lee, ICC, 2019</span></li>
+          </ul>
+        </section>
 
-                    <h3>Preprints</h3>
-                    <ul class="cv-papers">
-                      <li id="paper-movable-antennas">
-                        <a class="explore-link" href="research/movable-antennas.html" aria-label="Explore Channel orthogonalization via movable antennas">Explore</a>
-                        <strong class="paper-title">Channel orthogonalization via movable antennas</strong>
-                        <span class="paper-meta"><strong>H. Do</strong> and A. Lozano · arXiv:2610.32606, 2026</span>
-                      </li>
-                      <li><span class="paper-title">Near-field channel estimation via wavefront parameterization</span><span class="paper-meta"><strong>H. Do</strong>, N. Lee, and A. Lozano · arXiv:2605.04238, 2026</span></li>
-                      <li><span class="paper-title">Cramer–Rao bound for arbitrarily constrained sets</span><span class="paper-meta"><strong>H. Do</strong> and A. Lozano · arXiv:2601.19539, 2026</span></li>
-                    </ul>
-                  </div>
-                  <section class="cv-supplement" id="conference-papers" aria-labelledby="conference-papers-heading">
-                    <h3 id="conference-papers-heading">Conference papers</h3>
-                    <ul class="cv-papers">
-                      <li><span class="paper-title">Large-array beamforming with nonideal phase shifters</span><span class="paper-meta"><strong>H. Do</strong> and A. Lozano · SPAWC, 2026 · Invited</span></li>
-                      <li><span class="paper-title">Near-field channel interpolation for pilot overhead reduction in XL-MIMO</span><span class="paper-meta"><strong>H. Do</strong>, N. Lee, and A. Lozano · EUSIPCO, 2025 · Invited</span></li>
-                      <li><span class="paper-title">Transformer-based nonlinear transform coding for multi-rate CSI compression in MIMO-OFDM systems</span><span class="paper-meta">B. Park, <strong>H. Do</strong>, and N. Lee · ICC, 2025</span></li>
-                      <li><span class="paper-title">Estimation of near-field line-of-sight channels: A multidimensional polynomial phase approach</span><span class="paper-meta"><strong>H. Do</strong>, N. Lee, and A. Lozano · Asilomar, 2024 · Invited</span></li>
-                      <li><span class="paper-title">BLUE fusion for multi-point localization</span><span class="paper-meta"><strong>H. Do</strong>, H. Cho, and N. Lee · Asilomar, 2024 · Invited</span></li>
-                      <li><span class="paper-title">Global optimization of active RIS in linear time</span><span class="paper-meta"><strong>H. Do</strong> and N. Lee · ICASSP, 2024</span></li>
-                      <li><span class="paper-title">Multi-rate variable-length CSI compression for FDD massive MIMO</span><span class="paper-meta">B. Park, <strong>H. Do</strong>, and N. Lee · ICASSP, 2024</span></li>
-                      <li><span class="paper-title">Validity of the parabolic wavefront model for near-field MIMO</span><span class="paper-meta"><strong>H. Do</strong>, N. Lee, and A. Lozano · ICC Workshop, 2023</span></li>
-                      <li><span class="paper-title">DOF augmentation via IRS for line-of-sight communication</span><span class="paper-meta"><strong>H. Do</strong>, N. Lee, and A. Lozano · Asilomar, 2022 · Invited</span></li>
-                      <li><span class="paper-title">Rotatable URAs for line-of-sight MIMO transmission</span><span class="paper-meta"><strong>H. Do</strong>, N. Lee, and A. Lozano · GLOBECOM, 2021</span></li>
-                      <li><span class="paper-title">Capacity of line-of-sight MIMO channels</span><span class="paper-meta"><strong>H. Do</strong>, N. Lee, and A. Lozano · ISIT, 2020</span></li>
-                      <li><span class="paper-title">Capacity analysis of MISO channels with one-bit transceiver</span><span class="paper-meta">Y. Nam, <strong>H. Do</strong>, Y.-S. Jeon, and N. Lee · ISIT, 2019</span></li>
-                      <li><span class="paper-title">Concatenated MMSE estimation for quantized OFDM systems</span><span class="paper-meta">H. Lee, Y.-S. Jeon, <strong>H. Do</strong>, and N. Lee · ICC, 2019</span></li>
-                    </ul>
-                  </section>
-                </div>
-              </section>
+        <section id="talks" aria-labelledby="talks-heading">
+          <h2 class="sec" id="talks-heading">Invited talks</h2>
+          <ul>
+            <li>Large-array beamforming with nonideal phase shifters<span class="more">KAIST, hosted by Prof. Junil Choi</span><span class="when">Sep 2026</span></li>
+            <li>Channel estimation for near-field MIMO: A middle way<span class="more">IEEE Communication Theory Workshop, Andrea Goldsmith Young Scholar Award talk</span><span class="when">May 2025</span></li>
+            <li>Near-field MIMO communication: A polynomial phase approach<span class="more">Yonsei University, hosted by Prof. Jeonghun Park</span><span class="when">Feb 2025</span></li>
+            <li>Parabolic wavefront model for near-field MIMO channels<span class="more">POSTECH EE Seminar, hosted by Prof. Yo-Seb Jeon</span><span class="when">May 2023</span></li>
+          </ul>
+        </section>
 
-              <section class="cv-section" id="talks" aria-labelledby="talks-heading">
-                <h2 id="talks-heading">Invited talks</h2>
-                <ul class="record-list">
-                  <li><div>Large-array beamforming with nonideal phase shifters<span class="record-detail">KAIST · Hosted by Prof. Junil Choi</span></div><span class="record-date">Sep 2026</span></li>
-                  <li><div>Channel estimation for near-field MIMO: A middle way<span class="record-detail">IEEE Communication Theory Workshop · Andrea Goldsmith Young Scholar Award talk</span></div><span class="record-date">May 2025</span></li>
-                  <li><div>Near-field MIMO communication: A polynomial phase approach<span class="record-detail">Yonsei University · Hosted by Prof. Jeonghun Park</span></div><span class="record-date">Feb 2025</span></li>
-                  <li><div>Parabolic wavefront model for near-field MIMO channels<span class="record-detail">POSTECH EE Seminar · Hosted by Prof. Yo-Seb Jeon</span></div><span class="record-date">May 2023</span></li>
-                </ul>
-              </section>
+        <section id="service" aria-labelledby="service-heading">
+          <h2 class="sec" id="service-heading">Service</h2>
+          <p>Technical program committees for IEEE ICC (2025, 2027), IEEE PIMRC (2026), and KICS ICTC (2026).</p>
+        </section>
 
-              <section class="cv-section" id="service" aria-labelledby="service-heading">
-                <h2 id="service-heading">Service</h2>
-                <p>Technical program committees for IEEE ICC (2025, 2027), IEEE PIMRC (2026), and KICS ICTC (2026).</p>
-              </section>
-            </div>
-          </div>
-        </div>
+        <div class="end"><a href="index.html">Home</a><a href="#main">Back to the top</a></div>
       </div>
-      <div class="cv-preview-hitbox" aria-hidden="true" hidden></div>
-    </div>
-  </main>
+    </main>
+  </div>
 </body>
 </html>

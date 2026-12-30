@@ -1,6 +1,6 @@
 # Heedong Do’s academic homepage
 
-Open `index.html` in a browser to preview the site. The interactive plots run locally. MathJax loads from jsDelivr to typeset the LaTeX equations on the research pages.
+Open `index.html` in a browser to preview the site. The interactive plots run locally. The fonts, and MathJax for the equations on the research pages, load from jsDelivr.
 
 ## GitHub Pages
 

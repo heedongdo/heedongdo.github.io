@@ -1,0 +1,179 @@
+/* The pages are set like Concrete Mathematics: Concrete Roman for the text, Computer Modern bold for
+   the headings, Euler for the mathematics. Black is printed; blue can be dragged or clicked. */
+
+@font-face { font-family: Concrete; src: url(https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-concrete-500-roman.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Concrete; font-style: italic; src: url(https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-concrete-500-italic.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Computer Modern"; font-weight: 700; src: url(https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-700-roman.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Euler; src: url(https://cdn.jsdelivr.net/npm/@mathjax/mathjax-euler-font-extension@4.1.3/chtml/woff2/mjx-ne-n.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  --ink: #000;
+  --pen: #1238d6;
+  --shade: #e3e3e3;
+  --side: 186px;
+  --gap: 32px;
+  --text: Concrete, Rockwell, Georgia, serif;
+  --head: "Computer Modern", Georgia, serif;
+  --math: Euler, Concrete, Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--ink); font: 20px/1.5 var(--text); font-variant-ligatures: none; }
+h1, h2, h3, p, figure, ol { margin: 0; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--pen); outline-offset: 3px; }
+.skip { position: absolute; left: -999em; }
+.skip:focus { left: 12px; top: 12px; z-index: 9; padding: 4px 10px; background: #fff; }
+
+/* ---------- the page ---------- */
+
+.page { max-width: 920px; margin: 0 auto; padding: 34px 24px 90px; }
+.run nav { display: flex; justify-content: flex-end; gap: 26px; font: 700 15px/1 var(--head); letter-spacing: .03em; text-transform: uppercase; }
+.run nav a { padding: 9px 0 5px; border-bottom: 1px solid transparent; text-decoration: none; }
+.run nav a:hover, .run nav a[aria-current] { border-color: currentColor; }
+
+.opening { margin: 74px 0 15px; padding-bottom: 14px; border-bottom: 1.3px solid var(--ink); text-align: right; font: 700 48px/1.1 var(--head); }
+.opening h1 { font: inherit; text-wrap: balance; }
+.opening .numeral { margin: -38px 0 38px; font-size: 112px; line-height: 1; }
+
+.text { margin-left: calc(var(--side) + var(--gap)); }
+.text p { text-align: justify; hyphens: auto; overflow-wrap: break-word; }
+.text p { text-indent: 1.55em; }
+.text > p:first-child, .sec + p, .text p.on, #ask { text-indent: 0; }
+.text strong { margin-right: .35em; font: 700 .95em/1 var(--head); }
+.caps { text-transform: uppercase; }
+.e { font-family: var(--math); }
+.nb { white-space: nowrap; }
+sup { font-size: .7em; line-height: 0; }
+
+/* ---------- references, in the margin ---------- */
+
+.ref { float: left; clear: left; width: var(--side); margin: .32em 0 1em calc(-1 * var(--side) - var(--gap)); font: italic 14.6px/1.27 var(--text); text-align: left; text-indent: 0; hyphens: manual; }
+.ref b { font: 700 1em/1 var(--head); }
+.ref .no { font-style: normal; }
+
+/* ---------- blue: numbers in the text ---------- */
+
+.num { color: var(--pen); text-decoration: underline dotted 1px; text-underline-offset: .24em; white-space: nowrap; cursor: ew-resize; user-select: none; -webkit-user-select: none; border-radius: 1px; }
+.num:hover { text-decoration-style: solid; }
+.ask { all: unset; margin-bottom: 14px; color: var(--pen); border-bottom: 1px dotted; cursor: pointer; }
+.ask:hover { border-bottom-style: solid; }
+.ask:focus-visible { outline: 2px solid var(--pen); outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: 0; }
+[hidden] { display: none !important; }
+
+/* ---------- sections, figures, tables ---------- */
+
+.sec { display: grid; grid-template-columns: 2.1em 1fr; margin: 40px 0 6px; font: 700 20px/1.3 var(--head); letter-spacing: .01em; text-transform: uppercase; scroll-margin-top: 66px; }
+.fig { margin: 24px 0 20px; }
+.fig svg { display: block; width: 100%; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; user-select: none; -webkit-user-select: none; }
+.fig text { fill: var(--ink); stroke: none; font: 17px var(--math); }
+.fig text.t { font: 16px var(--text); }
+.fig text.small { font: 11px var(--text); }
+.fig text.big { font-size: 26px; }
+.fig .m { font: 17px var(--math); }
+.fig .sub { font-size: 12px; }
+.fig .thin { stroke-width: .75; }
+.fig .bold { stroke-width: 1.9; }
+.fig .thick { stroke-width: 4; stroke-linecap: butt; }
+.fig .wide { stroke-width: 2.8; }
+.fig .web { stroke-width: .5; }
+.fig .pale { stroke-opacity: .55; }
+.fig .dash { stroke-width: .9; stroke-dasharray: 5 4; }
+.fig .f { fill: var(--ink); stroke: none; }
+.fig .gap { fill: var(--shade); stroke: none; }
+.fig .o { fill: #fff; stroke-width: 1.7; }
+.fig .halo { paint-order: stroke; stroke: #fff; stroke-width: 5px; }
+.fig .grip { display: block; cursor: grab; touch-action: none; stroke: var(--pen); } /* inline, it would ignore touch-action */
+.fig .grip:active { cursor: grabbing; }
+.fig .grip .hit { stroke: transparent; stroke-width: 16; }
+.fig .grip circle.hit { fill: transparent; stroke: none; }
+.fig .grip .knob { fill: #fff; stroke-width: 1.7; }
+.fig .grip:hover .knob, .fig .grip:focus-visible .knob, .fig .is-on .knob { fill: var(--pen); }
+.fig .grip:focus { outline: 0; }
+.fig .grip:focus-visible .knob { stroke-width: 10; stroke-opacity: .55; }
+.fig .grip:focus-visible path:not(.hit) { stroke-width: 3.5; }
+.fig text.pen { fill: var(--pen); }
+
+.scroll { overflow-x: auto; }
+table { margin: 16px 0 20px 28px; border-collapse: collapse; line-height: 1.55; }
+th { font-weight: 400; }
+th, td { padding: 1px 14px; text-align: center; }
+th[scope="row"] { padding-left: 0; text-align: left; }
+td { font-family: var(--math); white-space: nowrap; }
+thead > tr > * { border-bottom: 1.2px solid var(--ink); }
+tr > :first-child { border-right: 1.2px solid var(--ink); }
+
+/* ---------- the CV, with dates in the margin ---------- */
+
+.cv .sec { display: block; }
+.cv h3 { margin: 20px 0 6px; font: 700 1em/1.3 var(--head); }
+.cv ul { margin: 0; padding: 0; list-style: none; }
+.cv p { text-align: left; }
+.cv li { position: relative; margin-bottom: 10px; line-height: 1.35; text-wrap: pretty; break-inside: avoid; }
+.cv strong { margin: 0; }
+.cv .more, .cv .when { font-size: .85em; }
+.cv .more { display: block; }
+.cv .when { position: absolute; top: .2em; right: calc(100% + var(--gap)); white-space: nowrap; }
+.cv [id] { scroll-margin-top: 66px; }
+.cv li:target { background: var(--shade); box-shadow: 0 0 0 6px var(--shade); }
+
+/* ---------- the running head of a long page ---------- */
+
+.head { position: fixed; inset: 0 0 auto; z-index: 5; background: #fff; border-bottom: .8px solid var(--ink); visibility: hidden; transform: translateY(-100%); transition: transform .18s, visibility .18s; }
+.head.is-on { visibility: visible; transform: none; }
+.head > div { max-width: 920px; margin: 0 auto; padding: 0 24px 0 calc(24px + var(--side) + var(--gap)); }
+.head summary { display: flex; padding: 12px 0 10px; font: 700 14.5px/1.3 var(--head); letter-spacing: .03em; text-transform: uppercase; list-style: none; cursor: pointer; }
+.head summary::-webkit-details-marker { display: none; }
+.head summary::after { content: "▾"; margin-left: auto; color: var(--pen); }
+.head summary span { margin-right: .8em; }
+.head ol { padding: 0 0 12px; list-style: none; line-height: 1.6; }
+.head li a { display: flex; text-decoration: none; }
+.head li a:hover { text-decoration: underline; }
+.head li span { width: 2.1em; }
+
+.end { display: flex; justify-content: space-between; gap: 24px; margin-top: 44px; padding-top: 14px; border-top: 1.3px solid var(--ink); }
+
+/* ---------- narrow screens and paper ---------- */
+
+@media (max-width: 960px) {
+  :root { --side: clamp(140px, 19vw, 186px); --gap: 26px; }
+}
+@media (max-width: 760px) {
+  body { font-size: 18.5px; }
+  .page { padding: 20px 20px 60px; }
+  .run nav { gap: 20px; font-size: 14px; }
+  .opening { margin-top: 44px; font-size: 38px; }
+  .opening .numeral { margin: -10px 0 18px; font-size: 84px; }
+  .text { margin-left: 0; }
+  .text p { text-align: left; }
+  .ref { float: none; display: block; width: auto; margin: 5px 0 11px 1.55em; font-size: 15px; }
+  .result { display: flex; flex-direction: column; }
+  .result .ref { order: 1; margin: 0 0 24px 1.55em; }
+  .result .fig { margin-bottom: 8px; }
+  .num { padding-block: 5px; }
+  .head > div { padding: 0 20px; }
+  .sec { margin-top: 32px; }
+  table { margin-left: 0; font-size: 16.5px; }
+  .cv .when { position: static; display: block; }
+  .cv .year { display: none; }
+  th, td { padding-inline: 9px; }
+}
+@media print {
+  :root { --pen: #000; }
+  .head, .run, .skip { display: none; }
+  body { font-size: 12.3pt; }
+  .page { padding-bottom: 0; }
+  .num { text-decoration: none; }
+  #ask { display: none; }
+  #after { display: block !important; }
+  .fig, .result { break-inside: avoid; }
+  .fig { margin: 0; padding: 24px 0 20px; }
+  .sec, .cv h3 { break-after: avoid; }
+  .cv { --side: 8.4em; --gap: 1.5em; margin-left: calc(var(--side) + var(--gap)); }
+  .cv .when, .cv .year { position: absolute; display: block; }
+  .cv a { text-decoration: none; }
+  .jump, .end, #publications > p { display: none; }
+}

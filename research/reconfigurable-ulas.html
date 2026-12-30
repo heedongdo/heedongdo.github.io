@@ -5,235 +5,93 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Why the best line-of-sight MIMO geometry depends on SNR, and how rotating a uniform linear array approaches the capacity bound.">
   <title>Reconfigurable ULAs · Heedong Do</title>
-  <link rel="stylesheet" href="../assets/site.css?v=9">
-  <link rel="stylesheet" href="../assets/reconfigurable-ulas.css?v=16">
-  <script defer src="../assets/reconfigurable-ulas.js?v=21"></script>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-concrete-500-roman.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-700-roman.woff2">
+  <link rel="stylesheet" href="../assets/book.css?v=1">
+  <script defer src="../assets/book.js?v=1"></script>
+  <script defer src="../assets/reconfigurable-ulas.js?v=23"></script>
+  <script src="../assets/math.js?v=1"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <nav class="site-nav" aria-label="Main">
-        <a href="../index.html">Home</a>
-        <a href="../cv.html">CV</a>
-        <a href="../blog.html">Blog</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="wrap paper-page ula-page" id="main">
-    <a class="back-link" href="../cv.html#paper-reconfigurable-ulas">← Back to publications</a>
-    <header class="ula-intro">
-      <h1>Reconfigurable ULAs for line-of-sight MIMO transmission</h1>
-      <p class="ula-citation">Heedong Do, Namyoon Lee, and Angel Lozano<br>
-        “Reconfigurable ULAs for line-of-sight MIMO transmission,” <cite>IEEE Trans. Wireless Commun.</cite>, 2021</p>
-      <p class="ula-lede">A line-of-sight link can carry multiple streams. The best array geometry depends on whether the link has enough SNR to make those streams worthwhile.</p>
+  <a class="skip" href="#main">Skip to content</a>
+  <nav class="head" aria-label="On this page"><div>
+    <details><summary></summary><ol></ol></details>
+  </div></nav>
+  <div class="page">
+    <header class="run">
+      <nav aria-label="Main"><a href="../index.html">Home</a><a href="../cv.html">CV</a><a href="../blog.html">Blog</a></nav>
     </header>
 
-    <section class="ula-section" aria-labelledby="multiplexing-title">
-      <h2 id="multiplexing-title">Two streams over a line-of-sight link</h2>
-      <div class="ula-copy">
+    <main id="main">
+      <div class="opening"><p class="numeral" aria-hidden="true">2</p><h1>Reconfigurable ULAs</h1></div>
+      <article class="text">
+        <p><small class="ref">H. Do, N. Lee, and A. Lozano, “<a href="https://doi.org/10.1109/TWC.2020.3045588">Reconfigurable ULAs for line-of-sight MIMO transmission</a>,” IEEE Trans. Wireless Commun., 2021</small><span class="caps">A line-of-sight link</span> can carry multiple streams. The best array geometry depends on whether the link has enough SNR to make those streams worthwhile.</p>
+
+        <h2 class="sec" id="multiplexing-title"><span>2.1</span><span>Two streams over a line-of-sight link</span></h2>
         <p>Place two transmit and two receive antennas on parallel lines. The diagonal paths are slightly longer than the straight ones, and at short range the difference can be a sizable fraction of a wavelength.</p>
-      </div>
-      <figure class="ula-figure">
-        <div class="ula-svg-wrap ula-diagram-wrap">
-        <svg class="ula-diagram" viewBox="-40 0 560 206" role="img" aria-labelledby="ula-paths-title ula-paths-desc">
-          <title id="ula-paths-title">Parallel two-element transmit and receive arrays</title>
-          <desc id="ula-paths-desc">Two straight paths of length D and two longer diagonal paths connect the four antennas. Each array has element spacing d.</desc>
-          <g fill="none" stroke-width="2">
-            <path class="ula-cross" stroke="#994519" stroke-dasharray="6 5" d="M92 59 388 147 M92 147 388 59"/>
-            <path class="ula-direct" stroke="#005f59" d="M92 59H388 M92 147H388"/>
-            <path class="ula-array" stroke="#505e59" d="M92 45v116 M388 45v116"/>
-            <path stroke="#87948d" stroke-width="1" d="M62 59v88 M57 59h10 M57 147h10"/>
-          </g>
-          <g class="ula-element" fill="#005f59">
-            <circle cx="92" cy="59" r="6"/><circle cx="92" cy="147" r="6"/>
-            <circle cx="388" cy="59" r="6"/><circle cx="388" cy="147" r="6"/>
-          </g>
-          <g fill="#202825" font-size="16" text-anchor="middle">
-            <text x="92" y="27">Transmit</text><text x="388" y="27">Receive</text>
-          </g>
-        </svg>
-        <span class="ula-svg-label" style="left: 15.54%; top: 52.91%">\(d\)</span>
-        <span class="ula-svg-label" style="left: 50%; top: 23.79%">\(D\)</span>
-        <span class="ula-svg-label ula-label-direct" style="left: 33.21%; top: 90.78%">Straight: \(D\)</span>
-        <span class="ula-svg-label ula-label-cross" style="left: 66.61%; top: 90.78%">Diagonal: \(\sqrt{D^2+d^2}\)</span>
-        </div>
-        <figcaption>Two antennas at each end, spaced \(d\) apart, at range \(D\). Not drawn to scale.</figcaption>
-      </figure>
-      <div class="ula-copy">
+        <p>Here is a link with a range \(D\) of only four wavelengths and the wavefronts of one transmit antenna, a wavelength apart. Its straight path ends on the last wavefront, and its diagonal path <span class="nb"><span class="e" id="extra">0.24</span> wavelengths</span> beyond. Drag the blue antenna to change the spacing \(d\).</p>
+        <figure class="fig" id="fig-paths"></figure>
         <p>The receiver can pull the two streams apart if the two columns of the channel matrix are orthogonal: each transmit antenna then leaves its own, non-overlapping signature across the receive antennas. Which spacing does that?</p>
         <p>By Pythagoras, each diagonal path has length \(\sqrt{D^2+d^2}\). Since \(d \ll D\) and \(\sqrt{1+x}\approx 1+x/2\),</p>
         \[
           \sqrt{D^2+d^2} \approx D + \frac{d^2}{2D}.
         \]
-        <p>That extra length delays the wave by a phase \(\phi = (2\pi/\lambda)\cdot d^2/(2D) = \pi d^2/(\lambda D)\), where \(\lambda\) is the wavelength. All four paths have the same strength, so after removing the phase they share, the channel matrix is</p>
+        <p>That extra length delays the wave by a phase \(\phi = (2\pi/\lambda)\cdot d^2/(2D)\) \({} = \pi d^2/(\lambda D)\), where \(\lambda\) is the wavelength. All four paths have the same strength, so after removing the phase they share, the channel matrix is</p>
         \[
           \mathbf H = \begin{bmatrix} 1 & e^{-j\phi} \\ e^{-j\phi} & 1 \end{bmatrix}.
         \]
         <p>Its columns are orthogonal when</p>
         \[
           \mathbf h_1^{\mathsf H}\mathbf h_2 = e^{-j\phi} + e^{j\phi} = 2\cos\phi = 0
-          \iff \phi = \frac{\pi}{2}
-          \iff d = \sqrt{\frac{\lambda D}{2}}.
+          \;\Leftrightarrow\; \phi = \frac{\pi}{2}
+          \;\Leftrightarrow\; d = \sqrt{\frac{\lambda D}{2}}.\tag{2.1}
         \]
-        <p>This is the <em>Rayleigh spacing</em>. Each diagonal path is then a quarter wavelength longer than the straight ones, the two streams arrive without crosstalk, and the link carries two streams at once.</p>
-      </div>
-    </section>
+        <p>This is the <em>Rayleigh spacing</em> [1]<small class="ref"><span class="no">[1]</span> E. Torkildson, U. Madhow, and M. Rodwell, “<a href="https://doi.org/10.1109/TWC.2011.092911.101843">Indoor millimeter wave MIMO: Feasibility and performance</a>,” IEEE Trans. Wireless Commun., 2011</small>. Each diagonal path is then a quarter wavelength longer than the straight ones, the two streams arrive without crosstalk, and the link carries two streams at once.</p>
 
-    <section class="ula-section" aria-labelledby="invariance-title">
-      <h2 id="invariance-title">What geometry cannot change</h2>
-      <div class="ula-copy">
+        <h2 class="sec" id="invariance-title"><span>2.2</span><span>What geometry cannot change</span></h2>
         <p>Any MIMO channel can be split into independent streams, one per singular value of \(\mathbf H\). Stream \(n\) has gain \(\lambda_n\), the \(n\)th squared singular value. Geometry decides how the gain is shared among the streams, but not the total:</p>
         \[
-          \sum_n \lambda_n = \|\mathbf H\|_F^2 = \sum_{i,j} |h_{ij}|^2 = N_{\mathrm t}N_{\mathrm r}.
+          \sum_n \lambda_n = \|\mathbf H\|_F^2 = \sum_{i,j} |h_{ij}|^2 = N_{\mathrm t}N_{\mathrm r}.\tag{2.2}
         \]
         <p>The middle equality holds for any matrix. The last one is line of sight at work: every transmit–receive pair is linked by a path of the same strength, \(|h_{ij}| = 1\), and moving the antennas changes only the phases of the entries.</p>
         <p>In the example above, \(\mathbf H^{\mathsf H}\mathbf H = 2\mathbf I\) at the Rayleigh spacing, so the total of 4 is split evenly, \(2+2\). Place the receive array along the line of sight instead (endfire), and the two columns become equal up to a phase: all 4 goes into a single stream, \(4+0\).</p>
-        <p>The same holds for any arrangement. Below, two transmit and two receive antennas are placed at random. Each channel entry is a clock: moving an antenna turns its hand but never changes its length. So the two gains always add up to \(2\times2=4\). Generate a few geometries and watch where the pair \((\lambda_1,\lambda_2)\) lands; after ten, the figure draws the line \(\lambda_1+\lambda_2=4\) that every pair sits on, anywhere from \(4+0\) to \(2+2\).</p>
-      </div>
-      <figure class="ula-figure">
-        <div class="ula-sum-top">
-          <button type="button" class="ula-text-button" id="ula-sum-new"><svg class="ula-text-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>New random geometry</button>
-          <p class="ula-visually-hidden" id="ula-sum-readout" aria-live="polite"></p>
-        </div>
-        <canvas id="ula-sum-plot" role="img" aria-label="Left: two transmit and two receive antennas at random positions. Middle: the four channel entries as clock hands of equal length. Right: the two stream gains of each geometry, all on the line where they add up to 4" aria-describedby="ula-sum-caption">Every random geometry gives a pair of gains on the line where they add up to 4.</canvas>
-        <figcaption id="ula-sum-caption">Left: transmit antennas \(T_1,T_2\) on one plane and receive antennas \(R_1,R_2\) on another, twelve wavelengths apart, within an aperture of 4 to 10 wavelengths that varies from draw to draw. Middle: entry \(h_{ij}\), from \(T_j\) to \(R_i\), as a clock whose hand shows its phase. Right (below, on narrow screens): the gains \(\lambda_1\ge\lambda_2\) of \(\mathbf H^{\mathsf H}\mathbf H\), with earlier geometries faint. From the tenth geometry on, the line \(\lambda_1+\lambda_2=4\) is drawn; its dashed half holds the same pairs with the order swapped.</figcaption>
-      </figure>
-    </section>
+        <p>The same holds for any arrangement. Here two transmit and two receive antennas stand on two planes, twelve wavelengths apart. Each channel entry is a clock: moving an antenna turns its hand but never changes its length. So the two gains, now <span class="e" id="gain-1">3.22</span> and <span class="nb"><span class="e" id="gain-2">0.78</span>,</span> always add up to \(2\times2=4\). Drag the antennas and watch the pair \((\lambda_1,\lambda_2)\): it stays on the line \(\lambda_1+\lambda_2=4\), anywhere from \(4+0\) to \(2+2\).</p>
+        <figure class="fig" id="fig-entries"></figure>
 
-    <section class="ula-section" aria-labelledby="rate-title">
-      <h2 id="rate-title">Is a two-stream channel always better?</h2>
-      <div class="ula-copy">
+        <h2 class="sec" id="rate-title"><span>2.3</span><span>Is a two-stream channel always better?</span></h2>
         <p>A common view is that the best line-of-sight geometry is the one whose channel supports the most streams. To test it, keep two antennas at each end and compare the channels of two geometries, each used in its best possible way. Parallel arrays give a channel with two equally strong streams. An endfire receiver, whose array lies along the line of sight, gives a channel with a single stream that is twice as strong. At low SNR, the one-stream channel delivers the higher rate. Only at high SNR does the two-stream channel pull ahead.</p>
-      </div>
-      <figure class="ula-figure">
-        <canvas id="ula-snr-plot" role="img" aria-label="Achievable rate versus SNR for the endfire one-stream and parallel two-stream two-by-two links" aria-describedby="ula-snr-caption">The one-stream endfire link has the higher rate below 3 dB; the two-stream parallel link has the higher rate above it.</canvas>
-        <ul class="ula-legend" aria-label="Rate curves">
-          <li><span class="ula-key ula-key--rank-one" aria-hidden="true"></span>Endfire · one stream</li>
-          <li><span class="ula-key ula-key--rank-two" aria-hidden="true"></span>Parallel · two streams</li>
-        </ul>
-        <figcaption id="ula-snr-caption">The curves cross at about <strong>3 dB</strong>.</figcaption>
-      </figure>
-      <div class="ula-copy">
-        <h3 class="ula-subhead">Why one stream wins at low SNR</h3>
-        <p>Give stream \(n\) power \(p_n\), with the powers adding up to the total \(P\), which sets the SNR. The rate is</p>
+        <p>Here are the two links and their rates. At an SNR of <span class="nb"><span id="snr">0 dB</span>,</span> one stream carries <span class="e" id="one">2.32</span> and two streams carry <span class="nb"><span class="e" id="two">2.00</span> bit/s/Hz</span>. The curves cross at about 3&nbsp;dB.</p>
+        <figure class="fig" id="fig-rate"></figure>
+        <p><strong>Why one stream wins at low SNR.</strong> Give stream \(n\) power \(p_n\), with the powers adding up to the total \(P\), which sets the SNR. The rate is [2]<small class="ref"><span class="no">[2]</span> A. Tulino, A. Lozano, and S. Verdú, “<a href="https://doi.org/10.1109/ISSSTA.2004.1371656">MIMO capacity with channel state information at the transmitter</a>,” Proc. IEEE ISSSTA, 2004</small></p>
         \[
           C = \max_{p_n}\, \sum_n \log_2\!\left(1+\lambda_n p_n\right),
-          \qquad \sum_n p_n = P .
+          \qquad \sum_n p_n = P .\tag{2.3}
         \]
         <p>The gains, whatever the geometry, add up to \(\sum_n \lambda_n = N_{\mathrm t}N_{\mathrm r}\): 4 for both links, split \(4+0\) or \(2+2\).</p>
-        <p>At low SNR, \(\log(1+x)\approx x\), so the rate is proportional to \(\sum_n \lambda_n p_n\). Draw each term as a rectangle of width \(p_n\) and height \(\lambda_n\), placed corner to corner:</p>
-      </div>
-      <figure class="ula-figure">
-        <div class="ula-svg-wrap ula-areas-wrap">
-        <svg class="ula-areas" viewBox="0 0 720 262" role="img" aria-labelledby="ula-areas-title ula-areas-desc">
-          <title id="ula-areas-title">Low-SNR rate as an area</title>
-          <desc id="ula-areas-desc">Each stream is a rectangle whose width is its power and whose height is its gain. Placed corner to corner, the rectangles always fit inside a box whose width is the total power and whose height is the total gain. Three unequal streams fill part of the box, two equal streams fill half of it, and a single stream with all the gain and all the power fills it completely.</desc>
-          <g class="ula-area-panel" transform="translate(52 38)">
-            <text class="ula-area-title" x="85" y="-16">Any split</text>
-            <rect class="ula-area-box" width="170" height="150"/>
-            <rect class="ula-area-stream" x="0" y="75" width="42" height="75"/>
-            <rect class="ula-area-stream" x="42" y="45" width="77" height="30"/>
-            <rect class="ula-area-stream" x="119" y="0" width="51" height="45"/>
-            <text class="ula-area-result" x="85" y="206">Never more than the box</text>
-          </g>
-          <g class="ula-area-panel" transform="translate(290 38)">
-            <text class="ula-area-title" x="85" y="-16">Parallel · two streams</text>
-            <rect class="ula-area-box" width="170" height="150"/>
-            <rect class="ula-area-stream" x="0" y="75" width="85" height="75"/>
-            <rect class="ula-area-stream" x="85" y="0" width="85" height="75"/>
-            <text class="ula-area-note" x="85" y="176">Each stream: half the power</text>
-            <text class="ula-area-result" x="85" y="206">Half the box</text>
-          </g>
-          <g class="ula-area-panel" transform="translate(518 38)">
-            <text class="ula-area-title" x="85" y="-16">Endfire · one stream</text>
-            <rect class="ula-area-box" width="170" height="150"/>
-            <rect class="ula-area-stream" x="0" y="0" width="170" height="150"/>
-            <text class="ula-area-note" x="85" y="176">All the power, all the gain</text>
-            <text class="ula-area-result" x="85" y="206">The whole box</text>
-          </g>
-        </svg>
-        <span class="ula-svg-label ula-area-label" style="left: 19.03%; top: 81.68%">Total power \(P\)</span>
-        <span class="ula-svg-label ula-area-label ula-label-vertical" style="left: 5.28%; top: 43.13%">Total gain \(N_{\mathrm t}N_{\mathrm r}\)</span>
-        </div>
-        <figcaption>The rectangles climb from corner to corner, so together they never fill more than a box of width \(P\) and height \(N_{\mathrm t}N_{\mathrm r}\). Only one stream holding all the gain and all the power fills it.</figcaption>
-      </figure>
-      <div class="ula-copy">
-        <p>So at low SNR the best channel is the one-stream channel, and the endfire link delivers twice the rate of the parallel one. At high SNR the logarithm flattens instead: doubling the power adds only about one bit per stream, so more streams win.</p>
-      </div>
-    </section>
+        <p>At low SNR, \(\log(1+x)\approx x\), so the rate is proportional to \(\sum_n \lambda_n p_n\). Draw each term as a rectangle of width \(p_n\) and height \(\lambda_n\), placed corner to corner. The rectangles climb from corner to corner, so together they never fill more than a box of width \(P\) and height \(N_{\mathrm t}N_{\mathrm r}\). Only one stream holding all the gain and all the power fills it. Drag the blue corners to try other splits.</p>
+        <figure class="fig" id="fig-areas"></figure>
+        <p>So at low SNR the best channel is the one-stream channel [3, 4]<small class="ref"><span class="no">[3]</span> R. W. Heath Jr. and A. Lozano, <a href="https://doi.org/10.1017/9781139049276">Foundations of MIMO Communication</a>, Cambridge University Press, 2018, ch. 5</small><small class="ref"><span class="no">[4]</span> M. Matthaiou, A. M. Sayeed, and J. A. Nossek, “<a href="https://doi.org/10.1109/WSA.2010.5456446">Maximizing LoS MIMO capacity using reconfigurable antenna arrays</a>,” Proc. ITG Workshop Smart Antennas, 2010</small>, and the endfire link delivers twice the rate of the parallel one. At high SNR the logarithm flattens instead: doubling the power adds only about one bit per stream, so more streams win.</p>
 
-    <section class="ula-section" aria-labelledby="bound-title">
-      <h2 id="bound-title">A ceiling no geometry can beat</h2>
-      <div class="ula-copy">
-        <p>The fixed total also caps the rate at every SNR. Forget the geometry and allow <em>any</em> gains that add up to \(N_{\mathrm t}N_{\mathrm r}\). The best choice splits the total evenly over \(r\) streams, each with power \(P/r\), and the best \(r\) grows with the SNR:</p>
+        <h2 class="sec" id="bound-title"><span>2.4</span><span>A ceiling no geometry can beat</span></h2>
+        <p>The fixed total also caps the rate at every SNR. Forget the geometry and allow <em>any</em> gains that add up to \(N_{\mathrm t}N_{\mathrm r}\). The best choice splits the total evenly over \(r\) streams, each with power \(P/r\), and the best \(r\) grows with the SNR [5]<small class="ref"><span class="no">[5]</span> H. Do, N. Lee, and A. Lozano, “<a href="https://doi.org/10.1109/ISIT44484.2020.9173939">Capacity of line-of-sight MIMO channels</a>,” Proc. IEEE ISIT, 2020</small>:</p>
         \[
-          C \le \max_{r}\; r \log_2\!\left(1+\frac{N_{\mathrm t}N_{\mathrm r}P}{r^2}\right).
+          C \le \max_{r}\; r \log_2\!\left(1+\frac{N_{\mathrm t}N_{\mathrm r}P}{r^2}\right).\tag{2.4}
         \]
         <p>One stream is best at low SNR, two once the SNR passes 3&nbsp;dB in the \(2\times2\) example, and more beyond that. Every real antenna arrangement is one of these splits, so no geometry can beat this ceiling.</p>
-        <p>To see the ceiling emerge, draw random splits with the button below the figure: a random number of streams, and random gains and powers on them. Each split gives a rate curve. No curve crosses the ceiling, and their upper envelope climbs up to it.</p>
-      </div>
-      <figure class="ula-figure">
-        <canvas id="ula-bound-plot" role="img" aria-label="Rate versus SNR for random splits of the total gain and power, their upper envelope, and the upper bound" aria-describedby="ula-bound-caption">Random splits stay below the upper bound, and their envelope approaches it.</canvas>
-        <ul class="ula-legend" aria-label="Rate curves">
-          <li><span class="ula-key ula-key--family" aria-hidden="true"></span>Random splits</li>
-          <li><span class="ula-key ula-key--selected" aria-hidden="true"></span>Their envelope</li>
-          <li><span class="ula-key ula-key--bound" aria-hidden="true"></span>Upper bound</li>
-        </ul>
-        <div class="ula-bound-controls">
-          <fieldset class="ula-size">
-            <legend>Antennas per end</legend>
-            <div class="ula-segments">
-              <label><input type="radio" name="ula-bound-size" value="2"><span>2</span></label>
-              <label><input type="radio" name="ula-bound-size" value="4" checked><span>4</span></label>
-            </div>
-          </fieldset>
-          <button type="button" class="ula-text-button" id="ula-bound-redraw"><svg class="ula-text-button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Draw 1000 random splits</button>
-          <p class="ula-bound-readout" id="ula-bound-readout" aria-live="polite"></p>
-        </div>
-        <figcaption id="ula-bound-caption">Each faint curve is one split with \(\sum_n\lambda_n=N_{\mathrm t}N_{\mathrm r}\): a random number of streams \(r\), with the gains and the powers each drawn from a Dirichlet distribution over those \(r\) streams. The labels mark where the bound switches to more streams.</figcaption>
-      </figure>
-    </section>
+        <p>To see the ceiling emerge, draw random splits: a random number of streams, and random gains and powers on them. Each split gives a rate curve. No curve crosses the ceiling, and their upper envelope climbs up to it.</p>
+        <p>Here is the ceiling, dashed, for <span id="ends">4</span> antennas at each end, with <span id="splits">10</span> random splits and their envelope in bold. The envelope stays within <span class="e" id="short">10%</span> of the ceiling. Click the number of splits for more of them. The dots mark where one more stream is best.</p>
+        <figure class="fig" id="fig-ceiling"></figure>
 
-    <section class="ula-section" aria-labelledby="rotation-title">
-      <h2 id="rotation-title">Rotate the receiver to approach the bound</h2>
-      <div class="ula-copy">
+        <h2 class="sec" id="rotation-title"><span>2.5</span><span>Rotate the receiver to approach the bound</span></h2>
         <p>Keep both arrays at the Rayleigh spacing and rotate the receiver about the line of sight, from parallel to crossed. The transmitter only resolves the part of the receiver’s spacing that runs along its own array, and that part shrinks as the receiver turns. The energy therefore shifts from many equal streams into fewer, stronger ones. Each angle suits its own range of SNRs.</p>
-      </div>
-      <figure class="ula-figure">
-        <canvas id="ula-plot" role="img" aria-label="Rate versus SNR at the selected receiver angle, drawn over faint curves for other angles and the upper bound" aria-describedby="ula-rotation-caption">The selected angle is close to the best rate only over a limited range of SNRs.</canvas>
-        <ul class="ula-legend" aria-label="Capacity curves">
-          <li><span class="ula-key ula-key--selected" aria-hidden="true"></span>Selected angle</li>
-          <li><span class="ula-key ula-key--family" aria-hidden="true"></span>Other angles, every 3°</li>
-          <li><span class="ula-key ula-key--bound" aria-hidden="true"></span>Upper bound</li>
-        </ul>
-        <div class="ula-controls">
-          <svg class="ula-geometry" id="ula-geometry" viewBox="0 0 380 190" role="img" aria-label="Three-dimensional schematic of the transmit array and the receive array rotated about the line of sight"></svg>
-          <div class="ula-control-stack">
-            <fieldset class="ula-size">
-              <legend>Antennas per end</legend>
-              <div class="ula-segments">
-                <label><input type="radio" name="ula-size" value="4"><span>4</span></label>
-                <label><input type="radio" name="ula-size" value="8"><span>8</span></label>
-                <label><input type="radio" name="ula-size" value="16" checked><span>16</span></label>
-              </div>
-            </fieldset>
-            <div class="ula-control">
-              <label for="ula-angle">Receiver rotation</label>
-              <output id="ula-angle-value" for="ula-angle">60°</output>
-              <input id="ula-angle" type="range" min="0" max="90" step="0.5" value="60">
-              <div class="ula-scale" aria-hidden="true"><span>Parallel</span><span>Crossed</span></div>
-            </div>
-            <p id="ula-announcement" class="ula-announcement" role="status"></p>
-            <noscript><p>JavaScript enables the rate plots and the array controls.</p></noscript>
-          </div>
-        </div>
-        <figcaption id="ula-rotation-caption">The upper edge of the faint curves is the best rate over all angles. It stays close to the upper bound at every SNR.</figcaption>
-      </figure>
-      <p class="ula-copy">With the angle matched to the SNR, the rate stays within about 5% of the bound at every SNR. Mechanical rotation is not required either: switching among a few arrays fixed at different angles works almost as well. With three arrays, the link keeps 96% of capacity at every SNR.</p>
-    </section>
-  </main>
+        <p>Here is a link with <span id="size">16</span> antennas at each end and its receiver turned by <span class="nb"><span id="angle">60°</span>.</span> Its rate is the bold curve; the faint ones are the rates at other angles, every 3°. Pull the end of the receive array to turn it. The upper edge of the faint curves is the best rate over all angles. It stays close to the ceiling (2.4) at every SNR.</p>
+        <figure class="fig" id="fig-turn"></figure>
+        <p>With the angle matched to the SNR, the rate stays within about 5% of the bound at every SNR. Mechanical rotation is not required either: switching among a few arrays fixed at different angles works almost as well. With three arrays, the link keeps 96% of capacity at every SNR.</p>
+
+        <div class="end"><a href="../index.html">Home</a><a href="#main">Back to the top</a></div>
+      </article>
+    </main>
+  </div>
 </body>
 </html>

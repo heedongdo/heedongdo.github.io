@@ -5,106 +5,64 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Why a reflecting surface set as a lens, rather than a mirror, lets a line-of-sight MIMO link carry a number of streams that grows with the surface.">
   <title>Line-of-sight MIMO via intelligent reflecting surface · Heedong Do</title>
-  <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/reflecting-surface.css?v=7">
-  <script defer src="../assets/reflecting-surface.js?v=11"></script>
-  <script>window.MathJax = { output: { linebreaks: { inline: false } } };</script>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-concrete-500-roman.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-700-roman.woff2">
+  <link rel="stylesheet" href="../assets/book.css?v=1">
+  <script defer src="../assets/book.js?v=1"></script>
+  <script defer src="../assets/reflecting-surface.js?v=13"></script>
+  <script src="../assets/math.js?v=1"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <nav class="site-nav" aria-label="Main">
-        <a href="../index.html">Home</a>
-        <a href="../cv.html">CV</a>
-        <a href="../blog.html">Blog</a>
-      </nav>
-    </div>
-  </header>
-
-  <div class="irs-clip">
-  <main class="wrap paper-page irs-page" id="main">
-    <a class="back-link" href="../cv.html#paper-reflecting-surface">← Back to publications</a>
-    <header class="irs-intro">
-      <h1>Line-of-sight MIMO via intelligent reflecting surface</h1>
-      <p class="irs-citation">Heedong Do, Namyoon Lee, and Angel Lozano<br>
-        “Line-of-sight MIMO via intelligent reflecting surface,” <cite>IEEE Trans. Wireless Commun.</cite>, 2023</p>
-      <p class="irs-lede">At terahertz frequencies, links are short and rely on line of sight. When the direct path is blocked, a reflecting surface can carry the signal around the obstacle. Set as a mirror, it passes on only the streams the two end arrays could support on their own. Set as a lens, it supports a number of streams that grows with its own area.</p>
+  <a class="skip" href="#main">Skip to content</a>
+  <nav class="head" aria-label="On this page"><div>
+    <details><summary></summary><ol></ol></details>
+  </div></nav>
+  <div class="page">
+    <header class="run">
+      <nav aria-label="Main"><a href="../index.html">Home</a><a href="../cv.html">CV</a><a href="../blog.html">Blog</a></nav>
     </header>
 
-    <section class="irs-section" aria-labelledby="los-title">
-      <h2 id="los-title">Streams in line of sight</h2>
-      <div class="irs-copy">
-        <p>In rich multipath, the environment scatters the signal, and the number of streams is set by the smaller antenna count. In line of sight there is nothing to scatter it. Yet at short range the wavefront curves across the arrays, and the receive array can tell transmit antennas apart by where they sit.</p>
-        <p>How finely? Focus the receive array on a point of the transmit aperture, and it picks up whatever lies within a spot of about \(\lambda D/L_{\mathrm r}\) around that point, with \(\lambda\) the wavelength, \(L_{\mathrm r}\) the size of the receive aperture, and \(D\) the distance. Two transmit antennas within one spot blur together; farther apart, they can carry separate streams. So the number of streams is the number of spots that fit in the transmit aperture:</p>
-        \[
-          \text{streams}\approx\frac{A_{\mathrm t}A_{\mathrm r}}{(\lambda D)^2},
-        \]
-        <p>with \(A_{\mathrm t}\) and \(A_{\mathrm r}\) the areas of the two apertures. Packing in more antennas than spots adds power, but no new streams.</p>
-      </div>
-      <figure class="irs-figure">
-        <div class="irs-overlay">
-          <canvas id="irs-dof" data-w="720" data-h="290" data-nw="460" data-nh="550" role="img" aria-label="The transmit aperture as the receiver sees it, with two antennas each smeared over a spot, and how strongly each antenna is picked up along the line through them"></canvas>
-        </div>
-        <div class="irs-controls">
-          <div class="irs-control">
-            <label for="irs-dof-d">Distance \(D\) <output id="irs-dof-d-value">2.0 m</output></label>
-            <input type="range" id="irs-dof-d" min="0" max="1000" step="1" value="188">
-          </div>
-        </div>
-        <figcaption>Two 20&nbsp;cm square apertures facing each other at 300&nbsp;GHz, with two transmit antennas 2&nbsp;cm apart. The square is the transmit aperture as the receiver sees it: each antenna smeared over a spot, with one grid cell per spot. The curves show how strongly the receiver picks up each antenna as it focuses along the line through them. Up to 4&nbsp;m, the two are told apart. At 1&nbsp;m, some 1,600 spots fit; at 40&nbsp;m, one.</figcaption>
-      </figure>
-    </section>
+    <main id="main">
+      <div class="opening"><p class="numeral" aria-hidden="true">5</p><h1>Reflecting Surfaces</h1></div>
+      <article class="text">
+        <p><small class="ref">H. Do, N. Lee, and A. Lozano, “<a href="https://doi.org/10.1109/TWC.2022.3224035">Line-of-sight MIMO via intelligent reflecting surface</a>,” IEEE Trans. Wireless Commun., 2023</small><span class="caps">At terahertz frequencies</span>, links are short and rely on line of sight. When the direct path is blocked, a reflecting surface can carry the signal around the obstacle. Set as a mirror, it passes on only the streams the two end arrays could support on their own. Set as a lens, it supports a number of streams that grows with its own area.</p>
 
-    <section class="irs-section" aria-labelledby="surface-title">
-      <h2 id="surface-title">A surface in the way</h2>
-      <div class="irs-copy">
-        <p>Now block the direct path and put a reflecting surface where both ends can see it. The surface has no radios: each of its elements only re-radiates the incoming wave with a phase shift of its own.</p>
+        <h2 class="sec" id="los-title"><span>5.1</span><span>Streams in line of sight</span></h2>
+        <p>In rich multipath, the environment scatters the signal, and the number of streams is set by the smaller antenna count [1]<small class="ref"><span class="no">[1]</span> R. W. Heath Jr. and A. Lozano, <a href="https://doi.org/10.1017/9781139049276">Foundations of MIMO Communication</a>, Cambridge University Press, 2018</small>. In line of sight there is nothing to scatter it. Yet at short range the wavefront curves across the arrays, and the receive array can tell transmit antennas apart by where they sit.</p>
+        <p>How finely? Focus the receive array on a point of the transmit aperture, and it picks up whatever lies within a spot of about \(\lambda D/L_{\mathrm r}\) around that point, with \(\lambda\) the wavelength, \(L_{\mathrm r}\) the size of the receive aperture, and \(D\) the distance. Two transmit antennas within one spot blur together; farther apart, they can carry separate streams. So the number of streams is the number of spots that fit in the transmit aperture [2]<small class="ref"><span class="no">[2]</span> D. A. B. Miller, “<a href="https://doi.org/10.1364/AO.39.001681">Communicating with waves between volumes: Evaluating orthogonal spatial channels and limits on coupling strengths</a>,” Appl. Opt., 2000</small>:</p>
+        \[
+          \text{streams}\approx\frac{A_{\mathrm t}A_{\mathrm r}}{(\lambda D)^2},\tag{5.1}
+        \]
+        <p class="on">with \(A_{\mathrm t}\) and \(A_{\mathrm r}\) the areas of the two apertures. Packing in more antennas than spots adds power, but no new streams.</p>
+        <p>Here are two 20&nbsp;cm square apertures facing each other at 300&nbsp;GHz, at a distance of <span class="nb"><span id="far">2 m</span>,</span> with two transmit antennas 2&nbsp;cm apart. The square is the transmit aperture as the receiver sees it: each antenna smeared over a spot, with one grid cell per spot, <span class="e" id="spots">400</span> in all. The curves show how strongly the receiver picks up each antenna as it focuses along the line through them. Drag the distance. Up to 4&nbsp;m, the two are told apart. At 1&nbsp;m, some 1,600 spots fit; at 40&nbsp;m, one.</p>
+        <figure class="fig" id="fig-spots"></figure>
+
+        <h2 class="sec" id="surface-title"><span>5.2</span><span>A surface in the way</span></h2>
+        <p>Now block the direct path and put a reflecting surface where both ends can see it. The surface has no radios: each of its elements only re-radiates the incoming wave with a phase shift of its own [3]<small class="ref"><span class="no">[3]</span> Q. Wu and R. Zhang, “<a href="https://doi.org/10.1109/MCOM.001.1900107">Towards smart and reconfigurable environment: Intelligent reflecting surface aided wireless network</a>,” IEEE Commun. Mag., 2020</small>.</p>
         <p>In general, the two ends sit at different angles and distances from the surface, as in the figure below. Two steps line the three arrays up on one axis.</p>
         <p>First, each hop is a link like the one in the first figure, and its streams depend on the product of the apparent areas of its two ends, each foreshortened as seen from the other. The surface takes part in both hops, so leave it whole and hand its foreshortening, hop by hop, to the end array. What remains of each end array is its effective aperture. For an array that faces the surface from off the normal, as here, this is its projection onto a plane parallel to the surface.</p>
-        <p>Second, the surface can steer: a phase ramp across it takes the wave arriving from one direction and sends it out in another, like a mirror turned at will. So the directions of the ends do not matter by themselves. Swing the transmitter's effective aperture onto the surface's normal, and the receiver's onto the same line behind the surface, unfolding the reflection as if the surface were a window.</p>
-      </div>
-      <figure class="irs-figure">
-        <div class="irs-overlay">
-          <canvas id="irs-geo" class="irs-orbit" tabindex="0" data-w="720" data-h="310" data-nw="460" data-nh="210" role="img" aria-label="A transmitter, a reflecting surface, and a receiver in 3D: as placed, replaced by their effective apertures, and lined up on one axis. Drag sideways or use the left and right arrow keys to turn the view."></canvas>
-        </div>
-        <div class="irs-controls">
-          <div class="irs-pick" id="irs-geo-step" role="radiogroup" aria-label="Step" data-value="placed"></div>
-        </div>
-        <figcaption>The transmitter sits 30° off the surface's normal and the receiver 45° off it, both facing the surface, with the arrays drawn enlarged. Effective apertures are gray for the transmitter and colored for the receiver. Drag sideways to turn the view.</figcaption>
-      </figure>
-      <div class="irs-copy">
+        <p>Second, the surface can steer: a phase ramp across it takes the wave arriving from one direction and sends it out in another, like a mirror turned at will. So the directions of the ends do not matter by themselves. Swing the transmitter’s effective aperture onto the surface’s normal, and the receiver’s onto the same line behind the surface, unfolding the reflection as if the surface were a window.</p>
+        <p>Here are the arrays from above: first as placed, with their effective apertures shaded, and then with the effective apertures lined up on one axis. The transmitter sits <span id="off-t">30°</span> off the surface’s normal and the receiver <span id="off-r">45°</span> off it, both facing the surface, with the arrays drawn enlarged. Drag either end: its effective aperture narrows as it leaves the normal, and all that the axis keeps of its place is the distance.</p>
+        <figure class="fig" id="fig-steps"></figure>
         <p>On one axis, the surface is the receiver of the first hop and the transmitter of the second, and both hops are links like the one in the first figure, whose spots shrink as the surface grows. So the surface could, in principle, support a number of streams that grows with its area \(A_{\mathrm i}\):</p>
         \[
-          \text{streams}\approx\frac{A_{\mathrm i}}{\lambda^2}\,\min\Bigl(\frac{A_{\mathrm t}}{D_1^2},\,\frac{A_{\mathrm r}}{D_2^2}\Bigr),
+          \text{streams}\approx\frac{A_{\mathrm i}}{\lambda^2}\,\min\Bigl(\frac{A_{\mathrm t}}{D_1^2},\,\frac{A_{\mathrm r}}{D_2^2}\Bigr),\tag{5.2}
         \]
-        <p>where \(A_{\mathrm t}\) and \(A_{\mathrm r}\) are now the areas of the effective apertures, and \(D_1\) and \(D_2\) the lengths of the two hops. Whether it does depends on how the elements are set.</p>
-        <p>The classic setting only steers: a phase ramp that makes the surface a mirror, tilted to aim the reflection at the receiver. In the far field, this is the best setting there is. Each hop then carries a single stream, and the mirror adds up the contributions of all the elements in phase.</p>
+        <p class="on">where \(A_{\mathrm t}\) and \(A_{\mathrm r}\) are now the areas of the effective apertures, and \(D_1\) and \(D_2\) the lengths of the two hops. Whether it does depends on how the elements are set.</p>
+        <p>The classic setting only steers: a phase ramp that makes the surface a mirror, tilted to aim the reflection at the receiver [4]<small class="ref"><span class="no">[4]</span> Ö. Özdogan, E. Björnson, and E. G. Larsson, “<a href="https://doi.org/10.1109/LWC.2019.2960779">Intelligent reflecting surfaces: Physics, propagation, and pathloss modeling</a>,” IEEE Wireless Commun. Lett., 2020</small>. In the far field, this is the best setting there is. Each hop then carries a single stream, and the mirror adds up the contributions of all the elements in phase.</p>
         <p>At short range, though, the mirror wastes the streams that the surface could support. On the axis, the surface is then a window: the receiver sees the transmitter \(D_1+D_2\) away, and the surface only frames the view. However large the surface, the streams are at best those of a direct link of length \(D_1+D_2\).</p>
-      </div>
-    </section>
 
-    <section class="irs-section" aria-labelledby="phase-title">
-      <h2 id="phase-title">Setting each element</h2>
-      <div class="irs-copy">
-        <p>A better setting compensates each path. Take the path from the center of the transmit array to an element, and on to the center of the receive array, and set that element's phase to the length of the path in wavelengths:</p>
+        <h2 class="sec" id="phase-title"><span>5.3</span><span>Setting each element</span></h2>
+        <p>A better setting compensates each path. Take the path from the center of the transmit array to an element, and on to the center of the receive array, and set that element’s phase to the length of the path in wavelengths:</p>
         \[
-          \phi=\frac{2\pi}{\lambda}\times\text{path length}.
+          \phi=\frac{2\pi}{\lambda}\times\text{path length}.\tag{5.3}
         \]
         <p>Then every path arrives in phase. Points with equal path lengths form an ellipsoid with the two array centers as foci, so elements with equal phases lie on ellipses, where the surface cuts these ellipsoids. Drag the transmitter or the receiver, and the ellipses follow.</p>
-      </div>
-      <figure class="irs-figure">
-        <div class="irs-overlay">
-          <canvas id="irs-phase" class="irs-drag" tabindex="0" data-w="720" data-h="345" data-nw="460" data-nh="270" role="img" aria-label="Top view of a transmitter, a receiver, and a reflecting surface, and the phase on the surface, a family of ellipses. Drag the transmitter or the receiver, or use the arrow keys to move the receiver and Shift with the arrow keys to move the transmitter."></canvas>
-        </div>
-        <figcaption>Top view of the surface, edge on, with the transmitter, the receiver, and three of the paths; drag either end. Beside it, the surface face on, as if swung open about its edge, with each element shaded by its phase, one band per wavelength of path length. The wavelength is exaggerated so that the bands are visible.</figcaption>
-      </figure>
-    </section>
+        <p>Here is the surface from above, edge on, with the transmitter, the receiver, and three of the paths; and beside it, the surface face on, as if swung open about its edge, with each element shaded by its phase, one band per wavelength of path length. The wavelength is exaggerated so that the bands are visible.</p>
+        <figure class="fig" id="fig-ellipses"></figure>
 
-    <section class="irs-section" aria-labelledby="lens-title">
-      <h2 id="lens-title">The surface as a lens</h2>
-      <div class="irs-copy">
+        <h2 class="sec" id="lens-title"><span>5.4</span><span>The surface as a lens</span></h2>
         <p>To see what these phases do, write out the length of each path. Line the arrays up on one axis, as in the second figure, and mark each point by its offset from the axis: \(\mathbf t\) for a transmit antenna, \(\mathbf x\) for an element, and \(\mathbf r\) for a receive antenna. Over a distance \(D\), an offset \(\rho\) lengthens a path only slightly: by Pythagoras, \(\sqrt{D^2+\rho^2}\approx D+\rho^2/(2D)\). So the path from \(\mathbf t\) through \(\mathbf x\) to \(\mathbf r\) has length</p>
         \[
           \ell\approx D_1+\frac{\lVert\mathbf x-\mathbf t\rVert^2}{2D_1}+D_2+\frac{\lVert\mathbf r-\mathbf x\rVert^2}{2D_2}.
@@ -115,92 +73,55 @@
             \ell\approx{}&\underbrace{D_1+D_2+\frac{\lVert\mathbf x\rVert^2}{2f}}_{\text{surface}}
             +\underbrace{\frac{\lVert\mathbf t\rVert^2}{2D_1}+\frac{\lVert\mathbf r\rVert^2}{2D_2}}_{\text{ends}}\\
             &-\underbrace{\mathbf x\cdot\Bigl(\frac{\mathbf t}{D_1}+\frac{\mathbf r}{D_2}\Bigr)}_{\text{cross}},
-          \end{aligned}
+          \end{aligned}\tag{5.4}
         \]
-        <p>with \(1/f=1/D_1+1/D_2\). The surface term is the path through the two centers, where \(\mathbf t=\mathbf r=\mathbf 0\), and the phases of the last section cancel it. Beyond a constant, it grows with the square of the distance from the center of the surface, as the phase of a thin lens of focal length \(f\) does. So these phases make the surface a thin lens, and \(1/D_1+1/D_2=1/f\) is the thin-lens equation: the transmitter is the object, and the receiver sits in the image plane.</p>
+        <p class="on">with \(1/f=1/D_1+1/D_2\). The surface term is the path through the two centers, where \(\mathbf t=\mathbf r=\mathbf 0\), and the phases of the last section cancel it. Beyond a constant, it grows with the square of the distance from the center of the surface, as the phase of a thin lens of focal length \(f\) does [5]<small class="ref"><span class="no">[5]</span> J. W. Goodman, Introduction to Fourier Optics, McGraw-Hill, 1968</small>. So these phases make the surface a thin lens, and \(1/D_1+1/D_2=1/f\) is the thin-lens equation: the transmitter is the object, and the receiver sits in the image plane.</p>
         <p>The end terms depend on one antenna only. They add a fixed phase to each antenna, which the precoder and the combiner undo, and which changes no stream. That leaves the cross term. Through the surface, the receive antenna at \(\mathbf r\) picks up the transmit antenna at \(\mathbf t\) with a strength proportional to</p>
         \[
-          \biggl|\sum_{\mathbf x}\exp\biggl(j\frac{2\pi}{\lambda}\,\mathbf x\cdot\Bigl(\frac{\mathbf t}{D_1}+\frac{\mathbf r}{D_2}\Bigr)\biggr)\biggr|.
+          \biggl|\sum_{\mathbf x}\exp\biggl(j\frac{2\pi}{\lambda}\,\mathbf x\cdot\Bigl(\frac{\mathbf t}{D_1}+\frac{\mathbf r}{D_2}\Bigr)\biggr)\biggr|.\tag{5.5}
         \]
         <p>The contributions of all the elements add up in phase where \(\mathbf t/D_1+\mathbf r/D_2=\mathbf 0\), that is, at \(\mathbf r=-(D_2/D_1)\,\mathbf t\). Each transmit antenna lands on one point of the receive aperture: the receiver sees an image of the transmit aperture, inverted and magnified by \(D_2/D_1\). Move \(\mathbf t\) off that point by \(\delta\), and across a surface of side \(L_{\mathrm i}\) the phase drifts by \(2\pi L_{\mathrm i}\delta/(\lambda D_1)\). Once it drifts by a full turn, the contributions cancel. So the spot on the transmit aperture is \(\lambda D_1/L_{\mathrm i}\): the spot of the first figure, with the surface in place of the receive array.</p>
-        <p>Grow the surface and the spots shrink on both sides: \(\lambda D_1/L_{\mathrm i}\) on the transmit aperture and, magnified, \(\lambda D_2/L_{\mathrm i}\) on its image. Each spot of the transmit aperture whose image lands on the receive aperture can carry a stream. If the image covers the receive aperture, these are the \(A_{\mathrm r}A_{\mathrm i}/(\lambda D_2)^2\) spots of the receive aperture; if the receive aperture covers the image, the \(A_{\mathrm t}A_{\mathrm i}/(\lambda D_1)^2\) spots of the transmit aperture. Either way, the count is the smaller of the two, as in the formula of the second section, up to the number of antennas at the ends. If neither covers the other, only the overlap counts, as the last section shows.</p>
+        <p>Grow the surface and the spots shrink on both sides: \(\lambda D_1/L_{\mathrm i}\) on the transmit aperture and, magnified, \(\lambda D_2/L_{\mathrm i}\) on its image. Each spot of the transmit aperture whose image lands on the receive aperture can carry a stream. If the image covers the receive aperture, these are the \(A_{\mathrm r}A_{\mathrm i}/(\lambda D_2)^2\) spots of the receive aperture; if the receive aperture covers the image, the \(A_{\mathrm t}A_{\mathrm i}/(\lambda D_1)^2\) spots of the transmit aperture. Either way, the count is the smaller of the two, as in (5.2), up to the number of antennas at the ends. If neither covers the other, only the overlap counts, as <a href="#bound-title">Section 5.5</a> shows.</p>
         <p>The same expansion explains the mirror. On the axis, the mirror applies no phase at all, since lining the arrays up has used its steering. The surface term then stays, and the contributions of the elements add up in phase only near the element where the path from \(\mathbf t\) to \(\mathbf r\) is shortest: there, its length barely changes from one element to the next. That is where a ray from \(\mathbf t\) would reflect toward \(\mathbf r\), and there the offsets lengthen the path by</p>
         \[
           \begin{aligned}
             &\min_{\mathbf x}\Bigl(\frac{\lVert\mathbf x-\mathbf t\rVert^2}{2D_1}+\frac{\lVert\mathbf r-\mathbf x\rVert^2}{2D_2}\Bigr)\\
             &\qquad=\frac{\lVert\mathbf r-\mathbf t\rVert^2}{2(D_1+D_2)},
-          \end{aligned}
+          \end{aligned}\tag{5.6}
         \]
-        <p>just what an offset of \(\lVert\mathbf r-\mathbf t\rVert\) adds to a direct path \(D_1+D_2\) long, by Pythagoras again. As long as the reflection point lies on the surface, the surface is only a window: the receiver resolves spots of \(\lambda(D_1+D_2)/L_{\mathrm r}\), as over a direct link of that length, however large the surface.</p>
-      </div>
-      <figure class="irs-figure">
-        <div class="irs-overlay">
-          <canvas id="irs-lens" data-w="720" data-h="300" data-nw="460" data-nh="560" role="img" aria-label="Ray diagram of the transmitter, the surface, and the receiver on one axis, and the transmit aperture as the receiver sees it, for a surface set as a mirror or as a lens"></canvas>
-        </div>
-        <div class="irs-controls">
-          <div class="irs-pick" id="irs-lens-mode" role="radiogroup" aria-label="Surface setting" data-value="lens"></div>
-          <div class="irs-control">
-            <label for="irs-lens-side">Surface side \(L_{\mathrm i}\) <output id="irs-lens-side-value">40 cm</output></label>
-            <input type="range" id="irs-lens-side" min="25" max="80" step="1" value="40">
-          </div>
-        </div>
-        <figcaption>A 20&nbsp;cm transmit aperture, 4&nbsp;m from the surface, and a 30&nbsp;cm receive aperture, 6&nbsp;m from it, at 300&nbsp;GHz, sized so that the magnified image just fits. The ray diagram is lined up on one axis, with the transmit aperture as an upright arrow. The square is the transmit aperture as the receiver sees it, with the two antennas of the first figure and one grid cell per spot.</figcaption>
-      </figure>
-    </section>
+        <p class="on">just what an offset of \(\lVert\mathbf r-\mathbf t\rVert\) adds to a direct path \(D_1+D_2\) long, by Pythagoras again. As long as the reflection point lies on the surface, the surface is only a window: the receiver resolves spots of \(\lambda(D_1+D_2)/L_{\mathrm r}\), as over a direct link of that length, however large the surface.</p>
+        <p>Here is the same link twice, with the surface set as a mirror and as a lens: a 20&nbsp;cm transmit aperture, 4&nbsp;m from the surface, and a 30&nbsp;cm receive aperture, 6&nbsp;m from it, at 300&nbsp;GHz, sized so that the magnified image just fits. The rays leave the tip of the transmit aperture, drawn as an upright arrow, with everything lined up on one axis: the mirror lets them spread over the receiver, and the lens gathers them in an inverted image. The squares are the transmit aperture as the receiver sees it, with the two antennas of the first figure and one grid cell per spot. Drag an end of the surface, whose side is now <span class="nb">\(L_{\mathrm i}={}\)<span id="side">40 cm</span>:</span> the lens resolves more spots as it grows, and the mirror does not.</p>
+        <figure class="fig" id="fig-lens"></figure>
 
-    <section class="irs-section irs-has-aside" aria-labelledby="bound-title">
-      <div class="irs-track">
-      <div class="irs-main">
-      <div class="irs-lead">
-        <h2 id="bound-title">How close to the best?</h2>
-        <div class="irs-copy">
-          <p>The lens phases are simple and explicit, but are they the best? No method is known to find the best phases in general. Instead, relax the surface: let it mix the signals of its elements, rather than only shift their phases. The rate of the best such surface is an upper bound for any phase setting. The <button type="button" class="irs-note-link" aria-controls="bound-note-body">side note</button> works out this bound, and what it means for BD-RIS, surfaces whose elements are connected to one another.</p>
-        </div>
-      </div>
-      <div class="irs-copy">
-        <p>The lens phases meet this bound, for large arrays, whenever one end's effective aperture covers the other's on the common axis, flipped as the lens inverts the image. In the figure, the transmitter, 8&nbsp;cm square, sits on the surface's normal, at an angle \(\theta\) to the line toward the surface. The receiver, 8&nbsp;cm wide but only 2&nbsp;cm tall, sits 30° off the normal, facing the surface. The transmitter's effective aperture narrows by \(\sin\theta\) and the receiver's by \(\cos 30^\circ\), so the first covers the second only for \(\theta\) of \(60^\circ\) and above.</p>
-      </div>
-      <figure class="irs-figure">
-        <div class="irs-overlay">
-          <canvas id="irs-rate" class="irs-drag" tabindex="0" data-w="720" data-h="325" data-nw="460" data-nh="505" role="slider" aria-label="Transmitter angle θ, set by turning the transmitter in the figure's top view" aria-valuemin="15" aria-valuemax="90" aria-valuenow="45" aria-valuetext="45°" aria-describedby="irs-rate-caption"></canvas>
-        </div>
-        <figcaption id="irs-rate-caption">Spectral efficiency with the mirror, the lens phases, and optimized phases, against the upper bound, at 300&nbsp;GHz with 10&nbsp;m hops, a 40&nbsp;cm surface, an 8&nbsp;cm transmitter with 16 antennas, and an 8&nbsp;cm by 2&nbsp;cm receiver with 16 antennas; exact spherical wavefronts. The mirror is the phase ramp that only steers; the optimized phases come from gradient ascent started from the lens phases. The small drawings show the geometry from above and the two effective apertures on the common axis, the transmitter's in gray and the receiver's in color. Drag the transmitter in the top view to turn it, or use the arrow keys.</figcaption>
-      </figure>
-      <div class="irs-copy">
-        <p>While the transmitter's effective aperture covers the receiver's, the lens phases stay within 1.7&nbsp;bit/s/Hz of the bound. Below \(60^\circ\), neither aperture covers the other, and the bound pulls away: at \(15^\circ\) the gap is 6&nbsp;bit/s/Hz. The mirror, optimal in the far field, carries a single stream here, about 2&nbsp;bit/s/Hz at every angle.</p>
-        <p>How much of the gap is the lens phases falling short? The dotted curve comes from a phase optimizer started from the lens phases, far heavier to run. It gains only 0.2&nbsp;bit/s/Hz at most angles and 1.9 at \(15^\circ\), so most of the gap seems out of reach of phases alone: closing it takes a surface that mixes the signals of its elements. The paper finds the same with an iterative optimizer in its own setting. The lens phases also hold up with the coarse, lossy elements of a real surface design.</p>
-      </div>
-      </div>
+        <h2 class="sec" id="bound-title"><span>5.5</span><span>How close to the best?</span></h2>
+        <p>The lens phases are simple and explicit, but are they the best? No method is known to find the best phases in general. Instead, relax the surface: let it mix the signals of its elements, rather than only shift their phases. The rate of the best such surface is an upper bound for any phase setting. <a href="#bound-note">Section 5.6</a> works out this bound, and what it means for BD-RIS, surfaces whose elements are connected to one another.</p>
+        <p>The lens phases meet this bound, for large arrays, whenever one end’s effective aperture covers the other’s on the common axis, flipped as the lens inverts the image. In the figure, the transmitter, 8&nbsp;cm square, sits on the surface’s normal, at an angle \(\theta\) to the line toward the surface. The receiver, 8&nbsp;cm wide but only 2&nbsp;cm tall, sits 30° off the normal, facing the surface. The transmitter’s effective aperture narrows by \(\sin\theta\) and the receiver’s by \(\cos 30^\circ\), so the first covers the second only for \(\theta\) of \(60^\circ\) and above.</p>
+        <p>Here is the spectral efficiency with the mirror, the lens phases, and optimized phases, against the upper bound, at 300&nbsp;GHz with 10&nbsp;m hops, a 40&nbsp;cm surface, an 8&nbsp;cm transmitter with 16 antennas, and an 8&nbsp;cm by 2&nbsp;cm receiver with 16 antennas; exact spherical wavefronts. The mirror is the phase ramp that only steers; the optimized phases come from gradient ascent started from the lens phases. The small drawings show the geometry from above and the two effective apertures on the common axis. The transmitter is now at <span class="nb">\(\theta={}\)<span id="turn">45°</span>.</span> Drag its end to turn it.</p>
+        <figure class="fig" id="fig-rate"></figure>
+        <p>While the transmitter’s effective aperture covers the receiver’s, the lens phases stay within 1.7&nbsp;bit/s/Hz of the bound. Below \(60^\circ\), neither aperture covers the other, and the bound pulls away: at \(15^\circ\) the gap is 6&nbsp;bit/s/Hz. The mirror, optimal in the far field, carries a single stream here, about 2&nbsp;bit/s/Hz at every angle.</p>
+        <p>How much of the gap is the lens phases falling short? The dashed curve comes from a phase optimizer started from the lens phases, far heavier to run. It gains only 0.2&nbsp;bit/s/Hz at most angles and 1.9 at \(15^\circ\), so most of the gap seems out of reach of phases alone: closing it takes a surface that mixes the signals of its elements. The paper finds the same with an iterative optimizer in its own setting. The lens phases also hold up with the coarse, lossy elements of a real surface design [6]<small class="ref"><span class="no">[6]</span> K. Rouhi, H. Rajabalipanah, and A. Abdolali, “<a href="https://doi.org/10.1016/j.carbon.2019.04.034">Multi-bit graphene-based bias-encoded metasurfaces for real-time terahertz wavefront shaping</a>,” Carbon, 2019</small>.</p>
 
-      <aside class="irs-aside" id="bound-note" aria-labelledby="bound-note-title">
-        <button type="button" class="irs-aside-tab" aria-expanded="false" aria-controls="bound-note-body"><span class="irs-aside-tab-closed">Side note <span aria-hidden="true">›</span></span><span class="irs-aside-tab-open"><span aria-hidden="true">‹</span> Back to the main text</span></button>
-        <div class="irs-aside-body" id="bound-note-body">
-          <h3 id="bound-note-title" tabindex="-1">Where the upper bound comes from</h3>
-          <p>Write the link through the surface as</p>
-          \[
-            \mathbf y=\mathbf H_2\,\boldsymbol\Phi\,\mathbf H_1\,\mathbf s+\mathbf v,
-          \]
-          <p>with \(\mathbf H_1\) the channel from the transmitter to the surface, \(\mathbf H_2\) the channel from the surface to the receiver, and \(\boldsymbol\Phi\) the surface. Each element re-radiates only its own incoming wave, with a phase shift, so \(\boldsymbol\Phi\) is diagonal, with entries \(e^{j\phi}\). Choosing them for the highest rate is a nonconvex problem, and no known method finds the best ones in general.</p>
-          <p>Now relax the surface: let \(\boldsymbol\Phi\) be any unitary matrix, a lossless surface that may send the wave arriving at one element out through others. Each hop has its own streams, the singular modes of its channel. The best unitary hands the streams of the first hop to those of the second in order of strength: the strongest to the strongest, the second to the second, and so on.</p>
-          \[
-            \boldsymbol\Phi=\mathbf V_2\,\mathbf U_1^{\mathrm H},
-          \]
-          <p>where the columns of \(\mathbf U_1\) are the patterns in which the first hop's streams arrive at the surface, and those of \(\mathbf V_2\) the patterns that launch the second hop's streams. The gain of each stream is then the product of the two hops' gains, and water-filling over these streams gives the bound. The best amplify-and-forward relay pairs its streams the same way.</p>
-          <figure class="irs-figure">
-            <div class="irs-overlay">
-              <canvas id="irs-modes" class="irs-drag" tabindex="0" data-w="560" data-h="274" data-nw="320" data-nh="268" data-nb="480" role="slider" aria-label="Transmitter angle θ, set by turning the transmitter at the top left of the figure" aria-valuemin="15" aria-valuemax="90" aria-valuenow="15" aria-valuetext="15°" aria-describedby="irs-modes-caption"></canvas>
-            </div>
-            <figcaption id="irs-modes-caption">Power gains of the six strongest streams of each hop, and end to end, paired by strength for the bound and with the lens phases, in the setup of the last figure of the main text. Each hop is scaled to its strongest stream, and the end-to-end gains to the strongest paired one. The small drawings show the transmitter from above and the effective aperture that limits each hop, the transmitter's in gray and the receiver's in color. Drag the transmitter to turn it, or use the arrow keys.</figcaption>
-          </figure>
-          <p>While one end's effective aperture covers the other's, the lens phases come close to the bound, stream by stream. Below \(60^\circ\), neither covers the other: the transmitter's effective aperture is narrower than the receiver's, but taller. At \(15^\circ\), the strong streams of the first hop are stacked up and down, and those of the second side by side. A lens only passes on the image, inverted, so it lines up a single pair. The bound pairs them all, as if the surface turned the image a quarter turn.</p>
-          <h4>Connected elements: BD-RIS</h4>
-          <p>A surface whose elements are connected to one another, through a network of tunable impedances, is now called a beyond-diagonal RIS, or BD-RIS. Fully connected and lossless, it can apply any unitary \(\boldsymbol\Phi\) that is also symmetric, as reciprocity requires, and any unitary at all if built with non-reciprocal parts. The bound is therefore exactly the rate of a fully connected, non-reciprocal BD-RIS, and a cap on a reciprocal one.</p>
-          <p>It also caps what connecting the elements could add to the best phases: at most the gap between those phases and the bound. In the last figure of the main text, at 10&nbsp;dBm, and measured from the optimized phases, which can only overstate it, that gap is under 1.5&nbsp;bit/s/Hz while the transmitter's effective aperture covers the receiver's, and up to 4.4&nbsp;bit/s/Hz at \(20^\circ\). So connecting the elements has the most room where the two effective apertures differ in shape, as with the quarter turn above.</p>
-        </div>
-      </aside>
-      </div>
-    </section>
-  </main>
+        <a id="bound-note"></a>
+        <h2 class="sec" id="bound-note-title"><span>5.6</span><span>Where the upper bound comes from</span></h2>
+        <p>Write the link through the surface as</p>
+        \[
+          \mathbf y=\mathbf H_2\,\mathbf\Phi\,\mathbf H_1\,\mathbf s+\mathbf v,
+        \]
+        <p class="on">with \(\mathbf H_1\) the channel from the transmitter to the surface, \(\mathbf H_2\) the channel from the surface to the receiver, and \(\mathbf\Phi\) the surface. Each element re-radiates only its own incoming wave, with a phase shift, so \(\mathbf\Phi\) is diagonal, with entries \(e^{j\phi}\). Choosing them for the highest rate is a nonconvex problem, and no known method finds the best ones in general.</p>
+        <p>Now relax the surface: let \(\mathbf\Phi\) be any unitary matrix, a lossless surface that may send the wave arriving at one element out through others. Each hop has its own streams, the singular modes of its channel. The best unitary hands the streams of the first hop to those of the second in order of strength: the strongest to the strongest, the second to the second, and so on.</p>
+        \[
+          \mathbf\Phi=\mathbf V_2\,\mathbf U_1^{\mathrm H},\tag{5.7}
+        \]
+        <p class="on">where the columns of \(\mathbf U_1\) are the patterns in which the first hop’s streams arrive at the surface, and those of \(\mathbf V_2\) the patterns that launch the second hop’s streams. The gain of each stream is then the product of the two hops’ gains, and water-filling over these streams [7]<small class="ref"><span class="no">[7]</span> E. Telatar, “<a href="https://doi.org/10.1002/ett.4460100604">Capacity of multi-antenna Gaussian channels</a>,” Eur. Trans. Telecommun., 1999</small> gives the bound. The best amplify-and-forward relay pairs its streams the same way [8]<small class="ref"><span class="no">[8]</span> Z. Fang, Y. Hua, and J. C. Koshy, “<a href="https://doi.org/10.1109/SAM.2006.1706129">Joint source and relay optimization for a non-regenerative MIMO relay</a>,” Proc. IEEE Workshop Sensor Array Multichannel Process., 2006</small>.</p>
+        <p>Here are the power gains of the six strongest streams of each hop, and end to end, paired by strength for the bound and with the lens phases, in the setup of the last figure. Each hop is scaled to its strongest stream, and the end-to-end gains to the strongest paired one. The small drawings show the transmitter from above and the effective aperture that limits each hop. The transmitter is now at <span class="nb">\(\theta={}\)<span id="tilt">15°</span>.</span> Drag its end to turn it.</p>
+        <figure class="fig" id="fig-streams"></figure>
+        <p>While one end’s effective aperture covers the other’s, the lens phases come close to the bound, stream by stream. Below \(60^\circ\), neither covers the other: the transmitter’s effective aperture is narrower than the receiver’s, but taller. At \(15^\circ\), the strong streams of the first hop are stacked up and down, and those of the second side by side. A lens only passes on the image, inverted, so it lines up a single pair. The bound pairs them all, as if the surface turned the image a quarter turn.</p>
+        <p><strong>Connected elements: BD-RIS.</strong> A surface whose elements are connected to one another, through a network of tunable impedances, is now called a beyond-diagonal RIS, or BD-RIS. Fully connected and lossless, it can apply any unitary \(\mathbf\Phi\) that is also symmetric, as reciprocity requires, and any unitary at all if built with non-reciprocal parts. The bound is therefore exactly the rate of a fully connected, non-reciprocal BD-RIS, and a cap on a reciprocal one.</p>
+        <p>It also caps what connecting the elements could add to the best phases: at most the gap between those phases and the bound. In the figure of <a href="#bound-title">Section 5.5</a>, at 10&nbsp;dBm, and measured from the optimized phases, which can only overstate it, that gap is under 1.5&nbsp;bit/s/Hz while the transmitter’s effective aperture covers the receiver’s, and up to 4.4&nbsp;bit/s/Hz at \(20^\circ\). So connecting the elements has the most room where the two effective apertures differ in shape, as with the quarter turn above.</p>
+
+        <div class="end"><a href="../index.html">Home</a><a href="#main">Back to the top</a></div>
+      </article>
+    </main>
   </div>
 </body>
 </html>

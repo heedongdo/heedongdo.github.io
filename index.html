@@ -5,68 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Heedong Do, postdoctoral researcher in wireless communications and signal processing at Universitat Pompeu Fabra.">
   <title>Heedong Do</title>
-  <link rel="stylesheet" href="assets/site.css?v=12">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-concrete-500-roman.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-700-roman.woff2">
+  <link rel="stylesheet" href="assets/book.css?v=1">
+  <script defer src="assets/book.js?v=1"></script>
+  <script defer src="assets/home.js?v=1"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <nav class="site-nav" aria-label="Main">
-        <a href="index.html" aria-current="page">Home</a>
-        <a href="cv.html">CV</a>
-        <a href="blog.html">Blog</a>
-      </nav>
-    </div>
-  </header>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="page">
+    <header class="run">
+      <nav aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="cv.html">CV</a><a href="blog.html">Blog</a></nav>
+    </header>
 
-  <main class="wrap" id="main">
-    <section class="home-intro" aria-labelledby="home-title">
-      <h1 id="home-title">Heedong Do</h1>
-      <p class="intro-copy">I’m a postdoctoral researcher with Angel Lozano in the <a href="https://www.upf.edu/en/web/wisecom/upf-members">WiSeCom group</a> at Universitat Pompeu Fabra, Barcelona. My research is in wireless communications and signal processing, in particular how array geometry and hardware shape what we can estimate and transmit. I received my Ph.D. in electrical engineering from POSTECH, advised by Namyoon Lee.</p>
-      <p class="action-row"><span class="contact-email">heedong.do@upf.edu</span></p>
-    </section>
+    <main id="main">
+      <div class="opening"><h1>Heedong Do</h1></div>
+      <div class="text">
+        <p><span class="caps">I’m a postdoctoral researcher</span> with Angel Lozano in the <a href="https://www.upf.edu/en/web/wisecom/upf-members">WiSeCom group</a> at Universitat Pompeu Fabra, Barcelona. My research is in wireless communications and signal processing, in particular how array geometry and hardware shape what we can estimate and transmit. I received my Ph.D. in electrical engineering from POSTECH, advised by Namyoon Lee.</p>
+        <p id="work-title">Here are five results. Drag anything blue, and the numbers follow.</p>
 
-    <section class="home-work" aria-labelledby="work-title">
-      <h2 id="work-title">Selected work</h2>
-      <p class="home-work-lede">Interactive explainers. Change the parameters and watch the results move.</p>
-      <ul class="work-list">
-        <li>
-          <a class="work-item" href="research/movable-antennas.html">
-            <h3>Channel orthogonalization via movable antennas</h3>
-            <p>Moving the antennas can make users’ channels orthogonal. How many antennas that takes turns out to be a graph-covering number.</p>
-            <span class="work-meta">Preprint · 2026</span>
-          </a>
-        </li>
-        <li>
-          <a class="work-item" href="research/phase-shifters.html">
-            <h3>Beamforming with nonideal phase shifters</h3>
-            <p>Real phase shifters have few phases, a limited range or phase-dependent loss. A Minkowski sum of polygons gives both the best setting and the gain lost.</p>
-            <span class="work-meta">IEEE TWC, SPL &amp; SPAWC · 2026</span>
-          </a>
-        </li>
-        <li>
-          <a class="work-item" href="research/beam-squint.html">
-            <h3>How many RF chains prevent beam squint?</h3>
-            <p>A phase shifter steers correctly only at the center frequency. A bank of analog beams lets a hybrid array recover most of the lost gain.</p>
-            <span class="work-meta">IEEE TWC · 2024</span>
-          </a>
-        </li>
-        <li>
-          <a class="work-item" href="research/reflecting-surface.html">
-            <h3>Line-of-sight MIMO via intelligent reflecting surface</h3>
-            <p>A programmable surface can act like a lens. A larger one forms a sharper image of the transmit array, so the receiver can separate more streams.</p>
-            <span class="work-meta">IEEE TWC · 2023</span>
-          </a>
-        </li>
-        <li>
-          <a class="work-item" href="research/reconfigurable-ulas.html">
-            <h3>Reconfigurable ULAs for line-of-sight MIMO</h3>
-            <p>A line-of-sight link can carry several streams. The best array geometry depends on whether the SNR makes them worthwhile.</p>
-            <span class="work-meta">IEEE TWC · 2021</span>
-          </a>
-        </li>
-      </ul>
-    </section>
-  </main>
+        <div class="result">
+          <small class="ref"><b>1</b> <a href="research/movable-antennas.html">Channel orthogonalization via movable antennas</a>, preprint, 2026</small>
+          <p>Geometry first. Where should an array put its antennas? Evenly spaced, eight of them cannot keep neighbors apart: the beam for one user also catches <span class="e" id="caught">34%</span> of another’s signal. When the antennas can move, it catches none. Drag a user, and the antennas follow. In three dimensions, <span class="e" id="fewest">8</span> antennas are enough for any <span id="users">5</span> users.</p>
+          <figure class="fig" id="fig-antennas"></figure>
+        </div>
+        <div class="result">
+          <small class="ref"><b>2</b> <a href="research/reconfigurable-ulas.html">Reconfigurable ULAs for line-of-sight MIMO</a>, IEEE TWC, 2021</small>
+          <p>When arrays can turn, the SNR decides the angle: crossed when it is low, parallel when it is high. At <span class="nb"><span id="snr">0 dB</span>,</span> two arrays of eight do best at <span class="nb"><span class="e" id="angle">64°</span>,</span> with <span class="e" id="streams">4</span> <span id="plural">streams</span>.</p>
+          <figure class="fig" id="fig-arrays"></figure>
+        </div>
+        <div class="result">
+          <small class="ref"><b>3</b> <a href="research/phase-shifters.html">Beamforming with nonideal phase shifters</a>, IEEE TWC, SPL &amp; SPAWC, 2026</small>
+          <p>Then hardware. With only <span id="phases">2</span> phases per antenna, eight antennas have <span class="e" id="settings">256</span> settings. Each is a dot here, and the farther out it lies, the stronger the signal. So only the <span class="e" id="corners">16</span> corners of a polygon can be the best one. It falls at most <span class="nb"><span class="e" id="loss">3.92</span> dB</span> short of ideal phase shifters.</p>
+          <figure class="fig" id="fig-settings"></figure>
+        </div>
+        <div class="result">
+          <small class="ref"><b>4</b> <a href="research/beam-squint.html">How many RF chains prevent beam squint?</a> IEEE TWC, 2024</small>
+          <p>A phase shifter is right at one frequency only, so over a wide band the beam misses its receiver. More RF chains bring it back, in a fully connected array: each of them feeds every antenna, through a phase shifter of its own. For <span class="e">16</span> antennas at <span class="nb"><span class="e">140</span> GHz</span>, a receiver at <span class="nb"><span id="toward">40°</span>,</span> and a band of <span class="nb"><span id="band">36 GHz</span>,</span> it takes <span class="e" id="chains">3</span> RF <span id="chained">chains</span>, not <span class="e">16</span>.</p>
+          <figure class="fig" id="fig-chains"></figure>
+        </div>
+        <div class="result">
+          <small class="ref"><b>5</b> <a href="research/reflecting-surface.html">Line-of-sight MIMO via intelligent reflecting surface</a>, IEEE TWC, 2023</small>
+          <p>And where an obstacle blocks the way, a surface can pass the signal on. At <span class="nb"><span class="e">300</span> GHz</span>, between arrays <span class="e">4</span> and <span class="e">6</span> m away, a <span id="side">40 cm</span> surface set as a mirror passes <span class="e">36</span> streams. Set as a lens, it passes <span class="e" id="focused">400</span>.</p>
+          <figure class="fig" id="fig-surface"></figure>
+        </div>
+
+        <p>The rest is in my <a href="cv.html">CV</a>. You can write to me at <a href="mailto:heedong.do@upf.edu">heedong.do@upf.edu</a>.</p>
+      </div>
+    </main>
+  </div>
 </body>
 </html>

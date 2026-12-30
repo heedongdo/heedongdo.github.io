@@ -5,187 +5,99 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Why orthogonal user channels matter, how eight movable antennas make five users orthogonal, and how the minimum antenna count becomes a graph-covering number.">
   <title>Channel orthogonalization via movable antennas · Heedong Do</title>
-  <link rel="stylesheet" href="../assets/site.css?v=8">
-  <link rel="stylesheet" href="../assets/movable-antennas.css?v=11">
-  <script defer src="../assets/movable-antennas.js?v=12"></script>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-concrete-500-roman.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/computer-modern@0.1.3/fonts/cmu-serif-700-roman.woff2">
+  <link rel="stylesheet" href="../assets/book.css?v=1">
+  <script defer src="../assets/book.js?v=1"></script>
+  <script defer src="../assets/movable-antennas.js?v=14"></script>
+  <script src="../assets/math.js?v=1"></script>
   <script async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <nav class="site-nav" aria-label="Main">
-        <a href="../index.html">Home</a>
-        <a href="../cv.html">CV</a>
-        <a href="../blog.html">Blog</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="wrap paper-page ma-page" id="main">
-    <a class="back-link" href="../cv.html#paper-movable-antennas">← Back to publications</a>
-    <header class="ma-intro">
-      <h1>Channel orthogonalization via movable antennas</h1>
-      <p class="ma-citation">Heedong Do and Angel Lozano<br>
-        “Channel orthogonalization via movable antennas,” arXiv:2610.32606, 2026</p>
-      <p class="ma-lede">When users’ channels are orthogonal, the simplest receiver is also the best one. Movable antennas can make them orthogonal: for five users, eight antennas are enough. How many are needed in general turns out to be a graph-covering number.</p>
+  <a class="skip" href="#main">Skip to content</a>
+  <nav class="head" aria-label="On this page"><div>
+    <details><summary></summary><ol></ol></details>
+  </div></nav>
+  <div class="page">
+    <header class="run">
+      <nav aria-label="Main"><a href="../index.html">Home</a><a href="../cv.html">CV</a><a href="../blog.html">Blog</a></nav>
     </header>
 
-    <section class="ma-section" aria-labelledby="why-title">
-      <h2 id="why-title">Why orthogonal channels?</h2>
-      <div class="ma-copy">
+    <main id="main">
+      <div class="opening"><p class="numeral" aria-hidden="true">1</p><h1>Movable Antennas</h1></div>
+      <article class="text">
+        <p><small class="ref">H. Do and A. Lozano, “<a href="https://arxiv.org/abs/2610.32606">Channel orthogonalization via movable antennas</a>,” arXiv:2610.32606, 2026</small><span class="caps">When users’ channels are orthogonal,</span> the simplest receiver is also the best one. Movable antennas can make them orthogonal: for five users, eight antennas are enough. How many are needed in general turns out to be a graph-covering number.</p>
+
+        <h2 class="sec" id="why-title"><span>1.1</span><span>Why orthogonal channels?</span></h2>
         <p>An array of \(N\) antennas serves \(K\) single-antenna users. Stack their channels into \(\mathbf H = [\mathbf h_1 \cdots \mathbf h_K]\) and let \(\mathbf G = \mathbf H^{\mathsf H}\mathbf H\). A zero-forcing receiver removes the interference between users, and user \(k\) is left with an SNR of \(\mathsf{SNR}_k/[\mathbf G^{-1}]_{kk}\). Without any interference to remove, it would get \(\mathsf{SNR}_k\,[\mathbf G]_{kk}\), and zero-forcing would then reach the sum-capacity.</p>
-        <p>At high SNR, \(\log_2(1+x)\approx\log_2 x\), so both sum rates grow by \(K\) bits for every 3&nbsp;dB, as parallel lines. Zero-forcing needs \([\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}\) times more power for user \(k\) to keep up. Averaged over users, geometrically, this is the horizontal gap between the lines, the <em>power offset</em> of zero-forcing. Hadamard’s inequality bounds a determinant by the product of the diagonal entries, \(\det\mathbf G\le\prod_k[\mathbf G]_{kk}\), and likewise for \(\mathbf G^{-1}\). Hence the offset is never below one:</p>
+        <p>At high SNR, \(\log_2(1+x)\approx\log_2 x\), so both sum rates grow by \(K\) bits for every 3&nbsp;dB, as parallel lines. Zero-forcing needs \([\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}\) times more power for user \(k\) to keep up. Averaged over users, geometrically, this is the horizontal gap between the lines, the <em>power offset</em> of zero-forcing [1]<small class="ref"><span class="no">[1]</span> R. W. Heath Jr. and A. Lozano, <a href="https://doi.org/10.1017/9781139049276">Foundations of MIMO Communication</a>, Cambridge University Press, 2018, sec. 4.2</small>. Hadamard’s inequality bounds a determinant by the product of the diagonal entries, \(\det\mathbf G\le\prod_k[\mathbf G]_{kk}\), and likewise for \(\mathbf G^{-1}\). Hence the offset is never below one:</p>
         \[
           \Bigl(\prod_{k=1}^{K} [\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}\Bigr)^{1/K}
           = \left(\frac{\prod_k[\mathbf G]_{kk}}{\det\mathbf G}\cdot\frac{\prod_k[\mathbf G^{-1}]_{kk}}{\det\mathbf G^{-1}}\right)^{1/K} \ge 1,
         \]
-        <p>with equality if and only if \(\mathbf G\) is diagonal, that is, when the channels are orthogonal. Then zero-forcing is optimal, and it needs no matrix inversion, which matters when \(N\) and \(K\) are large.</p>
+        <p class="on">with equality if and only if \(\mathbf G\) is diagonal, that is, when the channels are orthogonal. Then zero-forcing is optimal, and it needs no matrix inversion, which matters when \(N\) and \(K\) are large.</p>
         <p>Two users make this concrete. Normalize each channel to gain \(N\) and let \(\rho = \mathbf h_1^{\mathsf H}\mathbf h_2/N\) be the correlation between them. Then</p>
         \[
           \mathbf G = N\begin{bmatrix}1 & \rho\\ \rho^* & 1\end{bmatrix},
           \qquad
           \mathbf G^{-1} = \frac{1}{N(1-|\rho|^2)}\begin{bmatrix}1 & -\rho\\ -\rho^* & 1\end{bmatrix},
         \]
-        <p>so \([\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}\) is the same for both users, and the power offset is</p>
+        <p class="on">so \([\mathbf G]_{kk}[\mathbf G^{-1}]_{kk}\) is the same for both users, and the power offset is</p>
         \[
           \frac{1}{1-|\rho|^2}.
         \]
-        <p>It equals one only at \(\rho=0\) and grows without bound as the two channels align. A correlation of 0.9 already costs a factor of 5.3 in power, or 7.2&nbsp;dB.</p>
-      </div>
-      <figure class="ma-figure">
-        <canvas id="ma-offset-plot" class="ma-plot" data-w="600" data-h="400" tabindex="0" role="slider" aria-label="Sum rate versus SNR for two orthogonal users and for zero-forcing with two correlated users; the inset sets the correlation" aria-valuemin="0" aria-valuemax="0.99" aria-valuenow="0.9"></canvas>
-        <figcaption>Two users at equal SNR, with the array gain included in the SNR. The inset shows the power offset in decibels; drag its dot along the curve to change the correlation, and the gap between the rate curves follows.</figcaption>
-      </figure>
-      <div class="ma-copy">
-        <p>A fixed array can be orthogonal for some user positions, but not for all of them. Movable antennas, positioned by actuators, metasurfaces, or swarms of drones, can instead adapt the array to the users. How many antennas does that take?</p>
-        <h3 class="ma-subhead">The line-of-sight channel</h3>
-        <p>Throughout, the users are in the far field with a line of sight to the array. Place antenna \(n\) at \(\mathbf x_n\), measured in wavelengths, and let the unit vector \(\hat{\mathbf r}_k\) point toward user \(k\). The wave from user \(k\) reaches each antenna with the same strength but a phase set by the antenna’s position along \(\hat{\mathbf r}_k\):</p>
+        <p class="on">It equals one only at \(\rho=0\) and grows without bound as the two channels align. A correlation of 0.9 already costs a factor of 5.3 in power, or 7.2&nbsp;dB.</p>
+        <p>Here is the power offset against the correlation, and the sum rates of two users at equal SNR, with the array gain included in the SNR. At a correlation of <span class="nb"><span id="rho">0.90</span>,</span> zero-forcing needs <span class="nb"><span class="e" id="offset">7.2</span> dB</span> more for the rate of orthogonal users. Drag the dot along its curve, and the gap between the rates follows.</p>
+        <figure class="fig" id="fig-offset"></figure>
+        <p>A fixed array can be orthogonal for some user positions, but not for all of them. Movable antennas [2]<small class="ref"><span class="no">[2]</span> L. Zhu, W. Ma, and R. Zhang, “<a href="https://doi.org/10.1109/MCOM.001.2300212">Movable antennas for wireless communication: Opportunities and challenges</a>,” IEEE Commun. Mag., 2024</small>, positioned by actuators, metasurfaces [3]<small class="ref"><span class="no">[3]</span> N. Shlezinger et al., “<a href="https://doi.org/10.1109/MWC.001.2000267">Dynamic metasurface antennas for 6G extreme massive MIMO communications</a>,” IEEE Wireless Commun., 2021</small>, or swarms of drones [4]<small class="ref"><span class="no">[4]</span> M. Mozaffari, W. Saad, M. Bennis, and M. Debbah, “<a href="https://doi.org/10.1109/TCOMM.2018.2871453">Communications and control for wireless drone-based antenna array</a>,” IEEE Trans. Commun., 2019</small>, can instead adapt the array to the users. How many antennas does that take?</p>
+        <p><strong>The line-of-sight channel.</strong> Throughout, the users are in the far field with a line of sight to the array. Place antenna \(n\) at \(\mathbf x_n\), measured in wavelengths, and let the unit vector \(\hat{\mathbf r}_k\) point toward user \(k\). The wave from user \(k\) reaches each antenna with the same strength but a phase set by the antenna’s position along \(\hat{\mathbf r}_k\):</p>
         \[
-          \mathbf h_k = \begin{bmatrix} e^{\,j2\pi\langle \hat{\mathbf r}_k,\,\mathbf x_1\rangle} & \cdots & e^{\,j2\pi\langle \hat{\mathbf r}_k,\,\mathbf x_N\rangle} \end{bmatrix}^{\mathsf T}.
+          \mathbf h_k = \bigl[\, e^{\,j2\pi\langle \hat{\mathbf r}_k,\,\mathbf x_1\rangle}\ \cdots\ e^{\,j2\pi\langle \hat{\mathbf r}_k,\,\mathbf x_N\rangle} \bigr]^{\mathsf T}.\tag{1.1}
         \]
-      </div>
-      <figure class="ma-figure">
-        <div class="ma-overlay">
-          <canvas id="ma-los" class="ma-plot ma-grab" data-w="600" data-h="380" tabindex="0" role="slider" aria-label="A plane wave from the user crossing six antennas; drag to change the user's direction"></canvas>
-          <span class="ma-label" id="ma-los-r">\(\hat{\mathbf r}_k\)</span>
-          <span class="ma-label" id="ma-los-x">\(\mathbf x_n\)</span>
-          <span class="ma-label ma-label-acc" id="ma-los-proj">\(\langle\hat{\mathbf r}_k,\mathbf x_n\rangle\)</span>
-        </div>
-        <figcaption>A plane wave from user \(k\), drawn in a plane through the array. The lines are wavefronts, one wavelength apart and perpendicular to \(\hat{\mathbf r}_k\). Each dial shows the phase \(2\pi\langle\hat{\mathbf r}_k,\mathbf x_n\rangle\) at an antenna, so antennas on the same wavefront share a phase. Drag to change the user’s direction.</figcaption>
-      </figure>
-      <div class="ma-copy">
+        <p>Here is the plane wave from user \(k\), drawn in a plane through the array. The lines are wavefronts, one wavelength apart and perpendicular to \(\hat{\mathbf r}_k\). Each dial shows the phase \(2\pi\langle\hat{\mathbf r}_k,\mathbf x_n\rangle\) at an antenna, so antennas on the same wavefront share a phase. Drag the user around, and the hands turn.</p>
+        <figure class="fig" id="fig-wave"></figure>
         <p>Every entry has unit magnitude, so \([\mathbf G]_{kk} = N\) for every user, as in the two-user example. Moving the antennas changes only the phases, and through them the correlations between users.</p>
-      </div>
-    </section>
 
-    <section class="ma-section" aria-labelledby="eight-title">
-      <h2 id="eight-title">Eight antennas for five users</h2>
-      <div class="ma-copy">
+        <h2 class="sec" id="eight-title"><span>1.2</span><span>Eight antennas for five users</span></h2>
         <p>Five users, all more than 25° apart, see a \(2\times4\) half-wavelength planar array. The power offset is 17.2&nbsp;dB. Move the same eight antennas to the corners of a slanted box, and the five users become exactly orthogonal. The next section explains where the box comes from.</p>
-      </div>
-      <figure class="ma-figure">
-        <canvas id="ma-move-3d" class="ma-plot ma-grab" data-w="680" data-h="430" role="img" aria-label="Three-dimensional view of five user directions and eight antennas moving from a planar array to the corners of a slanted box; drag to rotate"></canvas>
-        <div class="ma-controls">
-          <div class="ma-gram-wrap">
-            <p class="ma-panel-title">Correlation between users</p>
-            <canvas id="ma-move-gram" class="ma-gram" data-w="250" data-h="250" role="img" aria-label="Five-by-five matrix of correlations between users for the current antenna positions"></canvas>
-          </div>
-          <div class="ma-control-stack">
-            <p class="ma-readout-label">Zero-forcing power offset</p>
-            <p class="ma-readout" id="ma-move-offset" aria-live="polite">—</p>
-            <div class="ma-control">
-              <label for="ma-move-slider">Antenna positions</label>
-              <input id="ma-move-slider" type="range" min="0" max="1" step="0.002" value="0">
-              <div class="ma-scale" aria-hidden="true"><span>Planar array</span><span>Slanted box</span></div>
-            </div>
-            <button type="button" class="ma-button" id="ma-move-button">Move the antennas</button>
-          </div>
-        </div>
-        <figcaption>Positions are in wavelengths. The box edges are drawn in three colors, one for each of the three directions along which the box is built. Drag to rotate.</figcaption>
-      </figure>
-    </section>
+        <p>Here are the directions of the five users, with the antennas in a <span class="nb"><span id="shape">planar array</span>.</span> The squares show the correlations between the users, and the power offset is <span class="nb"><span class="e" id="move-offset">17.2</span> dB</span>. Pull the blue antenna, and the others follow. The dot on the ring turns the view.</p>
+        <figure class="fig" id="fig-move"></figure>
 
-    <section class="ma-section" aria-labelledby="graph-title">
-      <h2 id="graph-title">From orthogonality to graph covering</h2>
-      <div class="ma-copy">
+        <h2 class="sec" id="graph-title"><span>1.3</span><span>From orthogonality to graph covering</span></h2>
         <p>Why does the box work, and how few antennas suffice in general? Start from the correlation between two users. With the line-of-sight channel, it is</p>
         \[
           \frac{[\mathbf G]_{k\ell}}{N} = \frac{1}{N}\sum_{n} e^{\,j2\pi\langle \mathbf e_{k\ell},\,\mathbf x_n\rangle} = f_X(\mathbf e_{k\ell}),
-          \qquad \mathbf e_{k\ell} = \hat{\mathbf r}_\ell-\hat{\mathbf r}_k .
+          \qquad \mathbf e_{k\ell} = \hat{\mathbf r}_\ell-\hat{\mathbf r}_k .\tag{1.2}
         \]
-        <p>The function \(f_X\) depends only on the antenna positions \(X\), and the two users enter only through the difference \(\mathbf e_{k\ell}\) of their directions. Making all users orthogonal therefore means placing a null of \(f_X\) at every difference vector: ten of them for five users.</p>
-        <h3 class="ma-subhead">Arrays built from antenna pairs</h3>
-        <p>Placing ten nulls with arbitrary antenna positions is hard. The paper instead builds the array from pairs. Start with two antennas separated by a vector \(\mathbf t_1\). Add a copy of this pair shifted by \(\mathbf t_2\), then a copy of the resulting four antennas shifted by \(\mathbf t_3\). Each copy doubles the array, so \(M\) vectors give \(2^M\) antennas. With three of them the antennas sit at the corners of a slanted box, a <em>zonotope</em>. The vectors \(\mathbf t_m\), called generators, are what we design.</p>
-      </div>
-      <figure class="ma-figure">
-        <canvas id="ma-zono-3d" class="ma-plot ma-grab" data-w="620" data-h="340" role="img" aria-label="Three-dimensional view of a zonotope array built by doubling an antenna pair along one, two, or three generators; drag to rotate"></canvas>
-        <div class="ma-step-row" role="group" aria-label="Number of generators">
-          <button type="button" class="ma-step" aria-pressed="false">\(M=1\)</button>
-          <button type="button" class="ma-step" aria-pressed="false">\(M=2\)</button>
-          <button type="button" class="ma-step" aria-pressed="true">\(M=3\)</button>
-          <p class="ma-count" id="ma-zono-count" aria-live="polite">—</p>
-        </div>
-        <figcaption>Each generator doubles the array. Edges are colored by the generator they follow: \(\mathbf t_1\) red, \(\mathbf t_2\) blue, \(\mathbf t_3\) gold. These are the generators of the eight-antenna array above. Drag to rotate.</figcaption>
-      </figure>
-      <div class="ma-copy">
-        <p>The payoff is that \(f_X\) factorizes, one cosine per generator:</p>
+        <p class="on">The function \(f_X\) depends only on the antenna positions \(X\), and the two users enter only through the difference \(\mathbf e_{k\ell}\) of their directions. Making all users orthogonal therefore means placing a null of \(f_X\) at every difference vector: ten of them for five users.</p>
+        <p><strong>Arrays built from antenna pairs.</strong> Placing ten nulls with arbitrary antenna positions is hard. The paper instead builds the array from pairs. Start with two antennas separated by a vector \(\mathbf t_1\). Add a copy of this pair shifted by \(\mathbf t_2\), then a copy of the resulting four antennas shifted by \(\mathbf t_3\). Each copy doubles the array, so \(M\) vectors give \(2^M\) antennas. With three of them the antennas sit at the corners of a slanted box, a <em>zonotope</em>. The vectors \(\mathbf t_m\), called generators, are what we design.</p>
+        <p>Here are the three steps to the eight antennas of the last section, with each copy drawn in open dots.</p>
+        <figure class="fig" id="fig-copies"></figure>
+        <p>The payoff is that \(f_X\) factorizes [5, 6]<small class="ref"><span class="no">[5]</span> S. A. Schelkunoff, “<a href="https://doi.org/10.1002/j.1538-7305.1943.tb01306.x">A mathematical theory of linear arrays</a>,” Bell Syst. Tech. J., 1943</small><small class="ref"><span class="no">[6]</span> C. Puente-Baliarda and R. Pous, “<a href="https://doi.org/10.1109/8.496259">Fractal design of multiband and low side-lobe arrays</a>,” IEEE Trans. Antennas Propag., 1996</small>, one cosine per generator:</p>
         \[
-          |f_X(\mathbf e)| = \prod_{m=1}^{M} \bigl|\cos\bigl(\pi\langle \mathbf e,\mathbf t_m\rangle\bigr)\bigr|.
+          |f_X(\mathbf e)| = \prod_{m=1}^{M} \bigl|\cos\bigl(\pi\langle \mathbf e,\mathbf t_m\rangle\bigr)\bigr|.\tag{1.3}
         \]
-        <p>So users \(k\) and \(\ell\) are orthogonal as soon as <em>one</em> generator puts a null on them, that is, as soon as \(\langle\mathbf e_{k\ell},\mathbf t_m\rangle\) is a half-integer for some \(m\). Geometrically, generator \(\mathbf t_m\) nulls every point on a family of parallel planes, perpendicular to \(\mathbf t_m\) and evenly spaced \(1/\|\mathbf t_m\|\) apart. Orthogonalizing the users therefore means covering the ten points \(\mathbf e_{k\ell}\) with the planes of the generators.</p>
-      </div>
-      <figure class="ma-figure">
-        <canvas id="ma-cover-3d" class="ma-plot ma-grab" data-w="620" data-h="400" role="img" aria-label="Three-dimensional view of the ten difference vectors between five users and the null planes of the selected generators; drag to rotate"></canvas>
-        <div class="ma-controls">
-          <div class="ma-control-stack">
-            <p class="ma-readout-label">Generators</p>
-            <div class="ma-toggles" role="group" aria-label="Generators">
-              <button type="button" class="ma-toggle" data-m="0" aria-pressed="true">\(\mathbf t_1\)</button>
-              <button type="button" class="ma-toggle" data-m="1" aria-pressed="false">\(\mathbf t_2\)</button>
-              <button type="button" class="ma-toggle" data-m="2" aria-pressed="false">\(\mathbf t_3\)</button>
-            </div>
-            <p class="ma-count" id="ma-cover-count" aria-live="polite">—</p>
-          </div>
-          <div class="ma-gram-wrap">
-            <canvas id="ma-cover-array" class="ma-array" data-w="190" data-h="150" role="img" aria-label="The array built from the selected generators"></canvas>
-            <p class="ma-count" id="ma-cover-antennas">—</p>
-          </div>
-        </div>
-        <figcaption>Each dot is a difference vector \(\mathbf e_{k\ell}\), labeled by its user pair. Each selected generator draws its null planes in its color, and the four points it nulls are joined into a parallelogram. All three together put all ten points on null planes, with eight antennas. Drag to rotate.</figcaption>
-      </figure>
-      <div class="ma-copy">
+        <p class="on">So users \(k\) and \(\ell\) are orthogonal as soon as <em>one</em> generator puts a null on them, that is, as soon as \(\langle\mathbf e_{k\ell},\mathbf t_m\rangle\) is a half-integer for some \(m\). Geometrically, generator \(\mathbf t_m\) nulls every point on a family of parallel planes, perpendicular to \(\mathbf t_m\) and evenly spaced \(1/\|\mathbf t_m\|\) apart. Orthogonalizing the users therefore means covering the ten points \(\mathbf e_{k\ell}\) with the planes of the generators.</p>
+        <p>Here are the ten points, each labeled by its pair of users, and the null planes of generator <span class="nb"><span id="which">1</span>.</span> The four points it nulls are joined into a parallelogram. Click the number for the other two: all three generators together put all ten points on null planes, with eight antennas.</p>
+        <figure class="fig" id="fig-planes"></figure>
         <p>How many points can one generator put on its planes? Any three points span a plane, and unless that plane passes through the origin, it is a null plane of some generator: point \(\mathbf t_m\) perpendicular to it and set its length so that the plane sits at \(\langle\mathbf e,\mathbf t_m\rangle=\tfrac12\). A fourth point generally lies off that plane, unless the four points form a parallelogram, which is flat. The four corners need not share one plane, though; any planes of the evenly spaced stack will do, and the paper uses this freedom to keep the array compact. In the figure, only \(\mathbf t_1\) puts its four points on a single plane.</p>
-        <h3 class="ma-subhead">Users as vertices, user pairs as edges</h3>
-        <p>Which points form parallelograms? This is where graphs come in. Draw each user as a vertex and each user pair as an edge, so that five users give a complete graph with ten edges. Around a 4-cycle such as 1–3–2–5, the difference vectors satisfy \(\mathbf e_{13}+\mathbf e_{25}=\mathbf e_{15}+\mathbf e_{23}\), so its four points form a parallelogram, and one generator can null all four edges. A triangle, on the other hand, is out of reach. Since \(\mathbf e_{12}+\mathbf e_{23}=\mathbf e_{13}\), its three points span a plane through the origin, and if two of them lie on null planes, the third lies midway between two of them.</p>
-        <p>This is the main result of the paper: orthogonalizing the users is the same as covering the edges of the complete graph with the edge sets that single generators can null. For five users, three 4-cycles cover all ten edges, and two cannot, since eight edges are not enough. Three generators, eight antennas.</p>
-      </div>
-      <figure class="ma-figure">
-        <div class="ma-overlay">
-          <canvas id="ma-cover-sum" class="ma-plot" data-w="600" data-h="170" role="img" aria-label="The 4-cycles nulled by the three generators, which together cover all ten edges of the complete graph on five users"></canvas>
-          <span class="ma-label" id="ma-sum-t1">\(\mathbf t_1\)</span>
-          <span class="ma-label" id="ma-sum-t2">\(\mathbf t_2\)</span>
-          <span class="ma-label" id="ma-sum-t3">\(\mathbf t_3\)</span>
-        </div>
-        <figcaption>Each generator nulls the four edges of a 4-cycle, the same pairs whose points it puts on its planes above. Together the three cycles cover every edge; pair 1–3 is covered three times, which a cover allows.</figcaption>
-      </figure>
-      <div class="ma-copy">
-        <p>Can a generator do better than a 4-cycle? For users in general position, which holds with probability one, it cannot: it nulls at most four pairs, and four only around a 4-cycle. It can also null smaller sets: any three pairs that do not form a triangle, since their three points span a plane that misses the origin. These smaller sets matter. Three users have no 4-cycle at all, and six users need four generators with them but five, twice the antennas, with 4-cycles alone. Allowing both kinds, the smallest covers, and hence the fewest antennas, follow in closed form:</p>
-      </div>
-      <div class="ma-table-wrap">
-        <table class="ma-table">
-          <caption>Fewest antennas for \(K\) users</caption>
-          <thead>
-            <tr><th scope="col">Users \(K\)</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th></tr>
-          </thead>
+        <p><strong>Users as vertices, user pairs as edges.</strong> Which points form parallelograms? This is where graphs come in. Draw each user as a vertex and each user pair as an edge, so that five users give a complete graph with ten edges. Around a 4-cycle such as 1–3–2–5, the difference vectors satisfy \(\mathbf e_{13}+\mathbf e_{25}=\mathbf e_{15}+\mathbf e_{23}\), so its four points form a parallelogram, and one generator can null all four edges. A triangle, on the other hand, is out of reach. Since \(\mathbf e_{12}+\mathbf e_{23}=\mathbf e_{13}\), its three points span a plane through the origin, and if two of them lie on null planes, the third lies midway between two of them.</p>
+        <p>This is the main result of the paper: orthogonalizing the users is the same as covering [7]<small class="ref"><span class="no">[7]</span> K. Knauer and T. Ueckerdt, “<a href="https://doi.org/10.1016/j.disc.2015.10.023">Three ways to cover a graph</a>,” Discrete Math., 2016</small> the edges of the complete graph with the edge sets that single generators can null. For five users, three 4-cycles cover all ten edges, and two cannot, since eight edges are not enough. Three generators, eight antennas.</p>
+        <p>Here are the 4-cycles of the three generators, the same pairs whose points they put on their planes. Together they cover every edge; pair 1–3 is covered three times, which a cover allows.</p>
+        <figure class="fig" id="fig-cycles"></figure>
+        <p>Can a generator do better than a 4-cycle? For users in general position, which holds with probability one, it cannot: it nulls at most four pairs, and four only around a 4-cycle. It can also null smaller sets: any three pairs that do not form a triangle, since their three points span a plane that misses the origin. These smaller sets matter. Three users have no 4-cycle at all, and six users need four generators with them but five, twice the antennas, with 4-cycles alone [8]<small class="ref"><span class="no">[8]</span> J. Schönheim and A. Bialostocki, “<a href="https://doi.org/10.4153/CMB-1975-123-4">Packing and covering of the complete graph with 4-cycles</a>,” Canad. Math. Bull., 1975</small>. Allowing both kinds, the smallest covers, and hence the fewest antennas, follow in closed form:</p>
+        <div class="scroll"><table>
           <tbody>
-            <tr><th scope="row">Generators \(M\)</th><td>1</td><td>2</td><td>2</td><td>3</td><td>4</td><td>6</td><td>8</td></tr>
-            <tr class="ma-row-strong"><th scope="row">Antennas \(2^M\)</th><td>2</td><td>4</td><td>4</td><td>8</td><td>16</td><td>64</td><td>256</td></tr>
+            <tr><th scope="row">users,&nbsp;\(K\)</th><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+            <tr><th scope="row">generators,&nbsp;\(M\)</th><td>1</td><td>2</td><td>2</td><td>3</td><td>4</td><td>6</td><td>8</td></tr>
+            <tr><th scope="row">fewest antennas,&nbsp;\(2^M\)</th><td>2</td><td>4</td><td>4</td><td>8</td><td>16</td><td>64</td><td>256</td></tr>
           </tbody>
-        </table>
-      </div>
-      <p class="ma-copy ma-after">Four users need only four antennas, as many as there are users, and five need eight. The same framework handles null steering, multipath, and minimum antenna spacings.</p>
-    </section>
-  </main>
+        </table></div>
+        <p>Four users need only four antennas, as many as there are users, and five need eight. The same framework handles null steering, multipath, and minimum antenna spacings.</p>
+
+        <div class="end"><a href="../index.html">Home</a><a href="#main">Back to the top</a></div>
+      </article>
+    </main>
+  </div>
 </body>
 </html>

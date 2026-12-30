@@ -1,633 +1,196 @@
 'use strict';
 
-const sizeInputs = document.querySelectorAll('input[name="ula-size"]');
-const angleInput = document.querySelector('#ula-angle');
-const angleOutput = document.querySelector('#ula-angle-value');
-const announcement = document.querySelector('#ula-announcement');
-const geometry = document.querySelector('#ula-geometry');
-const snrPlot = document.querySelector('#ula-snr-plot');
-const rotationPlot = document.querySelector('#ula-plot');
+/* The figures of the reconfigurable ULAs page. Lengths are in wavelengths. */
 
-const teal = '#005f59';
-const familyColor = 'rgba(0, 95, 89, 0.16)';
-const familyStep = 3;
-const ochre = '#994519';
-const ink = '#505e59';
-const grid = '#d7dcd3';
-const snrInLinearUnits = (db) => 10 ** (db / 10);
-const log2OnePlus = (value) => Math.log1p(value) / Math.LN2;
-const rankRate = (size, rank, snr) => rank * log2OnePlus(size ** 2 * snr / rank ** 2);
-const snrSamplesPerDb = 4;
-const snrGrid = (min, max) => Array.from({ length: (max - min) * snrSamplesPerDb + 1 }, (_, index) => min + index / snrSamplesPerDb);
-const snrMin = -10;
-const snrMax = 10;
-const snrSamples = snrGrid(snrMin, snrMax);
-const rotMin = -10;
-const rotMax = 10;
-const rotSamples = snrGrid(rotMin, rotMax);
-const linearRotSamples = rotSamples.map(snrInLinearUnits);
-const boundMin = -10;
-const boundMax = 10;
-const boundSamples = snrGrid(boundMin, boundMax);
-const linearBoundSamples = boundSamples.map(snrInLinearUnits);
-const angleSamplesPerDegree = 2;
-const comparisonCache = new Map();
-
-// Eigenvalues of a real symmetric matrix by cyclic Jacobi rotations.
-function symmetricEigenvalues(matrix) {
-  const n = matrix.length;
-  const a = matrix.map((row) => Float64Array.from(row));
-  for (let sweep = 0; sweep < 50; sweep += 1) {
-    let off = 0;
-    for (let p = 0; p < n; p += 1) for (let q = p + 1; q < n; q += 1) off += a[p][q] ** 2;
-    if (off < 1e-20) break;
-    for (let p = 0; p < n; p += 1) {
-      for (let q = p + 1; q < n; q += 1) {
-        if (Math.abs(a[p][q]) < 1e-15) continue;
-        const theta = (a[q][q] - a[p][p]) / (2 * a[p][q]);
-        const t = Math.sign(theta || 1) / (Math.abs(theta) + Math.hypot(theta, 1));
-        const c = 1 / Math.hypot(t, 1);
-        const s = t * c;
-        for (let k = 0; k < n; k += 1) {
-          const akp = a[k][p];
-          const akq = a[k][q];
-          a[k][p] = c * akp - s * akq;
-          a[k][q] = s * akp + c * akq;
-        }
-        for (let k = 0; k < n; k += 1) {
-          const apk = a[p][k];
-          const aqk = a[q][k];
-          a[p][k] = c * apk - s * aqk;
-          a[q][k] = s * apk + c * aqk;
-        }
-      }
-    }
-  }
-  return a.map((row, index) => row[index]);
-}
-
-// Squared singular values of the LOS channel between Rayleigh-spaced ULAs with the
-// receiver rotated by `angle` about the line of sight. After rephasing, the Gram matrix is a real symmetric
-// Toeplitz matrix whose entries are Dirichlet kernels.
-function squaredGains(size, angle) {
-  const eta = Math.cos(angle * Math.PI / 180);
-  const entry = (lag) => {
-    const phase = Math.PI * eta * lag / size;
-    return Math.abs(Math.sin(phase)) < 1e-12 ? size : Math.sin(size * phase) / Math.sin(phase);
+(() => {
+  const { TAU, DEG, show, percent, clamp, range, random, quantity, number, line, path, dots, text, settle, trace, math, sub, span, plot, drawing, grip } = Book;
+  const LAMBDA = '\u{1D706}', power = db => 10 ** (db / 10), decibels = v => `${v < 0 ? '−' : ''}${Math.abs(v)} dB`;
+  // The rate of r streams that share the gain n² and the power evenly, and the best over r: the ceiling.
+  const shared = (n, r, snr) => r * Math.log2(1 + n * n * snr / (r * r)), streams = (n, snr) => range(n).reduce((best, i) => shared(n, i + 1, snr) > shared(n, best, snr) ? i + 1 : best, 1);
+  const ceiling = (n, snr) => shared(n, streams(n, snr), snr), decades = range(41).map(i => i / 2 - 10);
+  // A plot of rates from -10 to 10 dB, up to the ceiling of n antennas at each end.
+  const rates = (box, n) => {
+    const top = ceiling(n, 10), tick = { 2: 2, 4: 4, 8: 10, 16: 20 }[n], o = plot({ ...box, from: -10, to: 10, ticks: [-10, -5, 0, 5, 10], top, rows: range(Math.floor(top / tick) + 1).map(i => i * tick) });
+    const names = text(box.x0 + 8, box.y1 - 8, 'rate in bit/s/Hz', 'start', 't') + text(box.x1, box.y0 + 44, 'SNR in dB', 'end', 't');
+    return { ...o, axes: o.axes + names, curve: rate => line(decades.map((db, i) => [o.X(db), o.Y(rate(db, i))])) };
   };
-  const entries = Array.from({ length: size }, (_, lag) => entry(lag));
-  const gram = Array.from({ length: size }, (_, row) => Array.from({ length: size }, (_, column) => entries[Math.abs(row - column)]));
-  return symmetricEigenvalues(gram).map((gain) => Math.max(0, gain)).sort((first, second) => second - first);
-}
 
-function capacity(gains, snr) {
-  let activeModes = 0;
-  let inverseSum = 0;
+  /* ---------- 2.1 the diagonal paths are longer ---------- */
 
-  for (const gain of gains) {
-    if (gain < 1e-12) break;
-    const inverse = 1 / gain;
-    if (activeModes && (snr + inverseSum) / activeModes <= inverse) break;
-    inverseSum += inverse;
-    activeModes += 1;
-  }
-
-  const waterLevel = (snr + inverseSum) / activeModes;
-  return gains.slice(0, activeModes).reduce((rate, gain) => rate + Math.log2(waterLevel * gain), 0);
-}
-
-function upperBound(size, snr) {
-  let best = 0;
-  for (let rank = 1; rank <= size; rank += 1) best = Math.max(best, rankRate(size, rank, snr));
-  return best;
-}
-
-function comparisonFor(size) {
-  if (comparisonCache.has(size)) return comparisonCache.get(size);
-
-  const ratesByAngle = Array.from({ length: 90 * angleSamplesPerDegree + 1 }, (_, index) => {
-    const gains = squaredGains(size, index / angleSamplesPerDegree);
-    return Float64Array.from(linearRotSamples, (snr) => capacity(gains, snr));
+  // A link four wavelengths long, drawn to scale.
+  const RANGE = 4, spacing = quantity(1.4, { min: .7, max: 1.8, step: .01 }), extra = d => Math.hypot(RANGE, d) - RANGE, deck = {};
+  const paths = drawing('fig-paths', 'Two transmit and two receive antennas, the four paths between them, and the wavefronts of one transmit antenna', w => {
+    const D = Math.min(420, w - 92), unit = D / RANGE, x0 = (w - D) / 2 + 10, x1 = x0 + D, y0 = 50, y1 = y0 + unit * spacing.value, slope = Math.atan(spacing.value / RANGE);
+    const front = (k, a) => [x0 + k * unit * Math.cos(a), y0 + k * unit * Math.sin(a)], last = front(RANGE, slope);
+    Object.assign(deck, { y0, unit });
+    lower.at(x1, y1);
+    return [y0 + unit * spacing.max + 40, range(RANGE).map(k => path(line(range(25).map(i => { const r = (k + 1) * unit; return front(k + 1, Math.asin(clamp((i * (y1 - y0 + 26) / 24 - 14) / r, -1, .5))); })), 'thin')).join('')
+      + path(line([[x0, y0], [x0, y1]]) + line([[x1, y0], [x1, y1]]), 'thin') + path(line([[x0, y0], [x1, y0]]) + line([[x0, y1], [x1, y1]]))
+      + path(line([[x0, y0], last]) + line([[x0, y1], [x1, y0]]), 'dash') + path(line([last, [x1, y1]]), 'thick')
+      + dots([[x0, y0], [x0, y1], [x1, y0]], 4.4) + span([x0 - 20, y0], [x0 - 20, y1]) + text(x0 - 29, (y0 + y1) / 2 + 5, 'd', 'end') + text(x0 + unit * 1.5, y0 - 9, 'D', 'middle')
+      + text(x0, y0 - 26, 'transmitter', 'middle', 't') + text(x1, y0 - 26, 'receiver', 'middle', 't')
+      + text(x1 + 6, y1 + 33, `${math(extra(spacing.value).toFixed(2))} wavelengths longer`, 'end', 't halo')];
   });
-  const bounds = linearRotSamples.map((snr) => upperBound(size, snr));
-  const comparison = { ratesByAngle, bounds };
-  comparisonCache.set(size, comparison);
-  return comparison;
-}
+  const lower = grip(paths.svg, {
+    label: 'Spacing of the antennas', value: () => [spacing.value, `${spacing.value.toFixed(2)} wavelengths`],
+    keys: (dx, dy) => spacing.set(spacing.value + .05 * (dx - dy)), move: (x, y) => spacing.set((y - deck.y0) / deck.unit)
+  });
+  spacing.watch(d => { show('extra', extra(d).toFixed(2)); paths.redraw(); });
 
-function niceStep(maximum) {
-  const raw = maximum / 5;
-  const magnitude = 10 ** Math.floor(Math.log10(raw));
-  return magnitude * [1, 2, 2.5, 5, 10].find((factor) => factor >= raw / magnitude);
-}
+  /* ---------- 2.2 the gains of any arrangement ---------- */
 
-function drawAxes(canvas, xMin, xMax, xTicks, xLabel, upper, formatTick) {
-  const context = canvas.getContext('2d');
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  if (!context || !width || !height) return null;
+  // Two transmit antennas, then two receive antennas, each up and across its plane.
+  const seats = [[1.7, -.9], [-1.1, 1.2], [1.6, 1.1], [-1.4, -1.2]], HALF = 3.2, FAR = 12, screens = {};
+  const reach = (i, j) => Math.hypot(seats[2 + i][0] - seats[j][0], seats[2 + i][1] - seats[j][1], FAR);
+  const uneven = () => 2 * Math.abs(Math.cos(Math.PI * (reach(0, 1) - reach(0, 0) - reach(1, 1) + reach(1, 0))));
+  const names = [['T', 1], ['T', 2], ['R', 1], ['R', 2]].map(([letter, i]) => letter + sub(i));
+  const entries = drawing('fig-entries', 'Two transmit and two receive antennas on two planes, the four channel entries as clocks, and the two gains', w => {
+    const wide = w > 520, ox = wide ? 62 : w / 2 - 78, oy = 88, P = ([x, y], z) => [ox + 13 * z + 11 * y, oy - 15 * x + 4.5 * y], at = seats.map((s, i) => P(s, i < 2 ? 0 : FAR));
+    Object.assign(screens, { ox, oy });
+    // The clocks: receive antenna i, transmit antenna j. The names of the antennas keep clear of theirs.
+    const cx = wide ? 316 : 52, cy = wide ? 62 : 252, step = 62, r = 24, ends = [['transmitter', P([0, 0], 0)[0]], ['receiver', P([0, 0], FAR)[0]]];
+    const links = [[0, 2], [0, 3], [1, 2], [1, 3]], taken = [...at.map(p => [...p, 13, 13]), ...ends.map(([name, x]) => [x, oy + 91, 8 * name.length, 14]), ...[0, 1].map(i => [cx - r - 18, cy + i * step, 18, 13]), ...links.flatMap(([a, b]) => trace(at[a], at[b]))];
+    const label = ([x, y], i) => { const p = settle(range(16).map(k => [x + 19 * Math.cos(k * TAU / 16 + (i < 2 ? Math.PI : 0)), y - 17 * Math.sin(k * TAU / 16)]), [17, 12], taken, 4); return text(p[0], p[1] + 5, names[i], 'middle', 'halo'); };
+    const planes = [0, FAR].map(z => path(line([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(p => P(p.map(v => HALF * v), z))) + 'Z', 'thin')).join('');
+    at.forEach((p, i) => knobs[i].at(...p, i ? undefined : [0, 0]));
+    const clocks = range(4).map(n => {
+      const i = n >> 1, j = n & 1, x = cx + j * step, y = cy + i * step, a = -TAU * reach(i, j);
+      return `<circle class="thin" cx="${x}" cy="${y}" r="${r}"/>` + path(line([[x, y], [x + 20 * Math.cos(a), y - 20 * Math.sin(a)]]), 'bold');
+    }).join('') + range(2).map(j => text(cx + j * step, cy - r - 10, names[j], 'middle') + text(cx - r - 9, cy + j * step + 5, names[2 + j], 'end')).join('');
+    const box = { x0: wide ? 452 : w - 164, x1: wide ? 596 : w - 54, y0: wide ? 142 : 330, from: 0, to: 4, top: 2, ticks: [0, 2, 4], rows: [0, 2] }, { X, Y, axes } = plot({ ...box, y1: box.y0 - (box.x1 - box.x0) / 2 });
+    const m = uneven();
+    return [wide ? 206 : 400, planes + links.map(([a, b]) => path(line([at[a], at[b]]), 'web')).join('') + at.map(label).join('')
+      + ends.map(([name, x]) => text(x, oy + 96, name, 'middle', 't')).join('') + clocks
+      + axes + path(line([[X(2), Y(2)], [X(4), Y(0)]])) + dots([[X(2 + m), Y(2 - m)]], 5) + text(X(2) + 4, Y(2) - 9, '2 + 2', 'middle') + text(X(4) + 10, Y(0) + 5, '4 + 0', 'start')
+      + text(X(4), Y(0) + 42, LAMBDA + sub(1), 'middle') + text(X(0) - 4, Y(2) - 16, LAMBDA + sub(2), 'middle')];
+  });
+  const place = (i, x, y) => {
+    seats[i] = [clamp(x, -HALF, HALF), clamp(y, -HALF, HALF)];
+    const m = uneven();
+    show('gain-1', (2 + m).toFixed(2));
+    show('gain-2', (2 - m).toFixed(2));
+    entries.redraw();
+  };
+  const knobs = seats.map((_, i) => grip(entries.svg, {
+    label: `${i < 2 ? 'Transmit' : 'Receive'} antenna ${i % 2 + 1}`, value: () => [seats[i][0].toFixed(1), `${seats[i][0].toFixed(1)} up, ${seats[i][1].toFixed(1)} across`],
+    keys: (dx, dy) => place(i, seats[i][0] + .1 * dy, seats[i][1] + .1 * dx),
+    move(px, py) { const y = (px - screens.ox - (i < 2 ? 0 : 13 * FAR)) / 11; place(i, (screens.oy + 4.5 * y - py) / 15, y); }
+  }));
+  place(0, ...seats[0]);
 
-  const density = window.devicePixelRatio || 1;
-  canvas.width = Math.round(width * density);
-  canvas.height = Math.round(height * density);
-  context.setTransform(density, 0, 0, density, 0, 0);
+  /* ---------- 2.3 one stream or two ---------- */
 
-  const left = 62;
-  const right = width - 18;
-  const top = 14;
-  const bottom = height - 46;
-  const step = niceStep(upper);
-  const levels = Math.ceil(upper / step);
-  const ceiling = step * levels;
-  const x = (value) => left + (right - left) * (value - xMin) / (xMax - xMin);
-  const y = (value) => bottom - (bottom - top) * value / ceiling;
+  const snr = quantity(0, { min: -10, max: 10, step: .5 }), pair = {}, rate = r => shared(2, r, power(snr.value)).toFixed(2);
+  number('snr', snr, { label: 'SNR', px: 7, stops: [-10, -5, 0, 3, 5, 10], text: decibels });
+  const duel = drawing('fig-rate', 'An endfire link with one stream and a parallel link with two, and their rates against the SNR', w => {
+    const wide = w > 520, o = rates({ x0: wide ? 296 : 34, x1: w - 14, y0: wide ? 196 : 308, y1: wide ? 26 : 148 }, 2), { X, Y } = o, x = X(snr.value);
+    const link = (x, y, far, name, n) => path(line([[x, y], [x + 168 - 40 * !wide, y]]), 'dash') + path(line([[x, y - 16], [x, y + 16]]) + line(far), 'thin') + dots([[x, y - 16], [x, y + 16], ...far], 4.4)
+      + text(x + 84 - 20 * !wide, y + 42, name, 'middle', 't') + text(x + 84 - 20 * !wide, y + 63, `${math(rate(n))} bit/s/Hz`, 'middle', 't');
+    const [a, b] = wide ? [[30, 32], [30, 142]] : [[24, 32], [w / 2 + 22, 32]], long = wide ? 168 : 128;
+    Object.assign(pair, { zero: X(0), unit: X(1) - X(0) });
+    dial.at(x, Y(0));
+    return [(wide ? 196 : 308) + 50, link(...a, [[a[0] + long - 32, a[1]], [a[0] + long, a[1]]], 'endfire, one stream', 1) + link(...b, [[b[0] + long, b[1] - 16], [b[0] + long, b[1] + 16]], 'parallel, two streams', 2)
+      + o.axes + path(o.curve(db => shared(2, 1, power(db)))) + path(o.curve(db => shared(2, 2, power(db))), 'bold') + path(line([[x, Y(0)], [x, Y(ceiling(2, power(snr.value)))]]), 'dash')
+      + dots([1, 2].map(r => [x, Y(shared(2, r, power(snr.value)))]), 3.4) + text(X(6.4), Y(shared(2, 2, power(6.4))) - 10, 'two streams', 'end', 't') + text(X(7.2), Y(shared(2, 1, power(7.2))) + 38, 'one stream', 'middle', 't')];
+  });
+  const dial = grip(duel.svg, { label: 'SNR', value: () => [snr.value, decibels(snr.value)], keys: (dx, dy) => snr.set(snr.value + .5 * (dx + dy)), move: x => snr.set((x - pair.zero) / pair.unit) });
+  snr.watch(() => { show('one', rate(1)); show('two', rate(2)); duel.redraw(); });
 
-  context.font = `${width < 400 ? 11 : 12}px system-ui, sans-serif`;
-  context.fillStyle = ink;
-  context.strokeStyle = grid;
-  context.lineWidth = 1;
-  context.textAlign = 'right';
-  context.beginPath();
-  for (let tick = 0; tick <= levels; tick += 1) {
-    const level = step * tick;
-    context.moveTo(left, y(level));
-    context.lineTo(right, y(level));
-    context.fillText(Number(level.toPrecision(3)), left - 7, y(level) + 4);
+  /* ---------- 2.3 the rate at low SNR as an area ---------- */
+
+  // Three streams share the power (across) and the gain (up). The two corners between them can be moved.
+  const cuts = [[.25, .5], [.7, .7]], first = {};
+  const filled = corners => corners.slice(1).reduce((sum, [x, y], i) => sum + (x - corners[i][0]) * (y - corners[i][1]), 0);
+  const areas = drawing('fig-areas', 'Three boxes as wide as the total power and as high as the total gain, filled by three unequal streams, two equal ones, and a single one', w => {
+    const wide = w > 520, side = wide ? 138 : 80, tall = wide ? 128 : 96, x0 = wide ? 72 : 60, gap = wide ? 58 : (w - 304) / 2, y0 = 34 + tall;
+    Object.assign(first, { x0, y0, side, tall });
+    cuts.forEach(([x, y], i) => knots[i].at(x0 + side * x, y0 - tall * y, range(2).map(c => (cuts[i][c] - cuts[1 - i][c]) * [side, -tall][c])));
+    const box = (n, corners, name, share) => {
+      const x = x0 + n * (side + gap), all = [[0, 0], ...corners, [1, 1]];
+      return all.slice(1).map(([a, b], i) => { const [c, d] = all[i]; return `<rect fill="var(--shade)" x="${(x + side * c).toFixed(1)}" y="${(y0 - tall * b).toFixed(1)}" width="${(side * (a - c)).toFixed(1)}" height="${(tall * (b - d)).toFixed(1)}"/>`; }).join('')
+        + `<rect x="${x}" y="${y0 - tall}" width="${side}" height="${tall}"/>` + text(x + side / 2, y0 - tall - 13, name, 'middle', 't') + text(x + side / 2, y0 + 56, share, 'middle', 't');
+    };
+    return [y0 + 70, box(0, cuts, 'any split', `${math(percent(filled([[0, 0], ...cuts, [1, 1]])))} filled`) + box(1, [[.5, .5]], 'parallel', `${math('50%')} filled`) + box(2, [], 'endfire', `${math('100%')} filled`)
+      + span([x0, y0 + 13], [x0 + side, y0 + 13]) + text(x0 + side / 2, y0 + 33, 'P', 'middle') + span([x0 - 13, y0], [x0 - 13, y0 - tall]) + text(x0 - 22, y0 - tall / 2 + 4, 'N' + sub('t', 'N') + sub('r'), 'end')];
+  });
+  const knots = cuts.map((_, i) => {
+    const set = (x, y) => { cuts[i] = i ? [clamp(x, cuts[0][0], 1), clamp(y, cuts[0][1], 1)] : [clamp(x, 0, cuts[1][0]), clamp(y, 0, cuts[1][1])]; areas.redraw(); };
+    return grip(areas.svg, {
+      label: i ? 'Corner between the second and the third stream' : 'Corner between the first and the second stream', value: () => [Math.round(100 * cuts[i][0]), `${percent(cuts[i][0])} of the power, ${percent(cuts[i][1])} of the gain`],
+      keys: (dx, dy) => set(cuts[i][0] + .02 * dx, cuts[i][1] + .02 * dy), move: (x, y) => set((x - first.x0) / first.side, (first.y0 - y) / first.tall)
+    });
+  });
+
+  /* ---------- 2.4 random splits stay below the ceiling ---------- */
+
+  // A random split: a number of streams, and for each a share of the gain and of the power.
+  const COUNT = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000], seeds = { 2: 24, 4: 59 }, drawn = {}; // typical draws: ten splits of four antennas come within 10% of the ceiling
+  function splits(n) {
+    const draw = random(seeds[n]);
+    // Shares that add up to one, neither all alike nor concentrated on a few: a Dirichlet distribution with parameter 2.
+    const shares = r => { const g = range(r).map(() => -Math.log(draw() || 1e-9) - Math.log(draw() || 1e-9)), sum = g.reduce((a, b) => a + b); return g.map(x => x / sum); };
+    return drawn[n] = drawn[n] || range(1000).map(() => {
+      const r = 1 + Math.floor(draw() * n), gains = shares(r), powers = shares(r);
+      return decades.map(db => gains.reduce((sum, g, i) => sum + Math.log2(1 + n * n * g * powers[i] * power(db)), 0));
+    });
   }
-  context.stroke();
+  const many = quantity(3, { min: 0, max: 9 }), ends = quantity(1, { min: 0, max: 1 });
+  number('ends', ends, { label: 'Antennas at each end', text: v => String([2, 4][v]) });
+  number('splits', many, { label: 'Number of random splits', text: v => String(COUNT[v]), stops: [0, 3, 6, 9] });
+  const top = drawing('fig-ceiling', 'The rates of random splits of the gain and the power, their envelope, and the ceiling', w => {
+    const n = [2, 4][ends.value], o = rates({ x0: 34, x1: w - 14, y0: 262, y1: 30 }, n), some = splits(n).slice(0, COUNT[many.value]), envelope = decades.map((_, i) => Math.max(...some.map(rate => rate[i])));
+    show('short', percent(1 - Math.min(...envelope.map((rate, i) => rate / ceiling(n, power(decades[i]))))));
+    // Where the ceiling gains a stream, and the number of streams between.
+    const best = decades.map(db => streams(n, power(db))), runs = range(n).map(i => decades.filter((_, k) => best[k] === i + 1)).map((dbs, i) => [i + 1, dbs[0], dbs[dbs.length - 1]]).filter(run => run[1] !== undefined);
+    return [312, o.axes + `<g stroke-opacity="${clamp(3 / Math.sqrt(some.length), .1, .6)}">${path(some.map(rate => o.curve((_, i) => rate[i])).join(''), 'thin')}</g>` + path(o.curve((_, i) => envelope[i]), 'bold') + path(o.curve(db => ceiling(n, power(db))), 'dash')
+      + runs.map(([r, a, b]) => { const mid = Math.max((a + b) / 2, -10 + 96 / (o.X(1) - o.X(0))), x = o.X(mid), y = o.Y(ceiling(n, power(mid))); return (a > -10 ? dots([[o.X(a), o.Y(ceiling(n, power(a)))]], 2.6) : '') + (b - a > 2 ? text(x - 8, y - 12, `${math(r)} ${r > 1 ? 'streams' : 'stream'}`, 'end', 't halo') : ''); }).join('')];
+  });
+  many.watch(() => top.redraw());
+  ends.watch(() => top.redraw());
 
-  context.textAlign = 'center';
-  for (const tick of xTicks) {
-    context.fillText(formatTick(tick), x(tick), bottom + 17);
+  /* ---------- 2.5 the receiver turns ---------- */
+
+  // The eigenvalues of a symmetric matrix, by Jacobi's rotations.
+  function eigenvalues(a) {
+    for (const _ of range(9)) for (const p of a.keys()) for (const q of a.keys()) {
+      if (q <= p || Math.abs(a[p][q]) < 1e-13) continue;
+      const v = (a[q][q] - a[p][p]) / (2 * a[p][q]), t = (v < 0 ? -1 : 1) / (Math.abs(v) + Math.hypot(v, 1)), c = 1 / Math.hypot(t, 1), s = t * c, [A, B] = [a[p], a[q]];
+      a[p] = A.map((x, k) => c * x - s * B[k]);
+      a[q] = A.map((x, k) => s * x + c * B[k]);
+      for (const row of a) [row[p], row[q]] = [c * row[p] - s * row[q], s * row[p] + c * row[q]];
+    }
+    return a.map((row, i) => row[i]);
   }
-  context.fillText(xLabel, (left + right) / 2, height - 8);
-  context.save();
-  context.translate(14, (top + bottom) / 2);
-  context.rotate(-Math.PI / 2);
-  context.fillText('Rate [bit/s/Hz]', 0, 0);
-  context.restore();
-  return { context, x, y, ceiling, top, bottom };
-}
-
-function strokeCurve(chart, points, color, dash = [], width = 2) {
-  const { context, x, y } = chart;
-  context.strokeStyle = color;
-  context.lineWidth = width;
-  context.setLineDash(dash);
-  context.beginPath();
-  for (const [index, [horizontal, vertical]] of points.entries()) {
-    if (index === 0) context.moveTo(x(horizontal), y(vertical));
-    else context.lineTo(x(horizontal), y(vertical));
-  }
-  context.stroke();
-  context.setLineDash([]);
-}
-
-function drawMarker(chart, horizontal, vertical, radius, color) {
-  const { context, x, y } = chart;
-  context.beginPath();
-  context.arc(x(horizontal), y(vertical), radius, 0, 2 * Math.PI);
-  context.fillStyle = color;
-  context.fill();
-}
-
-// All three plots share the SNR range of -10 to 10 dB.
-const snrTicks = () => [-10, -5, 0, 5, 10];
-const rotTicks = snrTicks;
-const boundTicks = snrTicks;
-const formatDb = (db) => `${db < 0 ? '−' : ''}${Math.abs(db)}`;
-
-function drawSnrComparison() {
-  const rankOne = snrSamples.map((db) => [db, rankRate(2, 1, snrInLinearUnits(db))]);
-  const rankTwo = snrSamples.map((db) => [db, rankRate(2, 2, snrInLinearUnits(db))]);
-  const chart = drawAxes(snrPlot, snrMin, snrMax, snrTicks(snrPlot), 'SNR [dB]', rankTwo.at(-1)[1], formatDb);
-  if (!chart) return;
-
-  const crossing = 10 * Math.log10(2);
-  const crossingRate = rankRate(2, 1, 2);
-  strokeCurve(chart, [[crossing, 0], [crossing, crossingRate]], grid, [3, 3], 1);
-  strokeCurve(chart, rankOne, ochre, [6, 4]);
-  strokeCurve(chart, rankTwo, teal);
-  drawMarker(chart, crossing, crossingRate, 3.5, ink);
-  chart.context.fillStyle = ink;
-  chart.context.fillText('3 dB', chart.x(crossing) + 7, chart.y(crossingRate) + 15);
-}
-
-let state;
-
-function drawRotation() {
-  if (!state) return;
-  const { comparison, angleIndex } = state;
-  const chart = drawAxes(rotationPlot, rotMin, rotMax, rotTicks(rotationPlot), 'SNR [dB]', comparison.bounds.at(-1), formatDb);
-  if (!chart) return;
-
-  const curve = (rates) => rotSamples.map((sample, index) => [sample, rates[index]]);
-  // Faint curves for every few degrees; their upper envelope is the best angle at each SNR.
-  for (let index = 0; index < comparison.ratesByAngle.length; index += familyStep * angleSamplesPerDegree) {
-    strokeCurve(chart, curve(comparison.ratesByAngle[index]), familyColor, [], 1);
-  }
-  strokeCurve(chart, curve(comparison.bounds), ochre, [7, 4], 1.75);
-  strokeCurve(chart, curve(comparison.ratesByAngle[angleIndex]), teal, [], 3);
-}
-
-// Orthographic view of the link: x is the transmit array's axis, y the other transverse
-// axis, z the line of sight. The receiver rotates about z, from parallel (x) toward y.
-const svgNs = 'http://www.w3.org/2000/svg';
-const linkLength = 1.3;
-const halfArray = 0.42;
-const halfPlane = 0.58;
-const yaw = 42 * Math.PI / 180;
-const pitch = 14 * Math.PI / 180;
-
-function project([x, y, z]) {
-  const across = -z * Math.sin(yaw) + y * Math.cos(yaw);
-  return [z * Math.cos(yaw) + y * Math.sin(yaw), x * Math.cos(pitch) + across * Math.sin(pitch)];
-}
-
-const planeCorners = (z) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => [x * halfPlane, y * halfPlane, z]);
-const view = (() => {
-  const points = [...planeCorners(0), ...planeCorners(linkLength)].map(project);
-  const us = points.map(([u]) => u);
-  const vs = points.map(([, v]) => v);
-  const box = { left: 12, right: 368, top: 8, bottom: 160 };
-  const scale = Math.min((box.right - box.left) / (Math.max(...us) - Math.min(...us)), (box.bottom - box.top) / (Math.max(...vs) - Math.min(...vs)));
-  const uMid = (Math.max(...us) + Math.min(...us)) / 2;
-  const vMid = (Math.max(...vs) + Math.min(...vs)) / 2;
-  return { scale, toScreen: ([u, v]) => [(box.left + box.right) / 2 + (u - uMid) * scale, (box.top + box.bottom) / 2 - (v - vMid) * scale] };
+  // The gains of two arrays at the Rayleigh spacing, the receiver turned by an angle, and the rate with the power poured in.
+  const gains = (n, angle) => {
+    const entry = lag => { const a = Math.PI * Math.cos(angle * DEG) * lag / n; return Math.abs(Math.sin(a)) < 1e-12 ? n : Math.sin(n * a) / Math.sin(a); };
+    return eigenvalues(range(n).map(i => range(n).map(j => entry(i - j)))).filter(g => g > 1e-9).sort((a, b) => b - a);
+  };
+  const capacity = (gains, snr) => {
+    let used = 0, water = 0, sum = 0;
+    for (const g of gains) { if (used && (snr + sum) / used <= 1 / g) break; sum += 1 / g; used++; water = (snr + sum) / used; }
+    return gains.slice(0, used).reduce((rate, g) => rate + Math.log2(water * g), 0);
+  };
+  const kept = {}, curves = (n, angle) => kept[n + ' ' + angle] = kept[n + ' ' + angle] || (g => decades.map(db => capacity(g, power(db))))(gains(n, angle));
+  const angle = quantity(60, { min: 0, max: 90 }), size = quantity(2, { min: 0, max: 2 }), hub = {};
+  number('size', size, { label: 'Antennas at each end', text: v => String([4, 8, 16][v]) });
+  number('angle', angle, { label: 'Rotation of the receiver', px: 4, stops: [0, 30, 60, 75, 90], text: v => v + '°' });
+  const link = drawing('fig-turn', 'Two arrays facing each other, the receiver turned, and the rate against the SNR at this angle, at other angles, and at the ceiling', w => {
+    const wide = w > 520, n = [4, 8, 16][size.value], a = angle.value, R = 62, cy = 100, x0 = wide ? 44 : w / 2 - 98, x1 = x0 + 148, r = n > 8 ? 2.4 : 3.4;
+    // What stands across the link is seen at a slant.
+    const spoke = (deg, r) => [x1 + .52 * r * Math.sin(deg * DEG), cy - r * Math.cos(deg * DEG) - .2 * r * Math.sin(deg * DEG)], along = range(n).map(i => (2 * i / (n - 1) - 1) * R);
+    const o = rates({ x0: wide ? 312 : 34, x1: w - 14, y0: wide ? 218 : 442, y1: wide ? 26 : 250 }, n), end = spoke(a, R + 13);
+    Object.assign(hub, { x: x1, y: cy });
+    tip.at(...end);
+    const name = settle([[...spoke(a / 2, R + 20)], [...spoke(a / 2, R + 28)], [x1 - 26, cy - R - 6], [x1 - 34, cy - R]], [24, 12], [[...end, 14, 14], ...range(73).map(i => [...spoke(5 * i, R), 2, 2])], 4);
+    return [(wide ? 218 : 442) + 50, path(line([[x0, cy], [x1, cy]]), 'dash') + path(line([[x0, cy - R], [x0, cy + R]])) + dots(along.map(v => [x0, cy + v]), r) + path(line(range(73).map(i => spoke(5 * i, R))) + 'Z', 'thin')
+      + path(line([spoke(0, 0), spoke(0, R)]), 'dash') + path(line([spoke(a, -R), end])) + dots(along.map(v => spoke(a, v)), r) + (a > 14 ? path(line(range(19).map(i => spoke(a * i / 18, .5 * R))), 'bold') : '') + (a ? text(name[0], name[1] + 5, a + '°', 'middle') : '')
+      + text(x0, 196, 'transmitter', 'middle', 't') + text(x1, 196, 'receiver', 'middle', 't')
+      + o.axes + `<g stroke-opacity=".35">${path(range(31).map(i => o.curve((_, k) => curves(n, 3 * i)[k])).join(''), 'web')}</g>` + path(o.curve(db => ceiling(n, power(db))), 'dash') + path(o.curve((_, k) => curves(n, a)[k]), 'bold')
+      + text(o.X(5.2), o.Y(ceiling(n, power(5.2))) - 8, 'ceiling', 'end', 't')];
+  });
+  const turned = (x, y) => { const u = (x - hub.x) / .52, v = hub.y - y - .2 * u; return Math.atan2(u, v) / DEG; };
+  const tip = grip(link.svg, { label: 'Rotation of the receiver', value: () => [angle.value, angle.value + '°'], keys: (dx, dy) => angle.set(angle.value + dx - dy), move: (x, y) => { const a = turned(x, y); if (a > -60 && a < 150) angle.set(a); } });
+  angle.watch(() => link.redraw());
+  size.watch(() => link.redraw());
 })();
-const screen = (point) => view.toScreen(project(point));
-
-function svgElement(name, attributes) {
-  const element = document.createElementNS(svgNs, name);
-  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
-  return element;
-}
-
-const pathThrough = (points, close = false) => points.map((point, index) => `${index ? 'L' : 'M'}${screen(point).map((value) => value.toFixed(1)).join(' ')}`).join('') + (close ? 'Z' : '');
-
-function arrayGroup(size, direction, z) {
-  const group = svgElement('g', {});
-  const end = (sign) => [sign * halfArray * direction[0], sign * halfArray * direction[1], z];
-  group.append(svgElement('path', { d: pathThrough([end(-1), end(1)]), class: 'ula-array' }));
-  const positions = Array.from({ length: size }, (_, index) => screen(end(2 * index / (size - 1) - 1)));
-  const spacing = Math.hypot(positions[1][0] - positions[0][0], positions[1][1] - positions[0][1]);
-  const radius = Math.min(4.5, spacing * 0.42);
-  for (const [cx, cy] of positions) {
-    const circle = svgElement('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: radius.toFixed(2), class: 'ula-element' });
-    if (spacing < 9) circle.style.strokeWidth = '0';
-    group.append(circle);
-  }
-  return group;
-}
-
-function drawGeometry(size, angle) {
-  const theta = angle * Math.PI / 180;
-  const rx = [Math.cos(theta), Math.sin(theta)];
-  const ring = Array.from({ length: 73 }, (_, index) => {
-    const phi = index * Math.PI / 36;
-    return [halfArray * Math.cos(phi), halfArray * Math.sin(phi), linkLength];
-  });
-  const arcRadius = halfArray * 0.55;
-  const arc = Array.from({ length: 31 }, (_, index) => {
-    const phi = theta * index / 30;
-    return [arcRadius * Math.cos(phi), arcRadius * Math.sin(phi), linkLength];
-  });
-  const [txLabelX, txLabelY] = screen([-halfPlane, 0, 0]);
-  const [rxLabelX, rxLabelY] = screen([-halfPlane, 0, linkLength]);
-  const label = (x, y, text) => {
-    const element = svgElement('text', { x: x.toFixed(1), y: (y + 22).toFixed(1), 'text-anchor': 'middle' });
-    element.textContent = text;
-    return element;
-  };
-
-  geometry.replaceChildren(
-    svgElement('path', { d: pathThrough(planeCorners(0), true), class: 'ula-plane' }),
-    arrayGroup(size, [1, 0], 0),
-    svgElement('path', { d: pathThrough([[0, 0, -0.15], [0, 0, linkLength + 0.15]]), class: 'ula-link' }),
-    svgElement('path', { d: pathThrough(planeCorners(linkLength), true), class: 'ula-plane' }),
-    svgElement('path', { d: pathThrough([[-halfArray, 0, linkLength], [halfArray, 0, linkLength]]), class: 'ula-ghost' }),
-    svgElement('path', { d: pathThrough(ring), class: 'ula-ring' }),
-    ...(angle > 0.5 ? [svgElement('path', { d: pathThrough(arc), class: 'ula-arc' })] : []),
-    arrayGroup(size, rx, linkLength),
-    label(txLabelX, txLabelY, 'Transmit'),
-    label(rxLabelX, rxLabelY, 'Receive'),
-  );
-}
-
-const selectedSize = () => Number(document.querySelector('input[name="ula-size"]:checked').value);
-
-function update(announce = false) {
-  const size = selectedSize();
-  const angle = angleInput.valueAsNumber;
-  const angleIndex = Math.round(angle * angleSamplesPerDegree);
-  const comparison = comparisonFor(size);
-  state = { comparison, angleIndex };
-
-  angleOutput.value = `${angle}°`;
-  angleInput.setAttribute('aria-valuetext', `${angle} degrees`);
-  drawGeometry(size, angle);
-
-  if (announce) {
-    announcement.textContent = `${size} antennas per end, receiver rotated ${angle} degrees.`;
-  }
-  drawRotation();
-}
-
-angleInput.addEventListener('input', () => update());
-angleInput.addEventListener('change', () => update(true));
-for (const input of sizeInputs) input.addEventListener('change', () => update(true));
-
-/* ---------- random splits under the ceiling ---------- */
-
-const boundPlot = document.querySelector('#ula-bound-plot');
-const boundReadout = document.querySelector('#ula-bound-readout');
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const boundDraws = 1000;
-const boundState = { size: 4, draws: [], envelope: null, bound: null, frame: 0, started: false };
-const boundButton = document.querySelector('#ula-bound-redraw');
-
-// Seeded, so every reader sees the same, representative set of splits for each size.
-const splitSeeds = { 2: 247, 4: 164 };
-function mulberry32(seed) {
-  let t = seed >>> 0;
-  return () => {
-    t = (t + 0x6d2b79f5) >>> 0;
-    let r = Math.imul(t ^ (t >>> 15), 1 | t);
-    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
-    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-  };
-}
-let splitRandom = mulberry32(1);
-
-// Gamma(a) for a >= 1 (Marsaglia and Tsang), for Dirichlet samples.
-function gammaSample(a) {
-  const d = a - 1 / 3;
-  const c = 1 / Math.sqrt(9 * d);
-  for (;;) {
-    let x;
-    let v;
-    do {
-      const u1 = splitRandom() || 1e-12;
-      x = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * splitRandom());
-      v = 1 + c * x;
-    } while (v <= 0);
-    v = v * v * v;
-    const u = splitRandom();
-    if (Math.log(u) < 0.5 * x * x + d - d * v + d * Math.log(v)) return d * v;
-  }
-}
-function dirichlet(count, alpha) {
-  const g = Array.from({ length: count }, () => gammaSample(alpha));
-  const total = g.reduce((a, b) => a + b, 0);
-  return g.map((value) => value / total);
-}
-
-// One random split: r streams, gains summing to N^2 and powers summing to P, each Dirichlet(2).
-function randomSplit(size) {
-  const r = 1 + Math.floor(splitRandom() * size);
-  const gains = dirichlet(r, 2).map((x) => x * size * size);
-  const powers = dirichlet(r, 2);
-  return Float64Array.from(linearBoundSamples, (snr) => gains.reduce((rate, gain, n) => rate + log2OnePlus(gain * powers[n] * snr), 0));
-}
-
-// The bound alone, before the reader asks for random splits.
-function clearBound() {
-  const size = Number(document.querySelector('input[name="ula-bound-size"]:checked').value);
-  boundState.size = size;
-  boundState.draws = [];
-  boundState.envelope = new Float64Array(boundSamples.length);
-  boundState.bound = linearBoundSamples.map((snr) => upperBound(size, snr));
-  splitRandom = mulberry32(splitSeeds[size]);
-}
-
-function showBoundOnly() {
-  clearBound();
-  boundReadout.textContent = '';
-  drawBound();
-}
-
-function resetBound() {
-  clearBound();
-  if (reduceMotion) addDraws(boundDraws);
-  else if (!boundState.frame) boundState.frame = requestAnimationFrame(stepBound);
-  drawBound();
-}
-
-function addDraws(count) {
-  for (let k = 0; k < count && boundState.draws.length < boundDraws; k += 1) {
-    const rates = randomSplit(boundState.size);
-    boundState.draws.push(rates);
-    rates.forEach((rate, index) => { if (rate > boundState.envelope[index]) boundState.envelope[index] = rate; });
-  }
-}
-
-function stepBound() {
-  addDraws(10);
-  drawBound();
-  boundState.frame = boundState.draws.length < boundDraws ? requestAnimationFrame(stepBound) : 0;
-}
-
-function drawBound() {
-  const { draws, envelope, bound, size } = boundState;
-  if (!bound) return;
-  const chart = drawAxes(boundPlot, boundMin, boundMax, boundTicks(boundPlot), 'SNR [dB]', bound.at(-1), formatDb);
-  if (!chart) return;
-  const { context, x, y } = chart;
-  // All random curves in one faint path.
-  context.strokeStyle = 'rgba(0, 95, 89, 0.09)';
-  context.lineWidth = 1;
-  context.beginPath();
-  for (const rates of draws) {
-    rates.forEach((rate, index) => (index ? context.lineTo(x(boundSamples[index]), y(rate)) : context.moveTo(x(boundSamples[index]), y(rate))));
-  }
-  context.stroke();
-  const curve = (rates) => boundSamples.map((sample, index) => [sample, rates[index]]);
-  if (draws.length) strokeCurve(chart, curve(envelope), teal, [], 2.6);
-  strokeCurve(chart, curve(bound), ochre, [7, 4], 1.75);
-  // Where the bound switches to one more stream.
-  context.fillStyle = ink;
-  context.textAlign = 'center';
-  let start = 0;
-  const best = linearBoundSamples.map((snr) => {
-    let r = 1;
-    for (let k = 2; k <= size; k += 1) if (rankRate(size, k, snr) > rankRate(size, r, snr)) r = k;
-    return r;
-  });
-  for (let index = 1; index <= best.length; index += 1) {
-    if (index < best.length && best[index] === best[start]) continue;
-    const mid = Math.floor((start + index - 1) / 2);
-    const label = `${best[start]} stream${best[start] > 1 ? 's' : ''}`;
-    // Up and to the left of the rising curve, so the label never crosses it.
-    context.textAlign = 'right';
-    if (index - start > 4) context.fillText(label, x(boundSamples[mid]) - 6, y(bound[mid]) - 8);
-    start = index;
-  }
-  if (draws.length) {
-    const worst = Math.min(...Array.from(envelope, (rate, index) => rate / bound[index]));
-    boundReadout.textContent = `${draws.length} random splits. None exceeds the bound, and their envelope stays within ${Math.ceil(100 * (1 - worst))}% of it at every SNR.`;
-  }
-}
-
-for (const input of document.querySelectorAll('input[name="ula-bound-size"]')) {
-  input.addEventListener('change', () => (boundState.started ? resetBound() : showBoundOnly()));
-}
-// One run is enough: the seeds make it representative, so the button goes away afterwards.
-boundButton.addEventListener('click', () => {
-  boundState.started = true;
-  document.querySelector('input[name="ula-bound-size"]:checked').focus();
-  boundButton.hidden = true;
-  resetBound();
-});
-
-/* ---------- random 2x2 geometries: the two gains always add up to 4 ---------- */
-
-const sumPlot = document.querySelector('#ula-sum-plot');
-const sumReadout = document.querySelector('#ula-sum-readout');
-const sumState = { history: [], geometry: null, count: 0 };
-// The line lambda_1 + lambda_2 = 4 appears once this many geometries are on the plot.
-const SUM_REVEAL = 10;
-const linkGrey = '#a3ada8';
-
-function randomGeometry() {
-  // Units of wavelength: antennas within an S-by-S square on each plane, planes 12 apart. The
-  // aperture S varies from draw to draw (4 to 10): small apertures give nearly one stream.
-  const S = 4 * 2.5 ** Math.random();
-  const spot = (z) => [S * (Math.random() - 0.5), S * (Math.random() - 0.5), z];
-  const tx = [spot(0), spot(0)];
-  const rx = [spot(12), spot(12)];
-  // h_ij = exp(-j 2 pi r_ij), unit magnitude for every pair.
-  const phase = rx.map((r) => tx.map((t) => -2 * Math.PI * Math.hypot(r[0] - t[0], r[1] - t[1], r[2] - t[2])));
-  // H^H H = [[2, z], [conj z, 2]] with z = h_1^H h_2, so the gains are 2 +- |z|.
-  const zr = Math.cos(phase[0][1] - phase[0][0]) + Math.cos(phase[1][1] - phase[1][0]);
-  const zi = Math.sin(phase[0][1] - phase[0][0]) + Math.sin(phase[1][1] - phase[1][0]);
-  const m = Math.hypot(zr, zi);
-  return { tx, rx, phase, gains: [2 + m, Math.max(0, 2 - m)] };
-}
-
-function newGeometry() {
-  sumState.geometry = randomGeometry();
-  sumState.history.push(sumState.geometry.gains);
-  if (sumState.history.length > 400) sumState.history.shift();
-  sumState.count += 1;
-  const g = sumState.geometry.gains;
-  const n = sumState.count;
-  const pair = `Geometry ${n}: λ₁ = ${g[0].toFixed(2)} and λ₂ = ${g[1].toFixed(2)}`;
-  sumReadout.textContent = n < SUM_REVEAL
-    ? `${pair}. Generate ${SUM_REVEAL - n} more to see the pattern.`
-    : `${pair}, which add up to ${(g[0] + g[1]).toFixed(2)}.`;
-  drawSum();
-}
-
-function drawSum() {
-  const context = sumPlot.getContext('2d');
-  const width = sumPlot.clientWidth;
-  if (!context || !width || !sumState.geometry) return;
-  const density = window.devicePixelRatio || 1;
-  // Wide screens: one row. Narrow screens: geometry and clocks on top, the gains below.
-  const narrow = width < 560;
-  const W = narrow ? 460 : 720;
-  const H = narrow ? 570 : 300;
-  sumPlot.style.aspectRatio = `${W} / ${H}`;
-  const scale = width / W;
-  sumPlot.width = Math.round(width * density);
-  sumPlot.height = Math.round(width * H / W * density);
-  context.setTransform(density * scale, 0, 0, density * scale, 0, 0);
-  context.lineCap = 'round';
-  const { tx, rx, phase, gains } = sumState.geometry;
-  const label = (value, x, y, color = ink, size = 15, align = 'center', weight = '600') => {
-    context.fillStyle = color;
-    context.font = `${weight} ${size}px system-ui, sans-serif`;
-    context.textAlign = align;
-    context.textBaseline = 'middle';
-    context.fillText(value, x, y);
-  };
-  const seg = (p, q, color, w = 1, dash = []) => {
-    context.strokeStyle = color; context.lineWidth = w; context.setLineDash(dash);
-    context.beginPath(); context.moveTo(p[0], p[1]); context.lineTo(q[0], q[1]); context.stroke(); context.setLineDash([]);
-  };
-  const disc = (c, r, fill, stroke, w = 1) => {
-    context.beginPath(); context.arc(c[0], c[1], r, 0, 2 * Math.PI);
-    if (fill) { context.fillStyle = fill; context.fill(); }
-    if (stroke) { context.strokeStyle = stroke; context.lineWidth = w; context.stroke(); }
-  };
-
-  // Left: an oblique view of the two planes and the four links.
-  const P = ([x, y, z]) => [40 + z * 13.5 + y * 4.5, 140 - x * 10.5 + y * 3.7];
-  for (const z of [0, 12]) {
-    const corners = [[-5.4, -5.4], [5.4, -5.4], [5.4, 5.4], [-5.4, 5.4]].map(([x, y]) => P([x, y, z]));
-    context.beginPath(); corners.forEach((c, i) => (i ? context.lineTo(c[0], c[1]) : context.moveTo(c[0], c[1]))); context.closePath();
-    context.fillStyle = 'rgba(0, 95, 89, 0.05)'; context.fill(); context.strokeStyle = grid; context.lineWidth = 1; context.stroke();
-  }
-  rx.forEach((r) => tx.forEach((t) => seg(P(t), P(r), linkGrey, 1.3)));
-  // Each label goes on the side away from its partner, so close pairs stay readable.
-  const away = (pts, k) => (P(pts[k])[1] <= P(pts[1 - k])[1] ? -12 : 13);
-  tx.forEach((t, j) => { disc(P(t), 6.5, ink, '#fff', 1.4); label(`T${j + 1}`, P(t)[0] - 14, P(t)[1] + away(tx, j)); });
-  rx.forEach((r, i) => { disc(P(r), 6.5, '#fff', ink, 2); label(`R${i + 1}`, P(r)[0] + 15, P(r)[1] + away(rx, i)); });
-  label('Transmit', P([0, 0, 0])[0], 278, ink, 15, 'center', '500');
-  label('Receive', P([0, 0, 12])[0], 278, ink, 15, 'center', '500');
-
-  // Middle: the four entries as clocks, row R_i, column T_j.
-  const cx0 = narrow ? 312 : 330; const cy0 = 110; const step = 88; const rad = 34;
-  for (let j = 0; j < 2; j += 1) label(`T${j + 1}`, cx0 + j * step, 50);
-  for (let i = 0; i < 2; i += 1) {
-    label(`R${i + 1}`, cx0 - 58, cy0 + i * step);
-    for (let j = 0; j < 2; j += 1) {
-      const c = [cx0 + j * step, cy0 + i * step];
-      disc(c, rad, '#fff', grid, 1.3);
-      for (let k = 0; k < 12; k += 1) {
-        const t = k * Math.PI / 6;
-        seg([c[0] + 0.82 * rad * Math.cos(t), c[1] + 0.82 * rad * Math.sin(t)], [c[0] + 0.95 * rad * Math.cos(t), c[1] + 0.95 * rad * Math.sin(t)], grid, 1);
-      }
-      const t = phase[i][j];
-      seg(c, [c[0] + 0.8 * rad * Math.cos(t), c[1] - 0.8 * rad * Math.sin(t)], ink, 3);
-      disc(c, 3, ink);
-    }
-  }
-
-  // Right: the gains (lambda_1, lambda_2) on the line where they add up to 4.
-  const x0 = narrow ? 140 : 492; const y0 = narrow ? 530 : 250; const unit = 46;
-  const X = (v) => x0 + unit * v;
-  const Y = (v) => y0 - unit * v;
-  context.font = '500 13px system-ui, sans-serif';
-  for (let v = 0; v <= 4; v += 1) {
-    seg([X(v), Y(0)], [X(v), Y(4.4)], v ? grid : ink, 1);
-    seg([X(0), Y(v)], [X(4.4), Y(v)], v ? grid : ink, 1);
-    if (v) { label(String(v), X(v), y0 + 14, ink, 13, 'center', '500'); label(String(v), x0 - 10, Y(v), ink, 13, 'right', '500'); }
-  }
-  label('λ₁', X(4.4) + 12, y0, ink, 15);
-  label('λ₂', x0, Y(4.4) - 14, ink, 15);
-  if (sumState.count >= SUM_REVEAL) {
-    seg([X(4), Y(0)], [X(2), Y(2)], 'rgba(0, 95, 89, 0.7)', 2.4);
-    seg([X(2), Y(2)], [X(0), Y(4)], 'rgba(0, 95, 89, 0.45)', 1.6, [5, 5]);
-    label('λ₁ + λ₂ = 4', X(2.25) + 6, Y(2.25) - 12, teal, 13, 'left');
-    label('4 + 0', X(4) + 6, Y(0) - 14, ink, 12, 'left', '500');
-    label('2 + 2', X(2) - 8, Y(2) + 2, ink, 12, 'right', '500');
-  }
-  sumState.history.slice(0, -1).forEach((g) => disc([X(g[0]), Y(g[1])], 3, 'rgba(0, 95, 89, 0.45)'));
-  disc([X(gains[0]), Y(gains[1])], 6.5, ochre, '#fff', 1.6);
-}
-
-document.querySelector('#ula-sum-new').addEventListener('click', newGeometry);
-
-function drawCharts() {
-  drawSnrComparison();
-  drawRotation();
-  drawBound();
-  drawSum();
-}
-
-if ('ResizeObserver' in window) {
-  const observer = new ResizeObserver(drawCharts);
-  observer.observe(snrPlot);
-  observer.observe(rotationPlot);
-  observer.observe(boundPlot);
-  observer.observe(sumPlot);
-} else {
-  window.addEventListener('resize', drawCharts);
-}
-drawSnrComparison();
-update();
-// Start with a few geometries, so the plane is visible at once.
-newGeometry();
-// The random splits wait for the reader to ask for them.
-showBoundOnly();
