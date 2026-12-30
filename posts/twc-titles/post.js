@@ -23,27 +23,17 @@
     return lines.filter(Boolean).map(s => s.trimEnd());
   }
 
-  // Rows of hills. A row [name, share] is the share of the titles in every year. All rows have one scale, and the
-  // highest hill is `tall` pixels high. A blue handle picks the year whose shares are on the right, the largest in bold.
-  function hills(id, label, year, rows, { tall, unit = 'share of titles', format = percent }) {
+  // A figure over the years, with a blue handle that picks one. body({ w, x0, X, now, years }) returns the height at which
+  // the drawing ends and the drawing, which starts at 22.
+  function chart(id, label, year, unit, body) {
     const n = year.max - year.min, axis = {};
     const figure = drawing(id, label, w => {
       const wide = w > 520, x0 = wide ? 196 : 132, x1 = w - (wide ? 74 : 56), X = i => x0 + i / n * (x1 - x0), now = year.value - year.min;
-      const all = rows().map(([name, share]) => [wrap(name, x0 - 10), range(n + 1).map(i => share(year.min + i))]);
-      const most = Math.max(...all.map(row => row[1][now])), k = tall / (Math.max(...all.flatMap(row => row[1])) || 1);
-      let y = 22, out = text(Math.min(x0, x1 - 7.8 * unit.length), 14, unit, 'start', 't') + text(w, 14, String(year.value), 'end');
-      for (const [name, v] of all) {
-        const top = v[now] > most - 1e-9;
-        y += Math.max(k * Math.max(...v), 20 * name.length) + 10;
-        const hill = line(v.map((s, i) => [X(i), y - k * s]));
-        out += `<path class="gap" d="${hill}V${y}H${x0}Z"/>` + path(`M${x0} ${y}H${x1}`, 'thin') + path(hill, top ? 'bold' : '')
-          + name.map((s, i) => text(0, y - 20 * (name.length - 1 - i), s, 'start', top ? 'lead' : 't')).join('') + text(w, y, format(v[now]), 'end');
-      }
-      y += 16;
+      const [end, inner] = body({ w, x0, x1, X, now, years: range(n + 1).map(i => year.min + i) }), y = end + 16;
       const every = range(n + 1).find(d => d && n % d === 0 && d / n * (x1 - x0) >= 52);
       Object.assign(axis, { x0, x1 });
       dial.at(X(now), y);
-      return [y + 30, out + path(`M${X(now)} 22V${y}`, 'thin') + path(`M${x0} ${y}H${x1}`)
+      return [y + 30, text(Math.min(x0, x1 - 7.8 * unit.length), 14, unit, 'start', 't') + text(w, 14, String(year.value), 'end') + inner + path(`M${X(now)} 22V${y}`, 'thin') + path(`M${x0} ${y}H${x1}`)
         + range(n / every + 1).map(i => path(`M${X(i * every)} ${y}v5`) + text(X(i * every), y + 25, String(year.min + i * every), 'middle')).join('')];
     });
     const dial = grip(figure.svg, {
@@ -53,6 +43,51 @@
     year.watch(() => figure.redraw());
     document.fonts.ready.then(() => figure.redraw()); // the names were measured in another font
     return figure;
+  }
+
+  // Rows of hills. A row [name, share] is the share of the titles in every year. All rows have one scale, and the
+  // highest hill is `tall` pixels high. The shares of the year are on the right, the largest in bold.
+  function hills(id, label, year, rows, { tall, unit = 'share of titles', format = percent }) {
+    return chart(id, label, year, unit, ({ w, x0, x1, X, now, years }) => {
+      const all = rows().map(([name, share]) => [wrap(name, x0 - 10), years.map(share)]);
+      const most = Math.max(...all.map(row => row[1][now])), k = tall / (Math.max(...all.flatMap(row => row[1])) || 1);
+      let y = 22, out = '';
+      for (const [name, v] of all) {
+        const top = v[now] > most - 1e-9;
+        y += Math.max(k * Math.max(...v), 20 * name.length) + 10;
+        const hill = line(v.map((s, i) => [X(i), y - k * s]));
+        out += `<path class="gap" d="${hill}V${y}H${x0}Z"/>` + path(`M${x0} ${y}H${x1}`, 'thin') + path(hill, top ? 'bold' : '')
+          + name.map((s, i) => text(0, y - 20 * (name.length - 1 - i), s, 'start', top ? 'lead' : 't')).join('') + text(w, y, format(v[now]), 'end');
+      }
+      return [y, out];
+    });
+  }
+
+  // Shares that add up to 100%, stacked from the top. A row is [name, share, kind of its band]. The names are beside the
+  // bands of the first year, and the shares beside those of the year picked, the largest in bold.
+  function stack(id, label, year, rows, { tall, unit }) {
+    const top = 26, room = 22, swatch = y => `M1 ${(y - 12).toFixed(1)}h13v13h-13Z`; // the shade of a band, beside its name
+    // The middles of the bands of year i, moved apart where a band is too thin for a line of text.
+    const middles = (all, i) => {
+      let sum = 0;
+      const y = all.map(([, v]) => { sum += v[i]; return top + tall * (sum - v[i] / 2) + 6; });
+      y.forEach((_, j) => { if (j) y[j] = Math.max(y[j], y[j - 1] + room); });
+      for (let j = y.length - 1; j >= 0; j--) y[j] = Math.min(y[j], top + tall - (y.length - 1 - j) * room);
+      return y;
+    };
+    return chart(id, label, year, unit, ({ w, x0, x1, X, now, years }) => {
+      const all = rows.map(([name, share, kind]) => [name, years.map(share), kind]), most = Math.max(...all.map(row => row[1][now]));
+      const names = middles(all, 0), shares = middles(all, now), above = years.map(() => 0);
+      let out = '';
+      all.forEach(([name, v, kind], j) => {
+        const lead = v[now] > most - 1e-9 ? 'lead' : '', edge = () => above.map((s, i) => [X(i), top + tall * s]), upper = edge();
+        v.forEach((s, i) => { above[i] += s; });
+        const lower = edge();
+        out += `<path class="${kind}" d="${line([...upper, ...lower.reverse()])}Z"/>` + (j ? path(line(upper)) : '')
+          + `<path class="${kind}" d="${swatch(names[j])}"/>` + path(swatch(names[j]), 'thin') + text(21, names[j], name, 'start', lead || 't') + text(w, shares[j], percent(v[now]), 'end');
+      });
+      return [top + tall, out + path(`M${x0} ${top}H${x1}V${top + tall}H${x0}Z`, 'thin') + text(x0 - 8, top + 6, '100%', 'end') + text(x0 - 8, top + tall + 5, '0%', 'end')];
+    });
   }
 
   /* ---------- the most common keyword of each year ---------- */
@@ -82,7 +117,8 @@
   const surfaces = of('RIS / IRS'), rest = surfaces.map((all, i) => all - ris[i] - irs[i]), named = quantity(2021, { min: 2019, max: last });
   number('named', named, { label: 'Year', px: 30 });
   named.watch(year => { show('ris', percent(share(ris, surfaces)(year))); show('irs', percent(share(irs, surfaces)(year))); });
-  hills('fig-names', 'The share of the titles on these surfaces that say RIS, IRS, or something else, for every year from 2019 to 2026', named, () => [['RIS', ris], ['IRS', irs], ['other names', rest]].map(([name, some]) => [name, share(some, surfaces)]), { tall: 66, unit: 'share of these titles' });
+  stack('fig-names', 'The titles on these surfaces, divided into those that say IRS, RIS, or something else, for every year from 2019 to 2026', named,
+    [['IRS', share(irs, surfaces), 'none'], ['other names', share(rest, surfaces), 'dark'], ['RIS', share(ris, surfaces), 'gap']], { tall: 190, unit: 'share of these titles' });
 
   /* ---------- any keyword ---------- */
 

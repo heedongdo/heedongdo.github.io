@@ -2,6 +2,7 @@
 
 /* A blue word that opens a list. A long word is cut off on a phone. */
 .pick { position: relative; display: inline-flex; max-width: calc(100% - .4em); text-indent: 0; }
+.text p:has(.pick) { text-align: left; } /* a long word would stretch the line before it */
 .pick button { all: unset; display: flex; align-items: baseline; min-width: 0; color: var(--pen); border-radius: 1px; cursor: pointer; }
 .pick button:focus-visible { outline: 2px solid var(--pen); outline-offset: 3px; }
 .pick button::after { content: "▾"; margin-left: .3em; font-size: .8em; }
@@ -23,6 +24,10 @@
 
 /* The largest value of a year. */
 .fig text.lead { font: 700 16px var(--head); }
+
+/* The bands of a stack, besides .gap. */
+.fig .none, .fig .dark { stroke: none; }
+.fig .dark { fill: #a3a3a3; }
 
 /* The top of a paper's first page, as IEEE sets it, on a pile of papers. */
 .sheet { position: relative; margin: 24px 12px 0 0; padding: 14px 18px 34px; background: #fff; border: 1px solid; box-shadow: 5px 5px 0 -1px #fff, 5px 5px, 10px 10px 0 -1px #fff, 10px 10px; font: 17px/1.35 "Times New Roman", Times, "Liberation Serif", serif; text-align: center; }
