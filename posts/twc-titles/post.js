@@ -4,7 +4,7 @@
 
 (() => {
   const { $, show, percent, clamp, range, quantity, number, line, path, text, drawing, grip } = Book;
-  const { first, titles, keywords, counts, groups, ai, ris, irs, free, comp, mine, sample, rev } = TWC;
+  const { first, titles, keywords, counts, groups, ai, ris, irs, free, comp, coop, mine, sample, rev } = TWC;
   const last = first + titles.length - 1, of = name => counts[keywords.indexOf(name)];
   const share = (some, all = titles) => year => some[year - first] / all[year - first];
   const finer = x => (100 * x).toFixed(1) + '%', sum = all => all.reduce((a, b) => a + b), comma = n => n.toLocaleString('en-US');
@@ -122,11 +122,11 @@
 
   /* ---------- CoMP or cell-free ---------- */
 
-  const joint = of('Cell-free / CoMP'), others = joint.map((all, i) => all - free[i] - comp[i]), joined = quantity(last, { min: 2011, max: last });
+  const joint = of('Cell-free / CoMP'), others = joint.map((all, i) => all - free[i] - comp[i] - coop[i]), joined = quantity(last, { min: 2011, max: last });
   number('joined', joined, { label: 'Year', px: 24, stops: [2011, 2016, 2019, 2020, 2023, 2026] });
   joined.watch(year => { show('free', percent(share(free, joint)(year))); show('comp', percent(share(comp, joint)(year))); });
-  stack('fig-cells', 'The titles on base stations that serve users together, divided into those that say CoMP, cell-free, or something else, for every year from 2011 to 2026', joined,
-    [['other names', share(others, joint), 'none'], ['CoMP', share(comp, joint), 'dark'], ['cell-free', share(free, joint), 'gap']], { tall: 190, unit: 'share of these titles' });
+  stack('fig-cells', 'The titles on base stations that serve users together, divided into those that say cooperation, CoMP, cell-free, or something else, for every year from 2011 to 2026', joined,
+    [['other names', share(others, joint), 'none'], ['cooperation', share(coop, joint), 'mid'], ['CoMP', share(comp, joint), 'dark'], ['cell-free', share(free, joint), 'gap']], { tall: 190, unit: 'share of these titles' });
 
   /* ---------- any keyword ---------- */
 
