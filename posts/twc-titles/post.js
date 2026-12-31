@@ -4,7 +4,7 @@
 
 (() => {
   const { $, show, percent, clamp, range, quantity, number, line, path, text, drawing, grip } = Book;
-  const { first, titles, keywords, counts, groups, ai, ris, irs, free, comp, coop, mine, sample, rev } = TWC;
+  const { first, titles, keywords, counts, groups, ai, ris, irs, per, mine, sample, rev } = TWC;
   const last = first + titles.length - 1, of = name => counts[keywords.indexOf(name)];
   const share = (some, all = titles) => year => some[year - first] / all[year - first];
   const finer = x => (100 * x).toFixed(1) + '%', sum = all => all.reduce((a, b) => a + b), comma = n => n.toLocaleString('en-US');
@@ -63,8 +63,8 @@
     });
   }
 
-  // Shares that add up to 100%, stacked from the top. A row is [name, share, kind of its band]; a | in a name starts a second line. The names are beside the
-  // bands of the first year, and the shares beside those of the year picked, the largest in bold.
+  // Shares that add up to 100%, stacked from the top. A row is [name, share, kind of its band]. The names are beside the bands
+  // of the first year, and the shares beside those of the year picked, the largest in bold.
   function stack(id, label, year, rows, { tall, unit }) {
     const top = 26, room = 22, swatch = y => `M1 ${(y - 12).toFixed(1)}h13v13h-13Z`; // the shade of a band, beside its name
     // The middles of the bands of year i, moved apart where a band is too thin for a line of text.
@@ -84,7 +84,7 @@
         v.forEach((s, i) => { above[i] += s; });
         const lower = edge();
         out += `<path class="${kind}" d="${line([...upper, ...lower.reverse()])}Z"/>` + (j ? path(line(upper)) : '')
-          + `<path class="${kind}" d="${swatch(names[j])}"/>` + path(swatch(names[j]), 'thin') + name.split('|').map((part, k, { length }) => text(21, names[j] + 18 * (k - (length - 1) / 2), part, 'start', lead || 't')).join('') + text(w, shares[j], percent(v[now]), 'end');
+          + `<path class="${kind}" d="${swatch(names[j])}"/>` + path(swatch(names[j]), 'thin') + text(21, names[j], name, 'start', lead || 't') + text(w, shares[j], percent(v[now]), 'end');
       });
       return [top + tall, out + path(`M${x0} ${top}H${x1}V${top + tall}H${x0}Z`, 'thin') + text(x0 - 8, top + 6, '100%', 'end') + text(x0 - 8, top + tall + 5, '0%', 'end')];
     });
@@ -118,15 +118,15 @@
   number('named', named, { label: 'Year', px: 30 });
   named.watch(year => { show('ris', percent(share(ris, surfaces)(year))); show('irs', percent(share(irs, surfaces)(year))); });
   stack('fig-names', 'The titles on these surfaces, divided into those that say IRS, RIS, or something else, for every year from 2019 to 2026', named,
-    [['IRS', share(irs, surfaces), 'none'], ['other names', share(rest, surfaces), 'dark'], ['RIS', share(ris, surfaces), 'gap']], { tall: 190, unit: 'share of these titles' });
+    [['IRS', share(irs, surfaces), 'dark'], ['other names', share(rest, surfaces), 'none'], ['RIS', share(ris, surfaces), 'gap']], { tall: 190, unit: 'share of these titles' });
 
-  /* ---------- CoMP or cell-free ---------- */
+  /* ---------- keywords per paper ---------- */
 
-  const joint = of('Cell-free / CoMP'), others = joint.map((all, i) => all - free[i] - comp[i] - coop[i]), joined = quantity(last, { min: 2011, max: last });
-  number('joined', joined, { label: 'Year', px: 24, stops: [2011, 2016, 2019, 2020, 2023, 2026] });
-  joined.watch(year => { show('free', percent(share(free, joint)(year))); show('comp', percent(share(comp, joint)(year))); });
-  stack('fig-cells', 'The titles on cooperation among base stations, divided into those that say cooperation or coordination, CoMP, cell-free, or something else, for every year from 2011 to 2026', joined,
-    [['other names', share(others, joint), 'none'], ['cooperation,|coordination', share(coop, joint), 'mid'], ['CoMP', share(comp, joint), 'dark'], ['cell-free', share(free, joint), 'gap']], { tall: 190, unit: 'share of these titles' });
+  const found = titles.map((_, i) => sum(counts.map(row => row[i]))), crowd = quantity(2025, { min: first, max: last });
+  number('crowd', crowd, { label: 'Year', px: 12, stops: [2002, 2008, 2014, 2020, 2025] });
+  crowd.watch(year => show('mean', share(found)(year).toFixed(1)));
+  stack('fig-per', 'The titles divided by how many keywords they have, from none to four or more, for every year from 2002 to 2026', crowd,
+    ['no keyword', 'one', 'two', 'three', 'more'].map((name, i) => [name, share(per[i]), ['none', 'gap', 'mid', 'dark', 'deep'][i]]), { tall: 190, unit: 'share of titles' });
 
   /* ---------- any keyword ---------- */
 

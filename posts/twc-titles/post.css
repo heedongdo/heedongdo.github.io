@@ -26,9 +26,10 @@
 .fig text.lead { font: 700 16px var(--head); }
 
 /* The bands of a stack, besides .gap. */
-.fig .none, .fig .mid, .fig .dark { stroke: none; }
+.fig .none, .fig .mid, .fig .dark, .fig .deep { stroke: none; }
 .fig .mid { fill: #c6c6c6; }
 .fig .dark { fill: #a3a3a3; }
+.fig .deep { fill: #7d7d7d; }
 
 /* The top of a paper's first page, as IEEE sets it, on a pile of papers. */
 .sheet { position: relative; margin: 24px 12px 0 0; padding: 14px 18px 34px; background: #fff; border: 1px solid; box-shadow: 5px 5px 0 -1px #fff, 5px 5px, 10px 10px 0 -1px #fff, 10px 10px; font: 17px/1.35 "Times New Roman", Times, "Liberation Serif", serif; text-align: center; }
