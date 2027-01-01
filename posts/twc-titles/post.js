@@ -134,10 +134,10 @@
 
   /* ---------- the number of authors ---------- */
 
-  const joined = quantity(last, { min: first, max: last }), TEAMS = ['1 author', '2', '3', '4', '5', '6–9', '10+'].map((name, i) => [name, share(teams[i]), `tint${i}`]);
+  const joined = quantity(last, { min: first, max: last }), TEAMS = ['1 author', '2', '3', '4', '5', '6', '7', '8', '9', '10+'].map((name, i) => [name, share(teams[i]), `tint${i}`]);
   number('joined', joined, { label: 'Year', px: 12, stops: [2002, 2008, 2014, 2020, 2026] });
-  joined.watch(year => { show('average', share(authors)(year).toFixed(1)); show('large', percent(TEAMS[5][1](year) + TEAMS[6][1](year))); });
-  stack('fig-authors', 'The papers, divided by their number of authors, for every year from 2002 to 2026', joined, 'share of papers', TEAMS, 250);
+  joined.watch(year => { show('average', share(authors)(year).toFixed(1)); show('large', percent(sum(TEAMS.slice(5).map(([, part]) => part(year))))); });
+  stack('fig-authors', 'The papers, divided by their number of authors, for every year from 2002 to 2026', joined, 'share of papers', TEAMS, 280);
 
   /* ---------- the map ---------- */
 
