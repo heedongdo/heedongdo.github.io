@@ -4,7 +4,7 @@
 
 (() => {
   const { $, show, percent, clamp, range, quantity, number, line, path, text, drawing, grip } = Book;
-  const { first, titles, keywords, counts, groups, ai, ris, irs, per, words, lengths, mine, sample, rev } = TWC;
+  const { first, titles, keywords, counts, groups, ai, ris, irs, mine, sample, rev } = TWC;
   const last = first + titles.length - 1, of = name => counts[keywords.indexOf(name)];
   const share = (some, all = titles) => year => some[year - first] / all[year - first];
   const finer = x => (100 * x).toFixed(1) + '%', sum = all => all.reduce((a, b) => a + b), comma = n => n.toLocaleString('en-US');
@@ -119,20 +119,6 @@
   named.watch(year => { show('ris', percent(share(ris, surfaces)(year))); show('irs', percent(share(irs, surfaces)(year))); });
   stack('fig-names', 'The titles on these surfaces, divided into those that say IRS, RIS, or something else, for every year from 2019 to 2026', named,
     [['IRS', share(irs, surfaces), 'dark'], ['other names', share(rest, surfaces), 'none'], ['RIS', share(ris, surfaces), 'gap']], { tall: 190, unit: 'share of these titles' });
-
-  /* ---------- keywords per paper, and words per title ---------- */
-
-  const found = titles.map((_, i) => sum(counts.map(row => row[i]))), crowd = quantity(2025, { min: first, max: last });
-  number('crowd', crowd, { label: 'Year', px: 12, stops: [2002, 2008, 2014, 2020, 2025] });
-  crowd.watch(year => show('mean', share(found)(year).toFixed(1)));
-  stack('fig-per', 'The titles divided by how many keywords they have, from none to four or more, for every year from 2002 to 2026', crowd,
-    ['none', 'one', 'two', 'three', 'more'].map((name, i) => [name, share(per[i]), ['none', 'gap', 'mid', 'dark', 'deep'][i]]), { tall: 190, unit: 'share of titles, by keywords' });
-
-  // The same year as above, so that the two figures move together.
-  number('sized', crowd, { label: 'Year', px: 12, stops: [2002, 2008, 2014, 2020, 2025] });
-  crowd.watch(year => show('length', share(words)(year).toFixed(1)));
-  stack('fig-length', 'The titles divided by how many words they have, from up to 7 to more than 13, for every year from 2002 to 2026', crowd,
-    ['up to 7', '8 to 10', '11 to 13', 'more'].map((name, i) => [name, share(lengths[i]), ['gap', 'mid', 'dark', 'deep'][i]]), { tall: 190, unit: 'share of titles, by words' });
 
   /* ---------- any keyword ---------- */
 
