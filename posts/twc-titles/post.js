@@ -1,11 +1,11 @@
 'use strict';
 
-/* The figures of post.html: three charts over the years, and a map of the keywords with one paper of each. The counts are in
+/* The figures of post.html: four charts over the years, and a map of the keywords with one paper of each. The counts are in
    post-data.js, and all papers in post-titles.json. */
 
 (() => {
   const { $, show, percent, clamp, range, quantity, number, line, path, text, drawing, grip } = Book;
-  const { first, titles, keywords, counts, groups, ai, ris, irs, mine, sample, rev } = TWC;
+  const { first, titles, keywords, counts, groups, ai, ris, irs, teams, authors, mine, sample, rev } = TWC;
   const last = first + titles.length - 1, of = name => counts[keywords.indexOf(name)];
   const share = (some, all = titles) => year => some[year - first] / all[year - first];
   const finer = x => (100 * x).toFixed(1) + '%', sum = all => all.reduce((a, b) => a + b), comma = n => n.toLocaleString('en-US');
@@ -131,6 +131,13 @@
   named.watch(year => { show('ris', percent(share(ris, surfaces)(year))); show('irs', percent(share(irs, surfaces)(year))); });
   stack('fig-names', 'The titles on these surfaces, divided into those that say IRS, RIS, or something else, for every year from 2019 to 2026', named, 'share of these titles',
     [['IRS', share(irs, surfaces), 'dark'], ['other names', share(rest, surfaces), 'none'], ['RIS', share(ris, surfaces), 'gap']], 190);
+
+  /* ---------- the number of authors ---------- */
+
+  const joined = quantity(last, { min: first, max: last }), TEAMS = ['1 author', '2', '3', '4', '5', '6–9', '10+'].map((name, i) => [name, share(teams[i]), `tint${i}`]);
+  number('joined', joined, { label: 'Year', px: 12, stops: [2002, 2008, 2014, 2020, 2026] });
+  joined.watch(year => { show('average', share(authors)(year).toFixed(1)); show('large', percent(TEAMS[5][1](year) + TEAMS[6][1](year))); });
+  stack('fig-authors', 'The papers, divided by their number of authors, for every year from 2002 to 2026', joined, 'share of papers', TEAMS, 250);
 
   /* ---------- the map ---------- */
 

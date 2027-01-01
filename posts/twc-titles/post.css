@@ -31,6 +31,8 @@
 /* The bands of a stack, besides .gap. */
 .fig .none, .fig .dark { stroke: none; }
 .fig .dark { fill: #a3a3a3; }
+.fig [class^="tint"] { stroke: none; } /* from 1 author to 10 or more */
+.fig .tint0 { fill: #fff; } .fig .tint1 { fill: #ededed; } .fig .tint2 { fill: #d6d6d6; } .fig .tint3 { fill: #bcbcbc; } .fig .tint4 { fill: #9e9e9e; } .fig .tint5 { fill: #7a7a7a; } .fig .tint6 { fill: #2e2e2e; }
 
 /* The top of a paper's first page, as IEEE sets it, on a pile of papers. */
 .sheet { position: relative; margin: 24px 12px 0 0; padding: 14px 18px 34px; background: #fff; border: 1px solid; box-shadow: 5px 5px 0 -1px #fff, 5px 5px, 10px 10px 0 -1px #fff, 10px 10px; font: 17px/1.35 "Times New Roman", Times, "Liberation Serif", serif; text-align: center; }
