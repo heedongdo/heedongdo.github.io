@@ -1,26 +1,28 @@
 /* What post.html and keywords.html need beyond book.css. */
 
-/* A blue word that opens a list. A long word is cut off on a phone. */
-.pick { position: relative; display: inline-flex; max-width: calc(100% - .4em); text-indent: 0; }
-.text p:has(.pick) { text-align: left; } /* a long word would stretch the line before it */
-.pick button { all: unset; display: flex; align-items: baseline; min-width: 0; color: var(--pen); border-radius: 1px; cursor: pointer; }
-.pick button:focus-visible { outline: 2px solid var(--pen); outline-offset: 3px; }
-.pick button::after { content: "▾"; margin-left: .3em; font-size: .8em; }
-.pick button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pick button span, .text .ask { text-decoration: underline dotted 1px; text-underline-offset: .24em; }
-.pick button:hover span, .pick [aria-expanded="true"] span, .text .ask:hover { text-decoration-style: solid; }
-
-/* The list, set like the index of a book. The name of a group stays in sight. */
-.list { position: absolute; z-index: 4; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--ink) #fff; padding-bottom: 10px; background: #fff; border: 1px solid var(--ink); font-size: 17px; line-height: 1.3; text-align: left; white-space: normal; hyphens: manual; user-select: none; -webkit-user-select: none; }
-.list .group { display: block; }
-.list .kind { position: sticky; top: 0; display: flex; justify-content: space-between; gap: 1.2em; padding: 13px 14px 5px; background: #fff; font: 700 13.5px/1.3 var(--head); letter-spacing: .03em; text-transform: uppercase; }
-.list .kind::after { content: "titles"; font: 14px/1.3 var(--text); letter-spacing: 0; text-transform: none; }
-.list .entry { display: flex; justify-content: space-between; align-items: baseline; gap: 1.2em; padding: 3px 14px; cursor: pointer; }
-.list .group:not([role]) { padding-top: 10px; }
-.list .is-at { background: var(--shade); }
-.list [aria-selected="true"] > :first-child { font: 700 .97em/1.3 var(--head); }
-@media (pointer: coarse) { .list .entry { padding-block: 8px; } }
-.text .ask { margin: 0; border: 0; text-indent: 0; }
+/* The map, as wide as the page. A blue circle leads to another place. */
+.map { margin: 30px 0 0 calc(-1 * var(--side) - var(--gap)); }
+.map .limb { stroke: #cdcdcd; stroke-linecap: butt; }
+.map .box { fill: #fff; }
+.map text.name { font: 700 18px var(--head); }
+.map .go { cursor: pointer; }
+.map .go .hit { fill: transparent; stroke: none; }
+.map .go .knob { fill: #fff; stroke: var(--pen); stroke-width: 1.7; }
+.map .go:hover .knob, .map .go:focus-visible .knob { fill: var(--pen); }
+.map .go:hover text { text-decoration: underline; }
+.map .go:focus { outline: 0; }
+.map .go:focus-visible .knob { stroke-width: 8; stroke-opacity: .55; }
+.map + .paper .sheet { margin-top: 0; }
+.paper.is-none { visibility: hidden; }
+.paper.is-late > * { opacity: .3; transition: opacity .2s .25s; } /* only if the titles take long to load */
+@media (prefers-reduced-motion: no-preference) {
+  .map .is-new .name { animation: come .4s ease-out; }
+  .map .is-new .limb { animation: grow .5s ease-out; }
+  .map .is-new .go:not([data-to="draw"]), .map .is-new .hill, .map .is-new .grip { animation: appear .5s ease-out; }
+}
+@keyframes come { from { transform: translate(var(--x), var(--y)); } }
+@keyframes grow { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes appear { from { opacity: 0; } 40% { opacity: 0; } }
 
 /* The largest value of a year. */
 .fig text.lead { font: 700 16px var(--head); }
@@ -51,6 +53,7 @@
 .cv .note { font-style: italic; }
 
 @media (max-width: 760px) {
+  .map { margin-left: 0; }
   .paper { display: flex; flex-direction: column; }
   .paper .ref { order: 1; margin: 14px 0 0; }
   .sheet { padding: 12px 13px 26px; font-size: 16px; }
@@ -58,8 +61,5 @@
   .sheet .title { margin: 20px 0 12px; font-size: 25px; }
 }
 @media print {
-  .pick button span { text-decoration: none; }
-  .pick button::after { content: none; }
-  .list { display: none; }
-  .confetti { display: none; }
+  .confetti, .map [data-to="draw"] { display: none; }
 }

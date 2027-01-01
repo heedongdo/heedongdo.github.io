@@ -1,26 +1,39 @@
 'use strict';
 
-/* The figures of post.html, and the random paper. The counts are in post-data.js. */
+/* The figures of post.html: three charts over the years, and a map of the keywords with one paper of each. The counts are in
+   post-data.js, and all papers in post-titles.json. */
 
 (() => {
   const { $, show, percent, clamp, range, quantity, number, line, path, text, drawing, grip } = Book;
-  const { first, titles, keywords, counts, groups, ai, ris, irs, mine, sample, rev } = TWC;
+  const { first, titles, keywords, counts, groups, ai, ris, irs, near, mine, ours, sample, rev } = TWC;
   const last = first + titles.length - 1, of = name => counts[keywords.indexOf(name)];
   const share = (some, all = titles) => year => some[year - first] / all[year - first];
   const finer = x => (100 * x).toFixed(1) + '%', sum = all => all.reduce((a, b) => a + b), comma = n => n.toLocaleString('en-US');
   const make = (tag, name, ...inner) => { const el = document.createElement(tag); el.className = name; el.append(...inner); return el; };
   const set = (el, attributes) => { for (const name in attributes) el.setAttribute(name, attributes[name]); return el; };
 
-  // Breaks a name into lines of at most `room` pixels, as wide as they are in bold, so that a name keeps its lines when it
-  // takes the lead. A word too long for a line breaks after a hyphen.
-  const ruler = document.createElement('canvas').getContext('2d');
-  function wrap(name, room) {
-    ruler.font = '700 16px "Computer Modern", Georgia, serif'; // .lead
-    const fits = s => ruler.measureText(s.trimEnd()).width <= room, lines = [''];
-    for (const piece of name.match(/\S+ ?/g).flatMap(word => fits(word) ? word : word.match(/[^-]+-?/g))) {
-      if (fits(lines[lines.length - 1] + piece)) lines[lines.length - 1] += piece; else lines.push(piece);
+  // Breaks a name into lines of at most `room` pixels: as few as possible, then rather after a slash or before a parenthesis
+  // than between other words, and after a hyphen only if need be, then of like width. A number after the name is marked by "_",
+  // and stays with the last word if it can. Names are measured in bold, so that they keep their lines when they take the lead.
+  const BOLD = '700 16px "Computer Modern", Georgia, serif', ruler = document.createElement('canvas').getContext('2d'), known = new Map();
+  document.fonts.ready.then(() => known.clear()); // measured in another font
+  function wrap(name, room, font = BOLD, number = '') {
+    const wide = s => {
+      if (!known.has(font + s)) { ruler.font = s[0] === '_' ? '17px Euler, Concrete, Georgia, serif' : font; known.set(font + s, ruler.measureText(s.replace('_', '')).width); }
+      return known.get(font + s);
+    };
+    const bits = (number ? `${name} _${number}` : name).match(/[^\s-]*-(?=\S)|\S+(?: [/&])? ?/g), n = bits.length, best = { [n]: [0, []] };
+    const price = j => {
+      const before = bits[j - 1], [open, shut] = ['(', ')'].map(c => bits.slice(0, j).join('').split(c).length);
+      return j === n ? 0 : bits[j][0] === '_' || before.endsWith('-') ? 30 : open === shut && (/[/&] $/.test(before) || bits[j][0] === '(') ? 0 : 10;
+    };
+    for (let i = n - 1; i >= 0; i--) for (let j = i + 1, across = 0; j <= n; j++) {
+      across += wide(bits[j - 1]);
+      const free = room - across + (bits[j - 1].endsWith(' ') ? wide(' ') : 0), cost = 1e4 + price(j) + 10 * (free / room) ** 2 + best[j][0];
+      if (free < 0 && j > i + 1) break;
+      if (!best[i] || cost < best[i][0]) best[i] = [cost, [bits.slice(i, j).join('').trimEnd(), ...best[j][1]]];
     }
-    return lines.filter(Boolean).map(s => s.trimEnd());
+    return best[0][1];
   }
 
   // A figure over the years, with a blue handle that picks one. body({ w, x0, X, now, years }) returns the height at which
@@ -42,22 +55,21 @@
     });
     year.watch(() => figure.redraw());
     document.fonts.ready.then(() => figure.redraw()); // the names were measured in another font
-    return figure;
   }
 
   // Rows of hills. A row [name, share] is the share of the titles in every year. All rows have one scale, and the
   // highest hill is `tall` pixels high. The shares of the year are on the right, the largest in bold.
-  function hills(id, label, year, rows, { tall, unit = 'share of titles', format = percent }) {
-    return chart(id, label, year, unit, ({ w, x0, x1, X, now, years }) => {
-      const all = rows().map(([name, share]) => [wrap(name, x0 - 10), years.map(share)]);
-      const most = Math.max(...all.map(row => row[1][now])), k = tall / (Math.max(...all.flatMap(row => row[1])) || 1);
+  function hills(id, label, year, rows, tall) {
+    chart(id, label, year, 'share of titles', ({ w, x0, x1, X, now, years }) => {
+      const all = rows.map(([name, share]) => [wrap(name, x0 - 10), years.map(share)]);
+      const most = Math.max(...all.map(row => row[1][now])), k = tall / Math.max(...all.flatMap(row => row[1]));
       let y = 22, out = '';
       for (const [name, v] of all) {
         const top = v[now] > most - 1e-9;
         y += Math.max(k * Math.max(...v), 20 * name.length) + 10;
         const hill = line(v.map((s, i) => [X(i), y - k * s]));
         out += `<path class="gap" d="${hill}V${y}H${x0}Z"/>` + path(`M${x0} ${y}H${x1}`, 'thin') + path(hill, top ? 'bold' : '')
-          + name.map((s, i) => text(0, y - 20 * (name.length - 1 - i), s, 'start', top ? 'lead' : 't')).join('') + text(w, y, format(v[now]), 'end');
+          + name.map((s, i) => text(0, y - 20 * (name.length - 1 - i), s, 'start', top ? 'lead' : 't')).join('') + text(w, y, percent(v[now]), 'end');
       }
       return [y, out];
     });
@@ -65,7 +77,7 @@
 
   // Shares that add up to 100%, stacked from the top. A row is [name, share, kind of its band]. The names are beside the bands
   // of the first year, and the shares beside those of the year picked, the largest in bold.
-  function stack(id, label, year, rows, { tall, unit }) {
+  function stack(id, label, year, unit, rows, tall) {
     const top = 26, room = 22, swatch = y => `M1 ${(y - 12).toFixed(1)}h13v13h-13Z`; // the shade of a band, beside its name
     // The middles of the bands of year i, moved apart where a band is too thin for a line of text.
     const middles = (all, i) => {
@@ -75,7 +87,7 @@
       for (let j = y.length - 1; j >= 0; j--) y[j] = Math.min(y[j], top + tall - (y.length - 1 - j) * room);
       return y;
     };
-    return chart(id, label, year, unit, ({ w, x0, x1, X, now, years }) => {
+    chart(id, label, year, unit, ({ w, x0, x1, X, now, years }) => {
       const all = rows.map(([name, share, kind]) => [name, years.map(share), kind]), most = Math.max(...all.map(row => row[1][now]));
       const names = middles(all, 0), shares = middles(all, now), above = years.map(() => 0);
       let out = '';
@@ -101,7 +113,7 @@
     show('leader', name);
     show('led', percent(lead(year)));
   });
-  hills('fig-eras', 'The share of the titles with each of eight keywords, for every year from 2002 to 2026', era, () => ERAS, { tall: 84 });
+  hills('fig-eras', 'The share of the titles with each of eight keywords, for every year from 2002 to 2026', era, ERAS, 84);
 
   /* ---------- AI ---------- */
 
@@ -109,136 +121,137 @@
   const learned = quantity(2025, { min: 2016, max: last });
   number('learned', learned, { label: 'Year', px: 24, stops: [2016, 2019, 2022, 2025] });
   learned.watch(year => { for (const [id, part] of [['ai', share(ai)], ['deep', DEEP], ['reinforced', REINFORCED], ['federated', FEDERATED]]) show(id, percent(part(year))); });
-  hills('fig-ai', 'The share of the titles that name AI, and each of five kinds of it, for every year from 2016 to 2026', learned, () => [['AI of any kind', share(ai)], ['deep learning', DEEP],
-    ['reinforcement learning', REINFORCED], ['federated learning', FEDERATED], ['generative AI', share(of('Generative AI / diffusion'))], ['foundation models', share(of('Large / foundation models'))]], { tall: 104 });
+  hills('fig-ai', 'The share of the titles that name AI, and each of five kinds of it, for every year from 2016 to 2026', learned, [['AI of any kind', share(ai)], ['deep learning', DEEP],
+    ['reinforcement learning', REINFORCED], ['federated learning', FEDERATED], ['generative AI', share(of('Generative AI / diffusion'))], ['foundation models', share(of('Large / foundation models'))]], 104);
 
   /* ---------- RIS or IRS ---------- */
 
   const surfaces = of('RIS / IRS'), rest = surfaces.map((all, i) => all - ris[i] - irs[i]), named = quantity(2021, { min: 2019, max: last });
   number('named', named, { label: 'Year', px: 30 });
   named.watch(year => { show('ris', percent(share(ris, surfaces)(year))); show('irs', percent(share(irs, surfaces)(year))); });
-  stack('fig-names', 'The titles on these surfaces, divided into those that say IRS, RIS, or something else, for every year from 2019 to 2026', named,
-    [['IRS', share(irs, surfaces), 'dark'], ['other names', share(rest, surfaces), 'none'], ['RIS', share(ris, surfaces), 'gap']], { tall: 190, unit: 'share of these titles' });
+  stack('fig-names', 'The titles on these surfaces, divided into those that say IRS, RIS, or something else, for every year from 2019 to 2026', named, 'share of these titles',
+    [['IRS', share(irs, surfaces), 'dark'], ['other names', share(rest, surfaces), 'none'], ['RIS', share(ris, surfaces), 'gap']], 190);
 
-  /* ---------- any keyword ---------- */
+  /* ---------- the map ---------- */
 
-  // A blue word that opens a list, set like an index: groups [name, [[value, entry, titles], …]]. The word is the chosen
-  // entry, at first the one in the page. It takes the keys of a menu in a form: arrows, Page Up, Page Down, Home, End,
-  // Enter, Space, Escape, Tab, and letters, which find the start of an entry or of a word in it.
-  function choice(id, label, groups, change) {
-    const place = $(id), word = make('span', '', place.textContent), button = make('button', '', word), list = make('span', 'list'), options = [];
-    for (const [name, entries] of groups) {
-      const group = make('span', 'group');
-      if (name) set(group, { role: 'group', 'aria-label': name }).append(set(make('span', 'kind', name), { 'aria-hidden': true }));
-      for (const [value, entry, titles] of entries) {
-        const el = make('span', 'entry', make('span', '', entry), make('span', 'e', comma(titles)));
-        group.append(set(el, { id: `${id}-${options.length}`, role: 'option', 'aria-selected': false, 'aria-label': `${entry}, ${comma(titles)} titles` }));
-        options.push({ value, entry, el });
+  // What can stand in the middle: all titles, my papers, a group, or a keyword. Each has a name, its titles in every year, the
+  // places above it, the branches around it as [place, titles], and a test for its papers.
+  const isMine = paper => paper[1].some(([given, family]) => given === 'Heedong' && family === 'Do');
+  const pairs = flat => range(flat.length / 2).map(i => ['k' + flat[2 * i], flat[2 * i + 1]]);
+  const places = {
+    all: { name: 'All titles', row: titles, up: [], has: () => true, around: [...groups.map(([, , row], i) => ['g' + i, sum(row)]).sort((a, b) => b[1] - a[1]), ['mine', sum(mine)]] },
+    mine: { name: 'My papers', row: mine, up: ['all'], has: isMine, around: pairs(ours) }
+  };
+  groups.forEach(([name, ks, row], i) => {
+    places['g' + i] = { name, row, up: ['all'], has: paper => paper[8].some(k => ks.includes(k)), around: ks.map(k => ['k' + k, sum(counts[k])]) };
+    for (const k of ks) places['k' + k] = { name: keywords[k], row: counts[k], up: ['all', 'g' + i], has: paper => paper[8].includes(k), around: pairs(near[k]) };
+  });
+
+  const HALF = 136, TALL = 66, LINE = 19, PLAIN = '16px Concrete, Rockwell, Georgia, serif', NAME = BOLD.replace('16', '18'); // of the box, its hill, and the labels
+  const when = quantity(last, { min: first, max: last }), whole = key => key === 'all' || key === 'mine'; // these two are counted, the others are shares
+  const values = key => places[key].row.map((n, i) => whole(key) ? n : n / titles[i]), noun = n => `title${n === 1 ? '' : 's'}`;
+  let at = 'all', box = null, tallest = {};
+
+  // The branches on the left and on the right, each as [place, titles, lines of its label], and the height of one side.
+  const sides = (key, room) => [0, 1].map(side => places[key].around.filter((_, i) => i % 2 === side).map(([to, n]) => [to, n, wrap(places[to].name, room, PLAIN, comma(n))]));
+  const height = (rows, gap) => rows.reduce((h, row) => h + LINE * row[2].length, 0) + gap * Math.max(0, rows.length - 1);
+
+  // A blue circle with its label, to the left (-1) or to the right (1).
+  function button(to, x, y, side, lines, says, room, gap = 6) {
+    const top = y - LINE * lines.length / 2, wide = room + 22;
+    return `<g class="go" role="button" tabindex="0" data-to="${to}" aria-label="${says}"><rect class="hit" x="${(side < 0 ? x + 10 - wide : x - 10).toFixed(1)}" y="${(top - gap / 2).toFixed(1)}" width="${wide.toFixed(1)}" height="${(LINE * lines.length + gap).toFixed(1)}"/>`
+      + `<circle class="knob" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6"/>` + lines.map((s, i) => {
+        const [words, number] = s.split('_');
+        return text(x + 12 * side, top + LINE * i + 14.5, words + (number ? `${words && ' '}<tspan class="m">${number}</tspan>` : ''), side < 0 ? 'end' : 'start', 't');
+      }).join('') + '</g>';
+  }
+
+  // The branches leave the box on both sides, or on a phone the line under it. Their width is their share of the titles in the
+  // middle. A wide map is as high as its highest view, so that the paper under it stays in place.
+  const map = drawing('fig-map', '', w => {
+    const { name, row, up, around } = places[at], n = sum(row), wide = w > 640, cx = w / 2, reach = wide ? 54 : 13, room = cx - reach - 14 - (wide ? HALF : 0), both = sides(at, room);
+    if (wide) tallest[room] ??= Math.max(...Object.keys(places).flatMap(key => sides(key, room).map(rows => height(rows, 9))));
+    const spare = tallest[room] - Math.max(...both.map(rows => height(rows, 0))), gap = wide ? clamp(spare / Math.max(1, Math.ceil(around.length / 2) - 1), 9, 26) : 13;
+    const names = wrap(name, 2 * HALF - 20, NAME), high = 106 + TALL + 21 * names.length, H = wide ? tallest[room] : Math.max(...both.map(rows => height(rows, gap)));
+    const top = wide ? Math.max((H - high) / 2, 22 * up.length + 12) : 22 * up.length + (up.length ? 20 : 2), end = top + high, foot = (wide ? H : end + 14 + H) + 34;
+    const stem = wide ? cx : cx - HALF + 12; // on a phone at the left, where the longest name has room
+    let limbs = '', labels = '';
+    both.forEach((rows, right) => {
+      const s = right ? 1 : -1, tip = cx + s * (reach + (wide ? HALF : 0)), mid = top + high / 2;
+      let y = wide ? (H - height(rows, gap)) / 2 : end + 14;
+      for (const [to, m, lines] of rows) {
+        const h = LINE * lines.length, v = y + h / 2, [x0, x1, x2] = [HALF, HALF + 34, HALF + reach - 36].map(x => cx + s * x);
+        const way = wide ? `M${x0} ${mid}C${x1} ${mid} ${x2} ${v} ${tip} ${v}` : `M${cx} ${end}V${v - 12}Q${cx} ${v} ${tip} ${v}`;
+        limbs += `<path class="limb" pathLength="1" style="stroke-width:${Math.max(.8, 30 * m / n).toFixed(1)}" d="${way}"/>`;
+        labels += button(to, tip, v, s, lines, `${places[to].name}, ${comma(m)} ${noun(m)}${up.length > 1 ? ' in common' : ''}`, room, gap);
+        y += h + gap;
       }
-      list.append(group);
-    }
-    let chosen = options.findIndex(option => option.entry === word.textContent), at = chosen, typed = '', pause = 0, width = 0;
-    const self = { value: options[chosen].value }, which = e => options.findIndex(option => option.el === e.target.closest('.entry'));
-    options[chosen].el.setAttribute('aria-selected', true);
-    set(button, { type: 'button', role: 'combobox', 'aria-label': label, 'aria-haspopup': 'listbox', 'aria-expanded': false, 'aria-controls': `${id}-list` });
-    set(list, { id: `${id}-list`, role: 'listbox', 'aria-label': label, tabindex: -1, hidden: '' });
-    place.className = 'pick';
-    place.replaceChildren(button, list);
-
-    // Points at an entry. The list follows, and keeps the name of the group in sight.
-    function go(i, follow = true) {
-      options[at].el.classList.remove('is-at');
-      at = clamp(i, 0, options.length - 1);
-      const { el } = options[at], kind = el.parentNode.querySelector('.kind');
-      el.classList.add('is-at');
-      button.setAttribute('aria-activedescendant', el.id);
-      if (follow) list.scrollTop = clamp(list.scrollTop, el.offsetTop + el.offsetHeight - list.clientHeight, el.offsetTop - (kind ? kind.offsetHeight : 10));
-    }
-    const jump = i => { go(i); list.scrollTop = options[at].el.offsetTop - list.clientHeight / 2; };
-    // The list opens under the word, or over it if there is little room, and stays within the column of the text.
-    function open() {
-      const box = place.getBoundingClientRect(), column = place.closest('.text').getBoundingClientRect(), wide = Math.min(400, column.width);
-      const under = innerHeight - box.bottom - 20, over = box.top - 20, down = under > 260 || under > over;
-      Object.assign(list.style, { width: `${wide}px`, left: `${clamp(box.left, column.left, column.right - wide) - box.left}px`, maxHeight: `${clamp(down ? under : over, 150, 430)}px`,
-        top: down ? 'calc(100% + 7px)' : 'auto', bottom: down ? 'auto' : 'calc(100% + 7px)' });
-      list.hidden = false;
-      width = innerWidth;
-      button.setAttribute('aria-expanded', true);
-      button.focus({ preventScroll: true });
-      jump(chosen);
-    }
-    function shut() {
-      list.hidden = true;
-      typed = '';
-      button.setAttribute('aria-expanded', false);
-      button.removeAttribute('aria-activedescendant');
-    }
-    function take(i) {
-      shut();
-      if (i === chosen) return;
-      options[chosen].el.setAttribute('aria-selected', false);
-      options[i].el.setAttribute('aria-selected', true);
-      chosen = i;
-      word.textContent = options[i].entry;
-      self.value = options[i].value;
-      change();
-    }
-    function find(letter) {
-      if (list.hidden) open();
-      clearTimeout(pause);
-      pause = setTimeout(() => { typed = ''; }, 900);
-      typed += letter;
-      const some = typed.replace(/[^a-z0-9 ]/g, '\\$&'), from = at + (typed.length < 2), order = range(options.length).map(i => (from + i) % options.length);
-      const starting = before => order.find(i => new RegExp(before + some).test(options[i].entry.toLowerCase()));
-      jump(starting('^') ?? starting('[^a-z0-9]') ?? at);
-    }
-
-    button.addEventListener('click', () => list.hidden ? open() : shut());
-    button.addEventListener('keydown', e => {
-      const step = { ArrowDown: 1, ArrowUp: -1, PageDown: 10, PageUp: -10, Home: -1e9, End: 1e9 }[e.key], closed = list.hidden;
-      if (e.ctrlKey || e.metaKey) return;
-      if (e.key === 'Tab') { if (!closed) take(at); return; }
-      if (step) closed ? open() : go(at + step);
-      else if (e.key === 'Enter' || e.key === ' ' && !typed) closed ? open() : take(at);
-      else if (e.key === 'Escape' && !closed) shut();
-      else if (e.key.length === 1) find(e.key.toLowerCase());
-      else return;
-      e.preventDefault();
     });
-    button.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); }); // no second click from the space bar
-    list.addEventListener('mousedown', e => e.preventDefault()); // the word keeps the focus
-    list.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY) && which(e) >= 0) go(which(e), false); });
-    list.addEventListener('click', e => { if (which(e) >= 0) take(which(e)); });
-    place.addEventListener('focusout', () => { if (!list.hidden) shut(); });
-    document.addEventListener('pointerdown', e => { if (!list.hidden && !place.contains(e.target)) shut(); });
-    addEventListener('resize', () => { if (!list.hidden && innerWidth !== width) shut(); });
-    return self;
+    up.forEach((to, i) => { labels += button(to, stem, 12 + 22 * i, 1, [places[to].name], places[to].name, 170, 3); });
+    if (n) labels += button('draw', cx, foot - 15, 1, ['draw another'], 'Draw another paper', 100);
+    map.svg.setAttribute('aria-label', `A map of the keywords. In the middle: ${name}, ${comma(n)} ${noun(n)}`);
+    box = { cx, top, end };
+    middle();
+    return [foot, limbs + `<path class="thin" d="M${stem} ${up.length ? 12 : top}V${top}M${cx} ${end}V${n ? foot : end}"/><path class="box" d="M${cx - HALF} ${top}h${2 * HALF}v${high}h${-2 * HALF}Z"/>` + labels
+      + names.map((s, i) => text(cx, top + 24 + 21 * i, s, 'middle', 'name')).join('') + text(cx, top + 24 + 21 * names.length, n ? `<tspan class="m">${comma(n)}</tspan> ${noun(n)}` : 'no title yet', 'middle', 't')];
+  }, 520);
+  map.svg.insertAdjacentHTML('beforeend', '<g class="hill"></g>');
+  const inside = map.svg.lastElementChild;
+  const dial = grip(map.svg, {
+    label: 'Year', value: () => [when.value, String(when.value)], keys: (dx, dy) => when.set(when.value + dx + dy),
+    move: x => when.set(first + clamp((x - box.cx + HALF - 20) / (2 * HALF - 40), 0, 1) * (last - first))
+  });
+
+  // The hill in the middle, with a handle that picks the year.
+  function middle() {
+    if (!box) return;
+    const { cx, end } = box, v = values(at), i = when.value - first, base = end - 42, most = Math.max(...v) || 1, x0 = cx - HALF + 20, x1 = cx + HALF - 20, X = i => x0 + i / (last - first) * (x1 - x0);
+    const hill = line(v.map((s, j) => [X(j), base - TALL * s / most])), number = whole(at) ? comma(v[i]) : finer(v[i]), says = whole(at) ? ` ${noun(v[i])}` : ' of titles';
+    const within = (x, wide) => clamp(x, cx - HALF + 8 + wide / 2, cx + HALF - 8 - wide / 2);
+    inside.innerHTML = `<path class="gap" d="${hill}V${base}H${x0}Z"/>` + path(hill, 'bold') + path(`M${X(i)} ${base - TALL - 6}V${base + 12}`, 'thin') + path(`M${x0} ${base + 12}H${x1}`)
+      + text(within(X(i), 8.6 * number.length + 7.4 * says.length), base - TALL - 11, `<tspan class="m">${number}</tspan>${says}`, 'middle', 't')
+      + [first, when.value, last].filter((year, j) => j === 1 || Math.abs(X(year - first) - X(i)) > 42).map(year => text(within(X(year - first), 34), base + 34, String(year), 'middle')).join('');
+    dial.at(X(i), base + 12);
   }
-  const keyword = choice('keyword', 'Keyword', groups.map(([name, , ks]) => [name, ks.map(k => [k, keywords[k], sum(counts[k])])]), look);
-  const when = quantity(first, { min: first, max: last }), chosen = () => share(counts[keyword.value]);
-  const own = hills('fig-keyword', 'The share of the titles with the chosen keyword, for every year from 2002 to 2026', when, () => [[keywords[keyword.value], chosen()]], { tall: 110, format: finer });
-  function look() {
-    const all = sum(counts[keyword.value]), best = all ? range(titles.length).map(i => first + i).reduce((a, b) => chosen()(b) > chosen()(a) ? b : a) : last;
-    $('found').hidden = !all;
-    $('none').hidden = all > 0; // agentic AI
-    show('many', comma(all));
-    show('best', best);
-    show('peak', finer(chosen()(best)));
-    when.set(best);
-    own.redraw();
+  when.watch(middle);
+  document.fonts.ready.then(() => { tallest = {}; map.redraw(); });
+
+  // Takes a place to the middle, in its best year, and draws one of its papers.
+  function move(to, keys) {
+    if (to === 'draw') { draw(); return; }
+    const knob = map.svg.querySelector(`[data-to="${to}"] .knob`), [x, y] = ['cx', 'cy'].map(c => +knob.getAttribute(c)), v = values(to), { svg } = map;
+    at = to;
+    when.set(sum(places[to].row) ? first + v.indexOf(Math.max(...v)) : last);
+    svg.classList.remove('is-new');
+    map.paint();
+    svg.style.setProperty('--x', `${x - box.cx}px`);
+    svg.style.setProperty('--y', `${y - box.top - 20}px`);
+    svg.getBoundingClientRect(); // starts the movement anew
+    svg.classList.add('is-new');
+    clearTimeout(moving);
+    moving = setTimeout(() => svg.classList.remove('is-new'), 900);
+    if (keys) svg.querySelector('.go').focus({ preventScroll: true });
+    const above = svg.getBoundingClientRect().top;
+    if (above + box.top < 0) scrollBy({ top: above - 10, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    draw();
   }
-  look();
+  let moving = 0;
+  map.svg.addEventListener('click', e => { const g = e.target.closest('.go'); if (g) move(g.dataset.to); });
+  map.svg.addEventListener('pointerenter', () => load().catch(() => {}), { once: true }); // so that the first paper comes at once
+  map.svg.addEventListener('keydown', e => {
+    const g = e.target.closest('.go');
+    if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); move(g.dataset.to, true); }
+  });
 
   /* ---------- a random paper ---------- */
 
   // A paper is [year, [[given, family], …], title, volume, issue, month, pages, link, keywords, [[keyword, start, end], …]].
-  const isMine = paper => paper[1].some(([given, family]) => given === 'Heedong' && family === 'Do');
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const short = month => month === 'May' ? month : month.slice(0, 3) + '.';
   const listed = names => names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
   const initials = given => given.replace(/\([^)]*\)/g, ' ').replace(/\./g, '. ').split(/\s+/)
     .map(name => name.split('-').filter(part => /^\p{L}/u.test(part)).map(part => part[0].toUpperCase() + '.').join('-')).filter(Boolean).join(' ');
-  const whole = names => names.flatMap((name, i) => [i ? [names.length > 2 ? ', ' : ' ', i === names.length - 1 ? 'and ' : ''].join('') : '', make('span', 'nb', name)]);
+  const unbroken = names => names.flatMap((name, i) => [i ? [names.length > 2 ? ', ' : ' ', i === names.length - 1 ? 'and ' : ''].join('') : '', make('span', 'nb', name)]);
 
   // The title in pieces, with the counted words shaded.
   function shaded(title, spans) {
@@ -256,29 +269,31 @@
     $('sheet').className = 'sheet';
     $('sheet').replaceChildren(
       make('div', 'journal', make('span', '', ['IEEE Transactions on Wireless Communications', ...numbers, month ? `${MONTHS[month - 1]}\u00a0${year}` : year].filter(Boolean).join(', ')), make('span', '', pages.split('–')[0])),
-      make('div', 'title', ...shaded(title, spans)), make('div', 'by', ...whole(authors.map(name => name.join(' ').trim()))));
+      make('div', 'title', ...shaded(title, spans)), make('div', 'by', ...unbroken(authors.map(name => name.join(' ').trim()))));
     $('reference').replaceChildren(by.length ? `${listed(by)}, “` : '“', a, /[?!]$/.test(title) ? '” ' : ',” ',
       ['IEEE Trans. Wireless Commun.', ...numbers, pages && `${pages.includes('–') ? 'pp.' : 'p.'}\u00a0${pages}`, month ? `${short(MONTHS[month - 1])}\u00a0${year}` : year].filter(Boolean).join(', '));
     const place = k => Math.min(...spans.filter(([of]) => of === k).map(([, from]) => from)); // in the title
-    show('under', ks.length ? `counted under ${listed([...ks].sort((a, b) => place(a) - place(b)).map(k => keywords[k]))}` : 'no keyword in this title');
+    show('under', ks.length ? `counted under ${listed([...ks].sort((a, b) => place(a) - place(b)).map(k => keywords[k].replace(/ \//g, '\u00a0/')))}` : 'no keyword in this title');
   }
 
-  // All papers load with the first draw. Another paper is never the one on the page.
+  // All papers load with the first draw. Another paper is not the one on the page, unless there is no other.
   let shown = sample, papers = null;
   const load = () => papers ??= fetch(`post-titles.json?v=${rev}`).then(answer => answer.ok ? answer.json() : Promise.reject(new Error(answer.status))).then(all => all.titles).catch(e => { papers = null; throw e; });
-  const about = ks => paper => paper[8].some(k => ks.includes(k));
-  const scope = choice('scope', 'Papers to draw from', [['', [[() => true, 'all titles', sum(titles)], [isMine, 'my papers', mine]]],
-    ...groups.map(([name, any, ks, n]) => [name, [[about(ks), any, n], ...ks.filter(k => sum(counts[k])).map(k => [about([k]), keywords[k], sum(counts[k])])]])], draw);
   async function draw() {
+    const { classList } = $('sheet').parentElement;
+    classList.add('is-late');
     try {
-      const some = (await load()).filter(scope.value).filter(paper => paper[7] !== shown[7]);
-      shown = some[Math.floor(Math.random() * some.length)];
+      const all = (await load()).filter(places[at].has), some = all.filter(paper => paper[7] !== shown[7]);
       still();
-      typeset(shown);
-      if (isMine(shown)) celebrate();
+      classList.toggle('is-none', !all.length); // no title says agentic AI yet
+      if (all.length) {
+        shown = (some.length ? some : all)[Math.floor(Math.random() * (some.length || 1))];
+        typeset(shown);
+        if (isMine(shown)) celebrate();
+      }
     } catch (e) { show('under', 'The titles did not load. Please try again.'); }
+    classList.remove('is-late');
   }
-  $('another').addEventListener('click', draw);
   typeset(sample);
 
   /* ---------- one of my own ---------- */
