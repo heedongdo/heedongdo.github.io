@@ -37,16 +37,16 @@
   }
 
   // A figure over the years, with a blue handle that picks one. body({ w, x0, X, now, years }) returns the height at which
-  // the drawing ends and the drawing, which starts at 22.
-  function chart(id, label, year, unit, body) {
+  // the drawing ends, the drawing, which starts at 22, and what lies over the line of the year. `sides` are the margins.
+  function chart(id, label, year, unit, body, sides = wide => wide ? [196, 74] : [132, 56]) {
     const n = year.max - year.min, axis = {};
     const figure = drawing(id, label, w => {
-      const wide = w > 520, x0 = wide ? 196 : 132, x1 = w - (wide ? 74 : 56), X = i => x0 + i / n * (x1 - x0), now = year.value - year.min;
-      const [end, inner] = body({ w, x0, x1, X, now, years: range(n + 1).map(i => year.min + i) }), y = end + 16;
+      const [x0, right] = sides(w > 520), x1 = w - right, X = i => x0 + i / n * (x1 - x0), now = year.value - year.min;
+      const [end, inner, over = ''] = body({ w, x0, x1, X, now, years: range(n + 1).map(i => year.min + i) }), y = end + 16;
       const every = range(n + 1).find(d => d && n % d === 0 && d / n * (x1 - x0) >= 52);
       Object.assign(axis, { x0, x1 });
       dial.at(X(now), y);
-      return [y + 30, text(Math.min(x0, x1 - 7.8 * unit.length), 14, unit, 'start', 't') + text(w, 14, String(year.value), 'end') + inner + path(`M${X(now)} 22V${y}`, 'thin') + path(`M${x0} ${y}H${x1}`)
+      return [y + 30, text(clamp(x1 - 7.8 * unit.length, 0, x0), 14, unit, 'start', 't') + text(w, 14, String(year.value), 'end') + inner + path(`M${X(now)} 22V${y}`, 'thin') + over + path(`M${x0} ${y}H${x1}`)
         + range(n / every + 1).map(i => path(`M${X(i * every)} ${y}v5`) + text(X(i * every), y + 25, String(year.min + i * every), 'middle')).join('')];
     });
     const dial = grip(figure.svg, {
@@ -75,31 +75,40 @@
     });
   }
 
-  // Shares that add up to 100%, stacked from the top. A row is [name, share, kind of its band]. The names are beside the bands
-  // of the first year, and the shares beside those of the year picked, the largest in bold.
+  // Shares that add up to 100%, stacked from the top. A row is [name, share, kind of its band]. A name is on its band, where that
+  // is thickest, if it fits. The shares of the year picked are on the right, with the names, the largest in bold.
   function stack(id, label, year, unit, rows, tall) {
-    const top = 26, room = 22, swatch = y => `M1 ${(y - 12).toFixed(1)}h13v13h-13Z`; // the shade of a band, beside its name
-    // The middles of the bands of year i, moved apart where a band is too thin for a line of text.
-    const middles = (all, i) => {
+    const top = 26, room = 22;
+    // The middles of the bands in the year picked, moved apart where a band is too thin for a line of text.
+    const middles = all => {
       let sum = 0;
-      const y = all.map(([, v]) => { sum += v[i]; return top + tall * (sum - v[i] / 2) + 6; });
+      const y = all.map(([, v]) => { sum += v[year.value - year.min]; return top + tall * (sum - v[year.value - year.min] / 2) + 6; });
       y.forEach((_, j) => { if (j) y[j] = Math.max(y[j], y[j - 1] + room); });
       for (let j = y.length - 1; j >= 0; j--) y[j] = Math.min(y[j], top + tall - (y.length - 1 - j) * room);
       return y;
     };
+    // The place on a band, between two edges, that leaves most room over and under a text of width `long`: [room, x, y].
+    const widest = (upper, lower, long) => {
+      const at = (edge, x) => { const i = clamp(edge.findIndex(p => p[0] >= x), 1, edge.length - 1), [[a, u], [b, v]] = [edge[i - 1], edge[i]]; return u + (v - u) * (x - a) / (b - a); };
+      const from = upper[0][0] + long / 2 + 7, steps = Math.floor((upper[upper.length - 1][0] - long / 2 - 7 - from) / 3);
+      return range(Math.max(0, steps + 1)).map(i => {
+        const x = from + 3 * i, over = range(5).map(j => x + long * (j / 4 - .5)), low = Math.max(...over.map(x => at(upper, x))), high = Math.min(...over.map(x => at(lower, x)));
+        return [high - low, x, (low + high) / 2];
+      }).reduce((a, b) => b[0] > a[0] + .01 ? b : a, [0]);
+    };
     chart(id, label, year, unit, ({ w, x0, x1, X, now, years }) => {
       const all = rows.map(([name, share, kind]) => [name, years.map(share), kind]), most = Math.max(...all.map(row => row[1][now]));
-      const names = middles(all, 0), shares = middles(all, now), above = years.map(() => 0);
-      let out = '';
+      const shares = middles(all), above = years.map(() => 0);
+      let out = '', over = '';
       all.forEach(([name, v, kind], j) => {
-        const lead = v[now] > most - 1e-9 ? 'lead' : '', edge = () => above.map((s, i) => [X(i), top + tall * s]), upper = edge();
+        const edge = () => above.map((s, i) => [X(i), top + tall * s]), upper = edge();
         v.forEach((s, i) => { above[i] += s; });
-        const lower = edge();
-        out += `<path class="${kind}" d="${line([...upper, ...lower.reverse()])}Z"/>` + (j ? path(line(upper)) : '')
-          + `<path class="${kind}" d="${swatch(names[j])}"/>` + path(swatch(names[j]), 'thin') + text(21, names[j], name, 'start', lead || 't') + text(w, shares[j], percent(v[now]), 'end');
+        const lower = edge(), [free, x, y] = widest(upper, lower, extent(name, BOLD));
+        out += `<path class="${kind}" d="${line([...upper, ...lower.slice().reverse()])}Z"/>` + (j ? path(line(upper)) : '') + text(w, shares[j], percent(v[now]), 'end') + text(w - 42, shares[j], name, 'end', v[now] > most - 1e-9 ? 'lead' : 't');
+        if (free >= 18) over += `<g class="on ${kind}">${text(x, y + 5.5, name, 'middle', 't')}</g>`;
       });
-      return [top + tall, out + path(`M${x0} ${top}H${x1}V${top + tall}H${x0}Z`, 'thin') + text(x0 - 8, top + 6, '100%', 'end') + text(x0 - 8, top + tall + 5, '0%', 'end')];
-    });
+      return [top + tall, out + path(`M${x0} ${top}H${x1}V${top + tall}H${x0}Z`, 'thin') + text(x0 - 8, top + 6, '100%', 'end') + text(x0 - 8, top + tall + 5, '0%', 'end'), over];
+    }, () => [46, 92]);
   }
 
   /* ---------- the most common keyword of each year ---------- */
@@ -130,14 +139,14 @@
   number('named', named, { label: 'Year', px: 30 });
   named.watch(year => { show('ris', percent(share(ris, surfaces)(year))); show('irs', percent(share(irs, surfaces)(year))); });
   stack('fig-names', 'The titles on these surfaces, divided into those that say IRS, RIS, or something else, for every year from 2019 to 2026', named, 'share of these titles',
-    [['IRS', share(irs, surfaces), 'dark'], ['other names', share(rest, surfaces), 'none'], ['RIS', share(ris, surfaces), 'gap']], 190);
+    [['IRS', share(irs, surfaces), 'dark'], ['other', share(rest, surfaces), 'none'], ['RIS', share(ris, surfaces), 'gap']], 190);
 
   /* ---------- the number of authors ---------- */
 
-  const joined = quantity(last, { min: first, max: last }), TEAMS = ['1 author', '2', '3', '4', '5', '6', '7', '8', '9', '10+'].map((name, i) => [name, share(teams[i]), `tint${i}`]);
+  const joined = quantity(last, { min: first, max: last }), TEAMS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10+'].map((name, i) => [name, share(teams[i]), `tint${i}`]);
   number('joined', joined, { label: 'Year', px: 12, stops: [2002, 2008, 2014, 2020, 2026] });
   joined.watch(year => { show('average', share(authors)(year).toFixed(1)); show('large', percent(sum(TEAMS.slice(5).map(([, part]) => part(year))))); });
-  stack('fig-authors', 'The papers, divided by their number of authors, for every year from 2002 to 2026', joined, 'share of papers', TEAMS, 280);
+  stack('fig-authors', 'The papers, divided by their number of authors, for every year from 2002 to 2026', joined, 'papers by number of authors', TEAMS, 280);
 
   /* ---------- the map ---------- */
 
