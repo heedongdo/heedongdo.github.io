@@ -92,7 +92,7 @@
 
   /* ---------- the most common keyword of each year ---------- */
 
-  const ERAS = [['CDMA', 'CDMA / spread spectrum'], ['OFDM', 'OFDM'], ['relaying', 'Relaying / cooperative'], ['massive MIMO', 'Massive MIMO'], ['mmWave', 'mmWave'], ['RIS', 'RIS / IRS'], ['ISAC', 'ISAC / joint radar-comms'], ['movable antenna', 'Movable / fluid / pinching antenna']]
+  const ERAS = [['CDMA', 'CDMA / spread spectrum'], ['fading', 'Fading / multipath channels'], ['relaying', 'Relaying / cooperative'], ['massive MIMO', 'Massive MIMO'], ['mmWave', 'mmWave'], ['RIS', 'RIS / IRS'], ['ISAC', 'ISAC / joint radar-comms'], ['movable antenna', 'Movable / fluid / pinching antenna']]
     .map(([name, keyword]) => [name, share(of(keyword))]);
   const era = quantity(2011, { min: first, max: last });
   number('era', era, { label: 'Year', px: 12, stops: [2003, 2007, 2011, 2018, 2021, 2024] });
@@ -126,7 +126,7 @@
   number('crowd', crowd, { label: 'Year', px: 12, stops: [2002, 2008, 2014, 2020, 2025] });
   crowd.watch(year => show('mean', share(found)(year).toFixed(1)));
   stack('fig-per', 'The titles divided by how many keywords they have, from none to four or more, for every year from 2002 to 2026', crowd,
-    ['no keyword', 'one', 'two', 'three', 'more'].map((name, i) => [name, share(per[i]), ['none', 'gap', 'mid', 'dark', 'deep'][i]]), { tall: 190, unit: 'share of titles' });
+    ['none', 'one', 'two', 'three', 'more'].map((name, i) => [name, share(per[i]), ['none', 'gap', 'mid', 'dark', 'deep'][i]]), { tall: 190, unit: 'share of titles, by keywords' });
 
   // The same year as above, so that the two figures move together.
   number('sized', crowd, { label: 'Year', px: 12, stops: [2002, 2008, 2014, 2020, 2025] });
