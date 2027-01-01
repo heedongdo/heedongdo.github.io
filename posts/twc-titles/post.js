@@ -5,7 +5,7 @@
 
 (() => {
   const { $, show, percent, clamp, range, quantity, number, line, path, text, drawing, grip } = Book;
-  const { first, titles, keywords, counts, groups, ai, ris, irs, near, mine, ours, sample, rev } = TWC;
+  const { first, titles, keywords, counts, groups, ai, ris, irs, mine, ours, sample, rev } = TWC;
   const last = first + titles.length - 1, of = name => counts[keywords.indexOf(name)];
   const share = (some, all = titles) => year => some[year - first] / all[year - first];
   const finer = x => (100 * x).toFixed(1) + '%', sum = all => all.reduce((a, b) => a + b), comma = n => n.toLocaleString('en-US');
@@ -144,7 +144,7 @@
   };
   groups.forEach(([name, ks, row], i) => {
     places['g' + i] = { name, row, up: ['all'], has: paper => paper[8].some(k => ks.includes(k)), around: ks.map(k => ['k' + k, sum(counts[k])]) };
-    for (const k of ks) places['k' + k] = { name: keywords[k], row: counts[k], up: ['all', 'g' + i], has: paper => paper[8].includes(k), around: pairs(near[k]) };
+    for (const k of ks) places['k' + k] = { name: keywords[k], row: counts[k], up: ['all', 'g' + i], has: paper => paper[8].includes(k), around: [] };
   });
 
   const HALF = 136, TALL = 66, LINE = 19, PLAIN = '16px Concrete, Rockwell, Georgia, serif', NAME = BOLD.replace('16', '18'); // of the box, its hill, and the labels
@@ -155,9 +155,6 @@
   // The branches on the left and on the right, each as [place, titles, lines of its label], and the height of one side.
   const sides = (key, room) => [0, 1].map(side => places[key].around.filter((_, i) => i % 2 === side).map(([to, n]) => [to, n, wrap(places[to].name, room, PLAIN, comma(n))]));
   const height = (rows, gap) => rows.reduce((h, row) => h + LINE * row[2].length, 0) + gap * Math.max(0, rows.length - 1);
-
-  // A keyword has no parts. Dashed lines lead from it to others in the same titles, under a heading that says so.
-  const head = key => key[0] === 'k' && places[key].around.length ? LINE + 8 : 0;
 
   // A blue circle with its label, to the left (-1) or to the right (1).
   function button(to, x, y, side, lines, says, room, gap = 6) {
@@ -170,25 +167,23 @@
   }
 
   // The branches leave the box on both sides, or on a phone the line under it. Their width is their share of the titles in the
-  // middle; the dashed lines between keywords have one width. A wide map is as high as its highest view, so that the paper under it stays in place.
+  // middle. A keyword has none. A wide map is as high as its highest view, so that the paper under it stays in place.
   const map = drawing('fig-map', '', w => {
     const { name, row, up, around } = places[at], n = sum(row), wide = w > 640, cx = w / 2, reach = wide ? 54 : 13, room = cx - reach - 14 - (wide ? HALF : 0), both = sides(at, room);
-    if (wide) tallest[room] ??= Math.max(...Object.keys(places).flatMap(key => sides(key, room).map(rows => head(key) + height(rows, 9))));
-    const extra = head(at), spare = tallest[room] - extra - Math.max(...both.map(rows => height(rows, 0))), gap = wide ? clamp(spare / Math.max(1, Math.ceil(around.length / 2) - 1), 9, 26) : 13;
-    const names = wrap(name, 2 * HALF - 20, NAME), high = 106 + TALL + 21 * names.length, H = wide ? tallest[room] : extra + Math.max(...both.map(rows => height(rows, gap)));
+    if (wide) tallest[room] ??= Math.max(...Object.keys(places).flatMap(key => sides(key, room).map(rows => height(rows, 9))));
+    const spare = tallest[room] - Math.max(...both.map(rows => height(rows, 0))), gap = wide ? clamp(spare / Math.max(1, Math.ceil(around.length / 2) - 1), 9, 26) : 13;
+    const names = wrap(name, 2 * HALF - 20, NAME), high = 106 + TALL + 21 * names.length, H = wide ? tallest[room] : Math.max(...both.map(rows => height(rows, gap)));
     const top = wide ? Math.max((H - high) / 2, 22 * up.length + 12) : 22 * up.length + (up.length ? 20 : 2), end = top + high, foot = (wide ? H : end + 14 + H) + 34;
     const stem = wide ? cx : cx - HALF + 12; // on a phone at the left, where the longest name has room
     let limbs = '', labels = '';
     both.forEach((rows, right) => {
       const s = right ? 1 : -1, tip = cx + s * (reach + (wide ? HALF : 0)), mid = top + high / 2;
-      let y = wide ? (H - extra - height(rows, gap)) / 2 : end + 14;
-      if (extra && rows.length) labels += text(tip + 12 * s, y + 14.5, 'titles also on', right ? 'start' : 'end', 't also');
-      y += extra;
+      let y = wide ? (H - height(rows, gap)) / 2 : end + 14;
       for (const [to, m, lines] of rows) {
         const h = LINE * lines.length, v = y + h / 2, [x0, x1, x2] = [HALF, HALF + 34, HALF + reach - 36].map(x => cx + s * x);
         const way = wide ? `M${x0} ${mid}C${x1} ${mid} ${x2} ${v} ${tip} ${v}` : `M${cx} ${end}V${v - 12}Q${cx} ${v} ${tip} ${v}`;
-        limbs += extra ? `<path class="link" d="${way}"/>` : `<path class="limb" pathLength="1" style="stroke-width:${Math.max(.8, 30 * m / n).toFixed(1)}" d="${way}"/>`;
-        labels += button(to, tip, v, s, lines, `${places[to].name}, ${comma(m)} ${noun(m)}${up.length > 1 ? ' in common' : ''}`, room, gap);
+        limbs += `<path class="limb" pathLength="1" style="stroke-width:${Math.max(.8, 30 * m / n).toFixed(1)}" d="${way}"/>`;
+        labels += button(to, tip, v, s, lines, `${places[to].name}, ${comma(m)} ${noun(m)}`, room, gap);
         y += h + gap;
       }
     });
@@ -235,7 +230,8 @@
     svg.classList.add('is-new');
     clearTimeout(moving);
     moving = setTimeout(() => svg.classList.remove('is-new'), 900);
-    if (keys) svg.querySelector('.go').focus({ preventScroll: true });
+    const [next] = places[to].around[0] ?? [places[to].up[1]]; // the first branch, or back to the group
+    if (keys) svg.querySelector(`[data-to="${next}"]`).focus({ preventScroll: true });
     const above = svg.getBoundingClientRect().top;
     if (above + box.top < 0) scrollBy({ top: above - 10, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     draw();
