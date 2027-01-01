@@ -1,6 +1,6 @@
 /* What post.html and keywords.html need beyond book.css. */
 
-/* The map, as wide as the page. A blue circle leads to another place. */
+/* The map, as wide as the page. A blue circle leads to another place. In a list, the place in the middle is shaded (.gap). */
 .map { margin: 30px 0 0 calc(-1 * var(--side) - var(--gap)); }
 .map .limb { stroke: #cdcdcd; stroke-linecap: butt; }
 .map .box { fill: #fff; }
@@ -8,17 +8,18 @@
 .map .go { cursor: pointer; }
 .map .go .hit { fill: transparent; stroke: none; }
 .map .go .knob { fill: #fff; stroke: var(--pen); stroke-width: 1.7; }
-.map .go:hover .knob, .map .go:focus-visible .knob { fill: var(--pen); }
+.map .go:hover .knob, .map .go:focus-visible .knob, .map .is-here .knob { fill: var(--pen); }
 .map .go:hover text { text-decoration: underline; }
 .map .go:focus { outline: 0; }
 .map .go:focus-visible .knob { stroke-width: 8; stroke-opacity: .55; }
 .map + .paper .sheet { margin-top: 0; }
+@media (max-width: 690px) { .map { margin-top: 12px; } } /* the branches hang under the box, and the room over it is for the way back */
 .paper.is-none { visibility: hidden; }
 .paper.is-late > * { opacity: .3; transition: opacity .2s .25s; } /* only if the titles take long to load */
 @media (prefers-reduced-motion: no-preference) {
   .map .is-new .name { animation: come .4s ease-out; }
-  .map .is-new .limb { animation: grow .5s ease-out; }
-  .map .is-new .go:not([data-to="draw"]), .map .is-new .hill, .map .is-new .grip { animation: appear .5s ease-out; }
+  .map .is-new .limb, .map .is-new .link { animation: grow .5s ease-out; }
+  .map .is-other .go:not([data-to="draw"]), .map .is-new .hill, .map .is-new .grip { animation: appear .5s ease-out; }
 }
 @keyframes come { from { transform: translate(var(--x), var(--y)); } }
 @keyframes grow { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }

@@ -5,7 +5,7 @@
 
 (() => {
   const { $, show, percent, clamp, range, quantity, number, line, path, text, drawing, grip } = Book;
-  const { first, titles, keywords, counts, groups, ai, ris, irs, mine, ours, sample, rev } = TWC;
+  const { first, titles, keywords, counts, groups, ai, ris, irs, mine, sample, rev } = TWC;
   const last = first + titles.length - 1, of = name => counts[keywords.indexOf(name)];
   const share = (some, all = titles) => year => some[year - first] / all[year - first];
   const finer = x => (100 * x).toFixed(1) + '%', sum = all => all.reduce((a, b) => a + b), comma = n => n.toLocaleString('en-US');
@@ -17,19 +17,19 @@
   // and stays with the last word if it can. Names are measured in bold, so that they keep their lines when they take the lead.
   const BOLD = '700 16px "Computer Modern", Georgia, serif', ruler = document.createElement('canvas').getContext('2d'), known = new Map();
   document.fonts.ready.then(() => known.clear()); // measured in another font
+  function extent(s, font) {
+    if (!known.has(font + s)) { ruler.font = s[0] === '_' ? '17px Euler, Concrete, Georgia, serif' : font; known.set(font + s, ruler.measureText(s.replace('_', '')).width); }
+    return known.get(font + s);
+  }
   function wrap(name, room, font = BOLD, number = '') {
-    const wide = s => {
-      if (!known.has(font + s)) { ruler.font = s[0] === '_' ? '17px Euler, Concrete, Georgia, serif' : font; known.set(font + s, ruler.measureText(s.replace('_', '')).width); }
-      return known.get(font + s);
-    };
     const bits = (number ? `${name} _${number}` : name).match(/[^\s-]*-(?=\S)|\S+(?: [/&])? ?/g), n = bits.length, best = { [n]: [0, []] };
     const price = j => {
       const before = bits[j - 1], [open, shut] = ['(', ')'].map(c => bits.slice(0, j).join('').split(c).length);
       return j === n ? 0 : bits[j][0] === '_' || before.endsWith('-') ? 30 : open === shut && (/[/&] $/.test(before) || bits[j][0] === '(') ? 0 : 10;
     };
     for (let i = n - 1; i >= 0; i--) for (let j = i + 1, across = 0; j <= n; j++) {
-      across += wide(bits[j - 1]);
-      const free = room - across + (bits[j - 1].endsWith(' ') ? wide(' ') : 0), cost = 1e4 + price(j) + 10 * (free / room) ** 2 + best[j][0];
+      across += extent(bits[j - 1], font);
+      const free = room - across + (bits[j - 1].endsWith(' ') ? extent(' ', font) : 0), cost = 1e4 + price(j) + 10 * (free / room) ** 2 + best[j][0];
       if (free < 0 && j > i + 1) break;
       if (!best[i] || cost < best[i][0]) best[i] = [cost, [bits.slice(i, j).join('').trimEnd(), ...best[j][1]]];
     }
@@ -135,19 +135,20 @@
   /* ---------- the map ---------- */
 
   // What can stand in the middle: all titles, my papers, a group, or a keyword. Each has a name, its titles in every year, the
-  // places above it, the branches around it as [place, titles], and a test for its papers.
+  // places above it, its branches as [place, titles], and a test for its papers.
   const isMine = paper => paper[1].some(([given, family]) => given === 'Heedong' && family === 'Do');
-  const pairs = flat => range(flat.length / 2).map(i => ['k' + flat[2 * i], flat[2 * i + 1]]);
   const places = {
     all: { name: 'All titles', row: titles, up: [], has: () => true, around: [...groups.map(([, , row], i) => ['g' + i, sum(row)]).sort((a, b) => b[1] - a[1]), ['mine', sum(mine)]] },
-    mine: { name: 'My papers', row: mine, up: ['all'], has: isMine, around: pairs(ours) }
+    mine: { name: 'My papers', row: mine, up: ['all'], has: isMine, around: [] }
   };
   groups.forEach(([name, ks, row], i) => {
     places['g' + i] = { name, row, up: ['all'], has: paper => paper[8].some(k => ks.includes(k)), around: ks.map(k => ['k' + k, sum(counts[k])]) };
     for (const k of ks) places['k' + k] = { name: keywords[k], row: counts[k], up: ['all', 'g' + i], has: paper => paper[8].includes(k), around: [] };
   });
+  // A keyword has no branches, and my papers have none. With one of them in the middle, the list that it was picked from stays.
+  const home = key => places[key].around.length ? key : places[key].up.at(-1);
 
-  const HALF = 136, TALL = 66, LINE = 19, PLAIN = '16px Concrete, Rockwell, Georgia, serif', NAME = BOLD.replace('16', '18'); // of the box, its hill, and the labels
+  const HALF = 136, HIGH = 214, TALL = 66, LINE = 19, PLAIN = '16px Concrete, Rockwell, Georgia, serif', NAME = BOLD.replace('16', '18'); // of the box (a name can have two lines), its hill, and the labels
   const when = quantity(last, { min: first, max: last }), whole = key => key === 'all' || key === 'mine'; // these two are counted, the others are shares
   const values = key => places[key].row.map((n, i) => whole(key) ? n : n / titles[i]), noun = n => `title${n === 1 ? '' : 's'}`;
   let at = 'all', box = null, tallest = {};
@@ -156,33 +157,37 @@
   const sides = (key, room) => [0, 1].map(side => places[key].around.filter((_, i) => i % 2 === side).map(([to, n]) => [to, n, wrap(places[to].name, room, PLAIN, comma(n))]));
   const height = (rows, gap) => rows.reduce((h, row) => h + LINE * row[2].length, 0) + gap * Math.max(0, rows.length - 1);
 
-  // A blue circle with its label, to the left (-1) or to the right (1).
+  // A blue circle with its label, to the left (-1) or to the right (1). The label of the place in the middle is shaded.
   function button(to, x, y, side, lines, says, room, gap = 6) {
-    const top = y - LINE * lines.length / 2, wide = room + 22;
-    return `<g class="go" role="button" tabindex="0" data-to="${to}" aria-label="${says}"><rect class="hit" x="${(side < 0 ? x + 10 - wide : x - 10).toFixed(1)}" y="${(top - gap / 2).toFixed(1)}" width="${wide.toFixed(1)}" height="${(LINE * lines.length + gap).toFixed(1)}"/>`
+    const top = y - LINE * lines.length / 2, wide = room + 22, here = to === at;
+    return `<g class="go${here ? ' is-here' : ''}" role="button" tabindex="0" data-to="${to}" aria-label="${says}"${here ? ' aria-current="true"' : ''}><rect class="hit" x="${(side < 0 ? x + 10 - wide : x - 10).toFixed(1)}" y="${(top - gap / 2).toFixed(1)}" width="${wide.toFixed(1)}" height="${(LINE * lines.length + gap).toFixed(1)}"/>`
       + `<circle class="knob" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6"/>` + lines.map((s, i) => {
-        const [words, number] = s.split('_');
-        return text(x + 12 * side, top + LINE * i + 14.5, words + (number ? `${words && ' '}<tspan class="m">${number}</tspan>` : ''), side < 0 ? 'end' : 'start', 't');
+        const [words, number] = s.split('_'), long = extent(words, PLAIN) + (number ? extent('_' + number, PLAIN) : 0);
+        return (here ? `<rect class="gap" x="${(x + 12 * side - (side < 0 ? long : 0) - 4).toFixed(1)}" y="${(top + LINE * i).toFixed(1)}" width="${(long + 8).toFixed(1)}" height="${LINE}"/>` : '')
+          + text(x + 12 * side, top + LINE * i + 14.5, words + (number ? `${words && ' '}<tspan class="m">${number}</tspan>` : ''), side < 0 ? 'end' : 'start', 't');
       }).join('') + '</g>';
   }
 
   // The branches leave the box on both sides, or on a phone the line under it. Their width is their share of the titles in the
-  // middle. A keyword has none. A wide map is as high as its highest view, so that the paper under it stays in place.
+  // middle. If a name from the list is in the middle, there are none, since the others are not its parts, and a thin line leads
+  // to the name. Nothing else in the list moves. A wide map is as high as its highest view, so that the paper stays in place.
   const map = drawing('fig-map', '', w => {
-    const { name, row, up, around } = places[at], n = sum(row), wide = w > 640, cx = w / 2, reach = wide ? 54 : 13, room = cx - reach - 14 - (wide ? HALF : 0), both = sides(at, room);
+    const { name, row, up } = places[at], list = home(at), { around } = places[list], n = sum(row);
+    const wide = w > 650, cx = w / 2, reach = wide ? 54 : 13, room = cx - reach - 14 - (wide ? HALF : 0), both = sides(list, room);
     if (wide) tallest[room] ??= Math.max(...Object.keys(places).flatMap(key => sides(key, room).map(rows => height(rows, 9))));
     const spare = tallest[room] - Math.max(...both.map(rows => height(rows, 0))), gap = wide ? clamp(spare / Math.max(1, Math.ceil(around.length / 2) - 1), 9, 26) : 13;
-    const names = wrap(name, 2 * HALF - 20, NAME), high = 106 + TALL + 21 * names.length, H = wide ? tallest[room] : Math.max(...both.map(rows => height(rows, gap)));
-    const top = wide ? Math.max((H - high) / 2, 22 * up.length + 12) : 22 * up.length + (up.length ? 20 : 2), end = top + high, foot = (wide ? H : end + 14 + H) + 34;
-    const stem = wide ? cx : cx - HALF + 12; // on a phone at the left, where the longest name has room
-    let limbs = '', labels = '';
+    const H = wide ? tallest[room] : Math.max(...both.map(rows => height(rows, gap))), way = 22 * places[list].up.length + 22; // to the places above, with room for one more
+    const top = wide ? Math.max((H - HIGH) / 2, way + 12) : way + 20, end = top + HIGH, foot = (wide ? H : end + 14 + H) + 34;
+    const names = wrap(name, 2 * HALF - 20, NAME), y0 = top + 45 - 10.5 * names.length, stem = wide ? cx : cx - HALF + 12; // on a phone at the left, where the longest name has room
+    let limbs = '', labels = '', low = n ? foot : end; // where the line under the box ends: at the paper, if there is one
     both.forEach((rows, right) => {
-      const s = right ? 1 : -1, tip = cx + s * (reach + (wide ? HALF : 0)), mid = top + high / 2;
+      const s = right ? 1 : -1, tip = cx + s * (reach + (wide ? HALF : 0)), mid = top + HIGH / 2;
       let y = wide ? (H - height(rows, gap)) / 2 : end + 14;
       for (const [to, m, lines] of rows) {
         const h = LINE * lines.length, v = y + h / 2, [x0, x1, x2] = [HALF, HALF + 34, HALF + reach - 36].map(x => cx + s * x);
-        const way = wide ? `M${x0} ${mid}C${x1} ${mid} ${x2} ${v} ${tip} ${v}` : `M${cx} ${end}V${v - 12}Q${cx} ${v} ${tip} ${v}`;
-        limbs += `<path class="limb" pathLength="1" style="stroke-width:${Math.max(.8, 30 * m / n).toFixed(1)}" d="${way}"/>`;
+        const d = wide ? `M${x0} ${mid}C${x1} ${mid} ${x2} ${v} ${tip} ${v}` : `M${cx} ${list === at ? end + 'V' : ''}${v - 12}Q${cx} ${v} ${tip} ${v}`;
+        if (list === at) limbs += `<path class="limb" pathLength="1" style="stroke-width:${Math.max(.8, 30 * m / n).toFixed(1)}" d="${d}"/>`;
+        else if (to === at) { limbs += `<path class="thin link" pathLength="1" d="${d}"/>`; if (!wide) low = Math.max(low, v - 12); }
         labels += button(to, tip, v, s, lines, `${places[to].name}, ${comma(m)} ${noun(m)}`, room, gap);
         y += h + gap;
       }
@@ -192,8 +197,8 @@
     map.svg.setAttribute('aria-label', `A map of the keywords. In the middle: ${name}, ${comma(n)} ${noun(n)}`);
     box = { cx, top, end };
     middle();
-    return [foot, limbs + `<path class="thin" d="M${stem} ${up.length ? 12 : top}V${top}M${cx} ${end}V${n ? foot : end}"/><path class="box" d="M${cx - HALF} ${top}h${2 * HALF}v${high}h${-2 * HALF}Z"/>` + labels
-      + names.map((s, i) => text(cx, top + 24 + 21 * i, s, 'middle', 'name')).join('') + text(cx, top + 24 + 21 * names.length, n ? `<tspan class="m">${comma(n)}</tspan> ${noun(n)}` : 'no title yet', 'middle', 't')];
+    return [foot, limbs + `<path class="thin" d="M${stem} ${up.length ? 12 : top}V${top}M${cx} ${end}V${low}"/><path class="box" d="M${cx - HALF} ${top}h${2 * HALF}v${HIGH}h${-2 * HALF}Z"/>` + labels
+      + names.map((s, i) => text(cx, y0 + 21 * i, s, 'middle', 'name')).join('') + text(cx, y0 + 21 * names.length, n ? `<tspan class="m">${comma(n)}</tspan> ${noun(n)}` : 'no title yet', 'middle', 't')];
   }, 520);
   map.svg.insertAdjacentHTML('beforeend', '<g class="hill"></g>');
   const inside = map.svg.lastElementChild;
@@ -219,21 +224,24 @@
   // Takes a place to the middle, in its best year, and draws one of its papers.
   function move(to, keys) {
     if (to === 'draw') { draw(); return; }
-    const knob = map.svg.querySelector(`[data-to="${to}"] .knob`), [x, y] = ['cx', 'cy'].map(c => +knob.getAttribute(c)), v = values(to), { svg } = map;
+    const knob = map.svg.querySelector(`[data-to="${to}"] .knob`), [x, y] = ['cx', 'cy'].map(c => +knob.getAttribute(c)), v = values(to), { svg } = map, from = at, other = home(from) !== home(to);
     at = to;
     when.set(sum(places[to].row) ? first + v.indexOf(Math.max(...v)) : last);
-    svg.classList.remove('is-new');
+    svg.classList.remove('is-new', 'is-other');
     map.paint();
     svg.style.setProperty('--x', `${x - box.cx}px`);
     svg.style.setProperty('--y', `${y - box.top - 20}px`);
     svg.getBoundingClientRect(); // starts the movement anew
     svg.classList.add('is-new');
+    svg.classList.toggle('is-other', other); // another list
     clearTimeout(moving);
-    moving = setTimeout(() => svg.classList.remove('is-new'), 900);
-    const [next] = places[to].around[0] ?? [places[to].up[1]]; // the first branch, or back to the group
-    if (keys) svg.querySelector(`[data-to="${next}"]`).focus({ preventScroll: true });
+    moving = setTimeout(() => svg.classList.remove('is-new', 'is-other'), 900);
+    if (keys) { // to the name itself, or to where the reader came from
+      const list = places[home(to)].around.map(([key]) => key), next = [to, from, ...places[from].up].find(key => list.includes(key)) ?? list[0];
+      svg.querySelector(`[data-to="${next}"]`).focus({ preventScroll: true });
+    }
     const above = svg.getBoundingClientRect().top;
-    if (above + box.top < 0) scrollBy({ top: above - 10, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (above + box.top < 0) scrollBy({ top: above + (other ? 0 : box.top) - 10, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     draw();
   }
   let moving = 0;
