@@ -3,7 +3,9 @@
 /* The map, as wide as the page. A blue circle leads to another place. */
 .map { margin: 30px 0 0 calc(-1 * var(--side) - var(--gap)); }
 .map .limb { stroke: #cdcdcd; stroke-linecap: butt; }
+.map .link { stroke: #8c8c8c; stroke-dasharray: 4 4; stroke-linecap: butt; }
 .map .box { fill: #fff; }
+.map text.also { font-style: italic; }
 .map text.name { font: 700 18px var(--head); }
 .map .go { cursor: pointer; }
 .map .go .hit { fill: transparent; stroke: none; }
@@ -18,7 +20,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .map .is-new .name { animation: come .4s ease-out; }
   .map .is-new .limb { animation: grow .5s ease-out; }
-  .map .is-new .go:not([data-to="draw"]), .map .is-new .hill, .map .is-new .grip { animation: appear .5s ease-out; }
+  .map .is-new .link, .map .is-new .also, .map .is-new .go:not([data-to="draw"]), .map .is-new .hill, .map .is-new .grip { animation: appear .5s ease-out; }
 }
 @keyframes come { from { transform: translate(var(--x), var(--y)); } }
 @keyframes grow { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
